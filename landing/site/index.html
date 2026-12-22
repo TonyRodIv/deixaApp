@@ -7,6 +7,9 @@
 body{font-family:"Google Sans Flex",system-ui,sans-serif;background:#0c0c0c;color:#111;-webkit-font-smoothing:antialiased;overflow-x:clip}
 img{display:block;max-width:none}button{font:inherit;border:0;cursor:pointer;color:inherit}a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid #3395ff;outline-offset:3px}
+/* sem o azul do toque no celular e sem selecionar o que está dentro dos mockups */
+html{-webkit-tap-highlight-color:transparent}
+.fone,.giro,.wg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.fone :is(input,textarea,[contenteditable]){-webkit-user-select:text;user-select:text}
 h1,h2,h3{font-weight:700;letter-spacing:-.03em;line-height:1.06;text-wrap:balance}
 .bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:28px;background:#111;color:#fff;font-weight:600;font-size:17px}.bt.c{background:#fff;color:#111}
 .pil{display:inline-block;padding:0 .26em;border-radius:.36em;background:#ffce8a;color:#6b3f00}.pil.az{background:#8ac2ff;color:#00336b}
