@@ -13,6 +13,7 @@ import '../../base/frase/leitor.dart';
 import '../../base/icones/icone_duotone.dart';
 import '../../base/icones/icone_vivo.dart';
 import '../../base/icones/preenchidos.dart';
+import '../../base/janela.dart';
 import '../../base/movimento.dart';
 import '../../base/pecas/aviso.dart';
 import '../../base/pecas/botoes.dart';
@@ -67,13 +68,28 @@ Future<void> abreNota(BuildContext context, String id, {Rect? origem}) {
     origem == null ? Chegada.lado : Chegada.cresce,
     (_) => TelaNota(id: id),
     origem: origem,
+    nome: 'nota:$id',
+  );
+}
+
+/// Nota nova, em branco ou com um modelo.
+Future<void> criaNota(BuildContext context, {Modelo? modelo, String? titulo}) {
+  final id = novoId();
+  return abre(
+    context,
+    Chegada.lado,
+    (_) => TelaNota(idNovo: id, modelo: modelo, titulo: titulo),
+    nome: 'nota:$id',
   );
 }
 
 /// Ler e escrever são a mesma tela. Salva sozinha.
 class TelaNota extends ConsumerStatefulWidget {
-  const TelaNota({super.key, this.id, this.modelo, this.titulo});
+  const TelaNota({super.key, this.id, this.idNovo, this.modelo, this.titulo});
   final String? id;
+
+  /// De uma nota que ainda vai nascer.
+  final String? idNovo;
   final Modelo? modelo;
   final String? titulo;
 
@@ -94,7 +110,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
   final _linhas = <LinhaNota>[];
   final _usadas = <String>{};
 
-  late final String _id = widget.id ?? novoId();
+  late final String _id = widget.id ?? widget.idNovo ?? novoId();
   Nota? _guardada;
   bool _pronta = false;
   bool _mudou = false;
@@ -853,6 +869,20 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     ),
   );
 
+  /// Tela grande: ferramentas em pé, na beira da nota.
+  bool get _emPe => ehTablet(context);
+
+  /// Espaço dos lados do texto. A barra em pé nunca fica por cima dele, e a
+  /// linha não passa da largura de leitura.
+  EdgeInsets _lados(double largura) {
+    if (!_emPe) return EdgeInsets.zero;
+    final sobra = (largura - 728) / 2;
+    if (sobra >= 72) return EdgeInsets.symmetric(horizontal: sobra);
+    final direita =
+        ref.watch(ajustesProvider).value?.ferramentasNaDireita ?? false;
+    return EdgeInsets.only(left: direita ? 8 : 64, right: direita ? 64 : 8);
+  }
+
   Widget _tela(BuildContext context, Cores c) {
     // O card cresce já na cor da folha.
     RotaDeixa.de(context)?.folha = c.surfaceCard;
@@ -864,6 +894,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     if (teclado > _teclado) _mostraCursor();
     _teclado = teclado;
     final claro = c.surfaceCard.computeLuminance() > .5;
+    final lados = _lados(m.size.width);
 
     return ColoredBox(
       color: c.surfaceCard,
@@ -935,15 +966,26 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
                                 cabeca: true,
                                 temCapa: temCapa,
                               ),
-                              child: _cabeca(c, temCapa),
+                              child: Padding(
+                                padding: lados,
+                                child: _cabeca(c, temCapa),
+                              ),
                             ),
                           ),
                           DecoratedSliver(
                             decoration: _papel(c, m),
                             sliver: SliverMainAxisGroup(
                               slivers: [
-                                _corpo(c),
-                                SliverToBoxAdapter(child: _ligados(c)),
+                                SliverPadding(
+                                  padding: lados,
+                                  sliver: _corpo(c),
+                                ),
+                                SliverToBoxAdapter(
+                                  child: Padding(
+                                    padding: lados,
+                                    child: _ligados(c),
+                                  ),
+                                ),
                                 SliverLayoutBuilder(
                                   builder: (context, l) => SliverToBoxAdapter(
                                     child: GestureDetector(
@@ -1016,6 +1058,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
             bottom: 0,
             child: _rodape(c, teclado, m.viewPadding.bottom),
           ),
+          if (_emPe) _ferramentas(c, m, teclado),
         ],
       ),
     );
@@ -1044,7 +1087,10 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
         c.textPrimary.withValues(alpha: claro ? .07 : .09),
         passo: passo,
         // A linha passa logo abaixo da letra, e a coluna na margem do texto.
-        inicio: Offset(Espacos.margem, passo * 6 / 7),
+        inicio: Offset(
+          Espacos.margem + _lados(m.size.width).left,
+          passo * 6 / 7,
+        ),
       ),
       alto: m.size.height,
       some: m.viewPadding.top + 88,
@@ -1073,6 +1119,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
 
   Widget _topo(Cores c, bool sobre, bool cheia, bool rolou) {
     final fundo = sobre ? Paleta.neutral950.withValues(alpha: 0) : null;
+    final cheia = ref.watch(notaCheiaProvider);
     Widget botao(
       IconData i,
       String nome,
@@ -1128,8 +1175,8 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
           child: Row(
             children: [
               botao(
-                LucideIcons.arrow_left,
-                'Voltar',
+                _expande ? LucideIcons.x : LucideIcons.arrow_left,
+                _expande ? 'Fechar nota' : 'Voltar',
                 () => Navigator.maybePop(context),
               ),
               Expanded(
@@ -1182,8 +1229,17 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
                 ativo: _menuAberto,
                 forma: _menuAberto
                     ? const Quatro.todos(Raios.lg)
-                    : const Quatro.lados(Raios.sm, Raios.lg),
+                    : Quatro.lados(Raios.sm, _expande ? Raios.sm : Raios.lg),
               ),
+              if (_expande) ...[
+                const SizedBox(width: Espacos.grupo),
+                botao(
+                  cheia ? LucideIcons.minimize_2 : LucideIcons.maximize_2,
+                  cheia ? 'Voltar pro painel' : 'Abrir em tela inteira',
+                  () => ref.read(notaCheiaProvider.notifier).usa(!cheia),
+                  forma: const Quatro.lados(Raios.sm, Raios.lg),
+                ),
+              ],
             ],
           ),
         ),
@@ -1475,6 +1531,13 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
                     ),
                     child: _foto != null
                         ? _tamanhoDaFoto(c)
+                        : _emPe
+                        ? Align(
+                            key: const ValueKey('lembrar'),
+                            alignment: Alignment.bottomRight,
+                            heightFactor: 1,
+                            child: _meLembrar(c),
+                          )
                         : BarraQueAbre(
                             key: const ValueKey('barra'),
                             fechada: _compacta(c, k),
@@ -1493,6 +1556,63 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
       ),
     ],
   );
+
+  /// Só no painel da direita dá pra crescer até a janela.
+  bool get _expande =>
+      _emPe && RotaDeixa.de(context)?.chegada == Chegada.aoLado;
+
+  /// A barra em pé, no meio da altura, e o botão que troca ela de lado.
+  Widget _ferramentas(Cores c, MediaQueryData m, double teclado) {
+    final direita =
+        ref.watch(ajustesProvider).value?.ferramentasNaDireita ?? false;
+    return AnimatedPositionedDirectional(
+      duration: Movimento.tempo(context, Tempos.passo),
+      curve: Curvas.entra,
+      top: m.viewPadding.top + 78,
+      bottom: teclado + 84,
+      start: direita ? max(0, m.size.width - 62) : 16,
+      width: 46,
+      child: ValueListenableBuilder(
+        valueListenable: _barra,
+        builder: (context, _, _) {
+          final k = _atual?.controle;
+          return BarraEmPe(
+            fundo: c.surfaceContainerHigh,
+            formatos: _formatando && k != null
+                ? (partes: partesDeFormato, ativo: _comFormato, usa: _formata)
+                : null,
+            negrito: k?.tem(Estilo.negrito) ?? false,
+            aoFormatar: _abreFormatos,
+            aoFechar: _fechaFormatos,
+            aoInserir: _insere,
+            aoFoto: _colocaFoto,
+            naDireita: direita,
+            aoTrocarDeLado: () =>
+                _repo.ajusta({'ferramentas': direita ? 'esquerda' : 'direita'}),
+          );
+        },
+      ),
+    );
+  }
+
+  void _abreFormatos() {
+    final k = _atual?.controle;
+    if (k == null) {
+      _linhas.last.foco.requestFocus();
+      // Em pé, os formatos abrem já no primeiro toque.
+      if (_emPe) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _atual?.controle != null) {
+            setState(() => _formatando = true);
+          }
+        });
+      }
+      return;
+    }
+    if (!_atual!.foco.hasFocus) _atual!.foco.requestFocus();
+    setState(() => _formatando = true);
+    _estilo(Estilo.negrito);
+  }
 
   Widget _compacta(Cores c, ControleBloco? k) => Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1519,13 +1639,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
           aoEscolher: (v) {
             switch (v) {
               case 0:
-                if (k == null) {
-                  _linhas.last.foco.requestFocus();
-                } else {
-                  if (!_atual!.foco.hasFocus) _atual!.foco.requestFocus();
-                  setState(() => _formatando = true);
-                  _estilo(Estilo.negrito);
-                }
+                _abreFormatos();
               case 1:
                 _insere();
               case 2:
@@ -1539,45 +1653,37 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     ],
   );
 
-  Widget _formatos(Cores c, ControleBloco k) {
-    const tipos = {
-      'h1': TipoBloco.titulo,
-      'lista': TipoBloco.lista,
-      'check': TipoBloco.check,
-      'citacao': TipoBloco.citacao,
-    };
-    const estilos = {
-      'b': Estilo.negrito,
-      'i': Estilo.italico,
-      'u': Estilo.sublinhado,
-      's': Estilo.riscado,
-    };
-    return GrupoConectado<String>(
-      altura: 48,
-      fundo: c.surfaceContainerHigh,
-      partes: [
-        Parte(
-          'b',
-          rotulo: 'Negrito',
-          desenho: (x) => IconeNegrito(cor: x),
-        ),
-        const Parte('i', rotulo: 'Itálico', icone: LucideIcons.italic),
-        const Parte('u', rotulo: 'Sublinhado', icone: LucideIcons.underline),
-        const Parte('s', rotulo: 'Riscado', icone: LucideIcons.strikethrough),
-        const Parte('h1', rotulo: 'Título', icone: LucideIcons.heading_1),
-        const Parte('lista', rotulo: 'Lista', icone: LucideIcons.list),
-        const Parte(
-          'check',
-          rotulo: 'Checklist',
-          icone: LucideIcons.list_checks,
-        ),
-        const Parte('citacao', rotulo: 'Citação', icone: LucideIcons.quote),
-      ],
-      ativo: (v) =>
-          estilos[v] != null ? k.tem(estilos[v]!) : k.bloco.tipo == tipos[v],
-      aoEscolher: (v) =>
-          estilos[v] != null ? _estilo(estilos[v]!) : _tipo(tipos[v]!),
-    );
+  Widget _formatos(Cores c, ControleBloco k) => GrupoConectado<String>(
+    altura: 48,
+    fundo: c.surfaceContainerHigh,
+    partes: partesDeFormato,
+    ativo: _comFormato,
+    aoEscolher: _formata,
+  );
+
+  static const _tiposDeFormato = {
+    'h1': TipoBloco.titulo,
+    'lista': TipoBloco.lista,
+    'check': TipoBloco.check,
+    'citacao': TipoBloco.citacao,
+  };
+  static const _estilosDeFormato = {
+    'b': Estilo.negrito,
+    'i': Estilo.italico,
+    'u': Estilo.sublinhado,
+    's': Estilo.riscado,
+  };
+
+  bool _comFormato(String v) {
+    final k = _atual?.controle;
+    if (k == null) return false;
+    final e = _estilosDeFormato[v];
+    return e != null ? k.tem(e) : k.bloco.tipo == _tiposDeFormato[v];
+  }
+
+  void _formata(String v) {
+    final e = _estilosDeFormato[v];
+    e != null ? _estilo(e) : _tipo(_tiposDeFormato[v]!);
   }
 
   void _fechaFormatos() => setState(() => _formatando = false);
@@ -1627,7 +1733,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     }
     String dia(DateTime d) => maiuscula(diaFalado(d, agora));
     final r = achado == null ? null : Rascunho(frase: achado.frase);
-    final claroNoAccent = c.accentPrimary.computeLuminance() < .5;
+    final tom = _tema.destaque(c);
     final (icone, texto, aoTocar) = r != null
         ? (
             LucideIcons.bell_plus,
@@ -1635,16 +1741,12 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
               children: [
                 TextSpan(
                   text: r.repetir.isEmpty ? dia(r.dia) : r.repetirNome,
-                  style: TextStyle(
-                    color: claroNoAccent ? Paleta.blue300 : Paleta.blue700,
-                  ),
+                  style: TextStyle(color: tom.dia),
                 ),
                 const TextSpan(text: ', '),
                 TextSpan(
                   text: horaCurta(r.hora),
-                  style: TextStyle(
-                    color: claroNoAccent ? Paleta.orange300 : Paleta.orange700,
-                  ),
+                  style: TextStyle(color: tom.hora),
                 ),
                 const TextSpan(text: '?'),
               ],
@@ -1664,7 +1766,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
             ),
           )
         : (LucideIcons.bell_plus, const TextSpan(text: 'Me lembrar'), _escolhe);
-    final cor = r != null ? c.accentOnPrimary : c.textPrimary;
+    final cor = r != null ? tom.texto : c.textPrimary;
     return Toque(
       aoTocar: aoTocar,
       rotulo: r != null
@@ -1673,7 +1775,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
       child: FormaViva(
         altura: 56,
         padding: const EdgeInsets.symmetric(horizontal: 18),
-        cor: r != null ? c.accentPrimary : c.surfaceContainerHigh,
+        cor: r != null ? tom.fundo : c.surfaceContainerHigh,
         cantos: const Quatro.todos(Raios.xxl),
         child: AnimatedSize(
           duration: Movimento.tempo(context, Tempos.troca),

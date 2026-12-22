@@ -265,8 +265,8 @@ class TelaInicioState extends ConsumerState<TelaInicio>
                         grupo: e.notas,
                         sentido: e.notas ? 1 : -1,
                         sliver: e.notas
-                            ? const _ListaNotas()
-                            : _ListaAgenda(_andou, () => _t, _sentido),
+                            ? const ListaNotas()
+                            : ListaAgenda(_andou, () => _t, _sentido),
                       ),
                     ),
                   ],
@@ -472,8 +472,15 @@ class _FaixaState extends State<_Faixa> with SingleTickerProviderStateMixin {
   );
 }
 
-class _ListaAgenda extends ConsumerWidget {
-  const _ListaAgenda(this.painel, this.t, this.sentido);
+class ListaAgenda extends ConsumerWidget {
+  const ListaAgenda(
+    this.painel,
+    this.t,
+    this.sentido, {
+    super.key,
+    this.folga = 0,
+  });
+  final double folga;
   final Listenable painel;
   final double Function() t;
   final int sentido;
@@ -526,6 +533,7 @@ class _ListaAgenda extends ConsumerWidget {
               i,
               altura: lerpDouble(53, 68, t())!,
               ultima: ultimo,
+              folga: folga,
             ),
           ),
         ),
@@ -534,8 +542,8 @@ class _ListaAgenda extends ConsumerWidget {
   }
 }
 
-class _ListaNotas extends ConsumerWidget {
-  const _ListaNotas();
+class ListaNotas extends ConsumerWidget {
+  const ListaNotas({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

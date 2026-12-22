@@ -45,8 +45,70 @@ class EscolheTema extends ConsumerWidget {
   }
 }
 
-class TelaPerfil extends ConsumerWidget {
+class TelaPerfil extends StatelessWidget {
   const TelaPerfil({super.key});
+
+  @override
+  Widget build(BuildContext context) => TelaNoirQueSobe(
+    topo: const Padding(
+      padding: EdgeInsets.fromLTRB(24, 16, 24, 28),
+      child: TopoPerfil(),
+    ),
+    slivers: [AjustesDoPerfil(MediaQuery.viewPaddingOf(context).bottom + 64)],
+  );
+}
+
+/// Foto, nome e editar, sobre o preto.
+class TopoPerfil extends ConsumerWidget {
+  const TopoPerfil({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final a = ref.watch(ajustesProvider).value ?? const Escolhas({});
+    final exemplo = ref.watch(exemploProvider) != null;
+    return Row(
+      children: [
+        SobreNoir(child: Avatar(a.foto, tamanho: 72)),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  a.nome.isEmpty ? 'Seu perfil' : a.nome,
+                  style: Textos.tituloNota.copyWith(
+                    color: Paleta.neutral0,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+              Text(
+                exemplo ? 'Dados de exemplo' : 'Só neste aparelho',
+                style: Textos.apoioTexto.copyWith(color: Paleta.neutral300),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        BotaoIcone(
+          LucideIcons.pencil,
+          rotulo: 'Editar perfil',
+          fundo: Paleta.neutral800,
+          cor: Paleta.neutral0,
+          aoTocar: () => abreEditarPerfil(context),
+        ),
+      ],
+    );
+  }
+}
+
+/// Os ajustes, em sliver. [base] é o espaço do fim.
+class AjustesDoPerfil extends ConsumerWidget {
+  const AjustesDoPerfil(this.base, {super.key});
+  final double base;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,7 +116,6 @@ class TelaPerfil extends ConsumerWidget {
     final repo = ref.read(repoProvider);
     final exemplo = ref.watch(exemploProvider) != null;
     final categorias = ref.watch(categoriasProvider).value ?? const [];
-    final base = MediaQuery.viewPaddingOf(context).bottom;
 
     Future<void> avisos(bool v) async {
       if (!v) return repo.ajusta({'avisos': 'nao'});
@@ -67,168 +128,113 @@ class TelaPerfil extends ConsumerWidget {
       }
     }
 
-    return TelaNoirQueSobe(
-      topo: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-        child: Row(
-          children: [
-            SobreNoir(child: Avatar(a.foto, tamanho: 72)),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      a.nome.isEmpty ? 'Seu perfil' : a.nome,
-                      style: Textos.tituloNota.copyWith(
-                        color: Paleta.neutral0,
-                        height: 1.2,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    exemplo ? 'Dados de exemplo' : 'Só neste aparelho',
-                    style: Textos.apoioTexto.copyWith(color: Paleta.neutral300),
-                  ),
-                ],
-              ),
+    return SliverPadding(
+      // Acaba logo acima da barra. Se tudo cabe, nada rola.
+      padding: EdgeInsets.fromLTRB(24, 0, 24, base),
+      sliver: SliverList.list(
+        children: [
+          const ConviteNovidades(),
+          Secao(
+            'O app abre em',
+            child: GrupoConectado<bool>(
+              partes: const [
+                Parte(false, texto: 'Agenda', icone: LucideIcons.list_checks),
+                Parte(true, texto: 'Notas', icone: LucideIcons.file),
+              ],
+              ativo: (v) => v == a.abreEmNotas,
+              aoEscolher: (v) =>
+                  repo.ajusta({'abreEm': v ? 'notas' : 'agenda'}),
             ),
-            const SizedBox(width: 12),
-            BotaoIcone(
-              LucideIcons.pencil,
-              rotulo: 'Editar perfil',
-              fundo: Paleta.neutral800,
-              cor: Paleta.neutral0,
-              aoTocar: () => abreEditarPerfil(context),
-            ),
-          ],
-        ),
-      ),
-      slivers: [
-        SliverPadding(
-          // Acaba logo acima da barra. Se tudo cabe, nada rola.
-          padding: EdgeInsets.fromLTRB(24, 0, 24, base + 64),
-          sliver: SliverList.list(
-            children: [
-              const ConviteNovidades(),
-              Secao(
-                'O app abre em',
-                child: GrupoConectado<bool>(
-                  partes: const [
-                    Parte(
-                      false,
-                      texto: 'Agenda',
-                      icone: LucideIcons.list_checks,
-                    ),
-                    Parte(true, texto: 'Notas', icone: LucideIcons.file),
-                  ],
-                  ativo: (v) => v == a.abreEmNotas,
-                  aoEscolher: (v) =>
-                      repo.ajusta({'abreEm': v ? 'notas' : 'agenda'}),
+          ),
+          const SizedBox(height: 16),
+          const Secao('Aparência', child: EscolheTema()),
+          const SizedBox(height: 16),
+          Secao(
+            'Avisos',
+            child: GrupoLinhas([
+              (f) => LinhaAjuste(
+                forma: f,
+                icone: LucideIcons.bell,
+                titulo: 'Notificações',
+                aoTocar: () => avisos(!a.avisos),
+                fim: Interruptor(
+                  ligado: a.avisos,
+                  rotulo: 'Notificações',
+                  aoMudar: avisos,
                 ),
               ),
-              const SizedBox(height: 16),
-              const Secao('Aparência', child: EscolheTema()),
-              const SizedBox(height: 16),
-              Secao(
-                'Avisos',
-                child: GrupoLinhas([
-                  (f) => LinhaAjuste(
-                    forma: f,
-                    icone: LucideIcons.bell,
-                    titulo: 'Notificações',
-                    aoTocar: () => avisos(!a.avisos),
-                    fim: Interruptor(
-                      ligado: a.avisos,
-                      rotulo: 'Notificações',
-                      aoMudar: avisos,
-                    ),
-                  ),
-                  (f) => LinhaAjuste(
-                    forma: f,
-                    icone: LucideIcons.clock,
-                    titulo: 'Resumo do dia',
-                    valor: a.resumo ? horaTexto(a.resumoHora) : 'Desligado',
-                    aoTocar: () => abreResumo(context),
-                  ),
-                ]),
+              (f) => LinhaAjuste(
+                forma: f,
+                icone: LucideIcons.clock,
+                titulo: 'Resumo do dia',
+                valor: a.resumo ? horaTexto(a.resumoHora) : 'Desligado',
+                aoTocar: () => abreResumo(context),
               ),
-              const SizedBox(height: 16),
-              Secao(
-                'Seus dados',
-                child: GrupoLinhas([
-                  (f) => LinhaAjuste(
-                    forma: f,
-                    icone: LucideIcons.tag,
-                    titulo: 'Categorias',
-                    valor: '${categorias.length}',
-                    aoTocar: () => abreCategorias(context),
-                  ),
-                  (f) => LinhaAjuste(
-                    forma: f,
-                    icone: LucideIcons.refresh_cw,
-                    titulo: 'Sincronização',
-                    valor: 'Desligada',
-                    aoTocar: () => abreConta(context),
-                  ),
-                  (f) => LinhaAjuste(
-                    forma: f,
-                    icone: LucideIcons.calendar,
-                    titulo: 'Calendário',
-                    valor: a.calendario && a.feriados
-                        ? 'Tudo ligado'
-                        : a.calendario
-                        ? 'Celular'
-                        : a.feriados
-                        ? 'Feriados'
-                        : 'Desligado',
-                    aoTocar: () => abreCalendario(context),
-                  ),
-                  (f) => LinhaDupla(f, [
-                    (
-                      LucideIcons.download,
-                      'Importar',
-                      () => abreImportar(context),
-                    ),
-                    (
-                      LucideIcons.upload,
-                      'Exportar',
-                      () => abreExportar(context),
-                    ),
-                  ]),
-                ]),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          Secao(
+            'Seus dados',
+            child: GrupoLinhas([
+              (f) => LinhaAjuste(
+                forma: f,
+                icone: LucideIcons.tag,
+                titulo: 'Categorias',
+                valor: '${categorias.length}',
+                aoTocar: () => abreCategorias(context),
               ),
-              const SizedBox(height: 8),
-              // Com a letra grande, um fica embaixo do outro.
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                children: [
-                  _Rodape(
-                    'Deixa · versão $versao',
-                    rotulo: 'Sobre o Deixa',
-                    aoTocar: () => abreSobre(context),
-                  ),
-                  if (exemplo)
-                    _Rodape(
-                      'Sair do exemplo',
-                      forte: true,
-                      aoTocar: () => trocaExemplo(context, ref),
-                    )
-                  else
-                    _Rodape(
-                      'Apagar dados',
-                      forte: true,
-                      aoTocar: () => apagaDados(context, ref),
-                    ),
-                ],
+              (f) => LinhaAjuste(
+                forma: f,
+                icone: LucideIcons.refresh_cw,
+                titulo: 'Sincronização',
+                valor: 'Desligada',
+                aoTocar: () => abreConta(context),
               ),
+              (f) => LinhaAjuste(
+                forma: f,
+                icone: LucideIcons.calendar,
+                titulo: 'Calendário',
+                valor: a.calendario && a.feriados
+                    ? 'Tudo ligado'
+                    : a.calendario
+                    ? 'Celular'
+                    : a.feriados
+                    ? 'Feriados'
+                    : 'Desligado',
+                aoTocar: () => abreCalendario(context),
+              ),
+              (f) => LinhaDupla(f, [
+                (LucideIcons.download, 'Importar', () => abreImportar(context)),
+                (LucideIcons.upload, 'Exportar', () => abreExportar(context)),
+              ]),
+            ]),
+          ),
+          const SizedBox(height: 8),
+          // Com a letra grande, um fica embaixo do outro.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              _Rodape(
+                'Deixa · versão $versao',
+                rotulo: 'Sobre o Deixa',
+                aoTocar: () => abreSobre(context),
+              ),
+              if (exemplo)
+                _Rodape(
+                  'Sair do exemplo',
+                  forte: true,
+                  aoTocar: () => trocaExemplo(context, ref),
+                )
+              else
+                _Rodape(
+                  'Apagar dados',
+                  forte: true,
+                  aoTocar: () => apagaDados(context, ref),
+                ),
             ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

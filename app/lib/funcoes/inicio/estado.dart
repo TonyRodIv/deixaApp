@@ -74,6 +74,30 @@ class Casa extends Notifier<EstadoCasa> {
 
 final casaProvider = NotifierProvider<Casa, EstadoCasa>(Casa.new);
 
+/// O que está aberto no painel da direita, do mais fundo pro da frente. Vazio
+/// no celular e quando a direita mostra só a lista.
+class AbertosAoLado extends Notifier<List<String>> {
+  @override
+  List<String> build() => const [];
+  void muda(List<String> l) => state = l;
+
+  static bool eItem(String nome) =>
+      nome.startsWith('nota:') || nome.startsWith('lembrete:');
+}
+
+final abertosProvider = NotifierProvider<AbertosAoLado, List<String>>(
+  AbertosAoLado.new,
+);
+
+/// A nota ocupa a janela inteira. Só existe em tela grande.
+class NotaCheia extends Notifier<bool> {
+  @override
+  bool build() => false;
+  void usa(bool v) => state = v;
+}
+
+final notaCheiaProvider = NotifierProvider<NotaCheia, bool>(NotaCheia.new);
+
 /// Filtro das notas: todas, fixadas ou o id de uma categoria.
 class Filtro extends Notifier<String> {
   @override

@@ -163,6 +163,16 @@ Seção `269:6504`.
 
 Seção `270:6451`. Os IDs estão em Componentes.
 
+### 13 a 15 · Telas grandes
+
+| Seção | ID | Janela |
+| --- | --- | --- |
+| 13 · Tablet deitado | `484:9380` | 1194 × 834 |
+| 14 · PC | `490:11427` | 1440 × 900 |
+| 15 · Tablet em pé | `491:11416` | 834 × 1194 |
+
+O tablet pequeno em pé usa as telas do celular e não tem quadros próprios.
+
 ### 12 · Referências visuais
 
 Seção `170:422`.

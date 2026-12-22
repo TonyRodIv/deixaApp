@@ -34,6 +34,7 @@ Future<void> abreItem(BuildContext context, ItemAgenda i) => i.lembrete != null
         context,
         Chegada.painelAlto,
         (_) => LembreteAberto(i.lembrete!.id, i.quando),
+        nome: 'lembrete:${i.chave}',
       )
     : abre(context, Chegada.painelBaixo, (_) => _EventoAberto(i));
 

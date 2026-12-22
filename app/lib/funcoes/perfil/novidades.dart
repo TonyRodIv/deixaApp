@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' show Theme, Brightness;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +9,6 @@ import '../../base/icones/icone_do_texto.dart';
 import '../../base/icones/icone_duotone.dart';
 import '../../base/icones/icone_vivo.dart';
 import '../../base/movimento.dart';
-import '../../base/pecas/aviso.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/linhas.dart';
 import '../../base/pecas/painel.dart';
@@ -18,7 +16,6 @@ import '../../base/pecas/transicoes.dart';
 import '../../base/rota.dart';
 import '../../base/tema/tema.dart';
 import '../../dados/repositorio.dart';
-import '../../nativo/nativo.dart';
 import '../inicio/estado.dart';
 import '../notas/tela_nota.dart';
 
@@ -45,6 +42,29 @@ class Novidade {
 /// As 3 últimas versões. A primeira é a atual. Um teste cobra os dois. Toda
 /// versão nova entra aqui, com atalho e, se der, uma prévia.
 final novidades = <(String, List<Novidade>)>[
+  (
+    '2.0.0',
+    [
+      const Novidade(
+        'O Deixa no tablet',
+        'A lista fica de um lado e o que você abriu fica do outro. Funciona '
+            'deitado e em pé, e a nota pode ocupar a tela toda.',
+      ),
+      const Novidade(
+        'Ferramentas na lateral',
+        'No tablet, a barra da nota fica em pé, perto da mão. O botão embaixo '
+            'dela troca de lado.',
+      ),
+      Novidade(
+        'Sugestão na cor da nota',
+        'O botão que sugere o lembrete agora acompanha o tema da nota e ficou '
+            'fácil de ler.',
+        atalho: 'Ver as notas',
+        icone: LucideIcons.file_text,
+        ir: (_, casa) => casa.notas(),
+      ),
+    ],
+  ),
   (
     '1.1.2',
     [
@@ -77,8 +97,7 @@ final novidades = <(String, List<Novidade>)>[
             'fotos na primeira vez.',
         atalho: 'Escrever uma nota',
         icone: LucideIcons.image_plus,
-        ir: (context, _) =>
-            abre<void>(context, Chegada.lado, (_) => const TelaNota()),
+        ir: (context, _) => criaNota(context),
       ),
       const Novidade(
         'Um widget de nota só',
@@ -115,31 +134,6 @@ final novidades = <(String, List<Novidade>)>[
         'Notas com foto, painéis e a abertura do app pesam menos. Do calendário '
             'do celular, o Deixa lê só os meses próximos, e os outros quando '
             'você chega neles.',
-      ),
-    ],
-  ),
-  (
-    '1.0.4',
-    [
-      Novidade(
-        'Escolha o que o widget mostra',
-        'Segure o widget e toque em Configurações. Dá pra deixar uma nota '
-            'fixa ou acompanhar um lembrete.',
-        previa: (_) => const _Widgets(),
-        atalho: 'Adicionar à tela inicial',
-        icone: LucideIcons.plus,
-        ir: (context, _) async {
-          if (!await Nativo.fixaWidget('NOTAS') && context.mounted) {
-            Aviso.mostra(
-              context,
-              'Segure o dedo na tela inicial do celular e escolha Widgets.',
-            );
-          }
-        },
-      ),
-      const Novidade(
-        'A mesma conta em todo lugar',
-        'O widget agora conta só os lembretes que faltam, igual ao Início.',
       ),
     ],
   ),
@@ -397,7 +391,8 @@ class _Item extends StatelessWidget {
             texto: a,
             aoTocar: () {
               final casa = ref.read(casaProvider.notifier);
-              final nav = Navigator.of(context)..popUntil((r) => r.isFirst);
+              Navigator.of(context).popUntil((r) => r.isFirst);
+              final nav = Navigator.of(context, rootNavigator: true);
               n.ir!(nav.overlay!.context, casa);
             },
           ),
@@ -408,29 +403,6 @@ class _Item extends StatelessWidget {
 }
 
 /// A Agenda em dois tamanhos, desenhada pelo próprio widget.
-class _Widgets extends StatelessWidget {
-  const _Widgets();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).brightness == Brightness.dark ? 'n' : 'c';
-    Widget peca(String f, int flex) => Expanded(
-      flex: flex,
-      child: Image.asset(
-        'assets/novidades/agenda_${f}_$t.webp',
-        excludeFromSemantics: true,
-      ),
-    );
-    return Container(
-      color: context.cores.surfaceContainerHigh,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      child: Row(
-        children: [peca('m', 219), const SizedBox(width: 10), peca('p', 510)],
-      ),
-    );
-  }
-}
-
 class _Eventos extends StatelessWidget {
   const _Eventos();
 

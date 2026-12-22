@@ -6,6 +6,7 @@ import '../../base/pecas/aviso.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/campo.dart';
 import '../../base/pecas/painel.dart';
+import '../../base/janela.dart';
 import '../../base/rota.dart';
 import '../../base/tema/tema.dart';
 import '../../dados/repositorio.dart';
@@ -23,13 +24,17 @@ Future<void> abreEditar(BuildContext context, Lembrete l) => abre(
 
 /// A frase completa sobe a partir do painel e volta pra ele.
 Future<void> revisaLembrete(BuildContext context, Rascunho r) =>
-    Navigator.of(context).push(
+    Navigator.of(context, rootNavigator: true).push(
       RotaDeixa<void>(
         Chegada.folha,
-        (_) => TelaConfirmar(
-          r,
-          painel: ModalRoute.of(context),
-          altoDoPainel: RotaDeixa.topoDoPainel(context),
+        (_) => QuadroNoir(
+          child: TelaConfirmar(
+            r,
+            painel: ModalRoute.of(context),
+            altoDoPainel: ehTablet(context)
+                ? null
+                : RotaDeixa.topoDoPainel(context),
+          ),
         ),
       ),
     );

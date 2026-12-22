@@ -31,7 +31,6 @@ Em 22/12/2026 a contagem foi refeita com essa regra. As de 1.0.0.0010 até 1.0.0
 - A beta leva o número da estável que ela **vai virar**. 1.0.1.0010 e 1.0.1.0011 são betas de 1.0.1.
 - Aprovou, os quatro dígitos caem e sai 1.0.1.
 - A próxima estável recomeça em 0010.
-- Exceção decidida pelo Tony em 22/12/2026: as betas de tablet e PC começam em 1.2.0.0020, e a versão pronta sai como 2.0.0. O sim pro primeiro dígito já está dado, só pra essa entrega.
 
 ## O que é uma mudança grande
 
@@ -67,7 +66,7 @@ flutter build apk --build-name=$(dart run tool/versao.dart)
 2. Não testou ou é experiência? Rode `teste`, uma vez por instalação que muda alguma coisa.
 3. Commit comum não muda o número. Só entrega muda.
 4. Escreva as Novidades antes de instalar. Veja abaixo.
-5. O commit da versão estável leva a tag, como `v1.0.1`. Commit, tag e envio só quando o Tony pedir.
+5. O commit da versão estável leva a tag, como `v1.0.1`. Toda versão entregue sobe pro GitHub junto com a tag.
 6. Conte pra ele o número novo e o que entrou.
 
 ## Novidades

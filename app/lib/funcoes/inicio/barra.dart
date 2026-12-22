@@ -24,10 +24,7 @@ class BarraInferior extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.cores;
-    final e = ref.watch(casaProvider);
-    final casa = ref.read(casaProvider.notifier);
     final base = MediaQuery.viewPaddingOf(context).bottom;
-    final nota = e.notas && e.aba == Aba.inicio;
 
     return Stack(
       children: [
@@ -49,22 +46,48 @@ class BarraInferior extends ConsumerWidget {
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(24, 28, 24, base + 12),
-          child: BarraDesenho(
-            emCasa: e.aba == Aba.inicio,
-            noPerfil: e.aba == Aba.perfil,
-            rotuloCriar: nota ? 'Criar nota' : 'Criar lembrete',
-            aoIr: () =>
-                casa.vai(e.aba == Aba.inicio ? Aba.calendario : Aba.inicio),
-            aoCriar: () => nota
-                ? abreModelos(context)
-                : abreCriarRapido(
-                    context,
-                    dia: e.aba == Aba.perfil ? null : e.dia,
-                  ),
-            aoPerfil: casa.perfil,
-          ),
+          child: const BarraLigada(),
         ),
       ],
+    );
+  }
+}
+
+/// O que os botões fazem agora. O atalho do teclado usa o mesmo.
+({bool nota, VoidCallback ir, VoidCallback criar}) acoesDaBarra(
+  BuildContext context,
+  WidgetRef ref,
+) {
+  final e = ref.read(casaProvider);
+  final nota = e.notas && e.aba == Aba.inicio;
+  return (
+    nota: nota,
+    ir: () => ref
+        .read(casaProvider.notifier)
+        .vai(e.aba == Aba.inicio ? Aba.calendario : Aba.inicio),
+    criar: () => nota
+        ? abreModelos(context)
+        : abreCriarRapido(context, dia: e.aba == Aba.perfil ? null : e.dia),
+  );
+}
+
+/// Os botões funcionando, sem o fundo.
+class BarraLigada extends ConsumerWidget {
+  const BarraLigada({super.key, this.vertical = false});
+  final bool vertical;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final e = ref.watch(casaProvider);
+    final a = acoesDaBarra(context, ref);
+    return BarraDesenho(
+      vertical: vertical,
+      emCasa: e.aba == Aba.inicio,
+      noPerfil: e.aba == Aba.perfil,
+      rotuloCriar: a.nota ? 'Criar nota' : 'Criar lembrete',
+      aoIr: a.ir,
+      aoCriar: a.criar,
+      aoPerfil: ref.read(casaProvider.notifier).perfil,
     );
   }
 }
@@ -79,7 +102,11 @@ class BarraDesenho extends ConsumerWidget {
     this.aoIr,
     this.aoCriar,
     this.aoPerfil,
+    this.vertical = false,
   });
+
+  /// Em pé na lateral, em tela larga. O + vai pra cima e a foto fica embaixo.
+  final bool vertical;
   final bool emCasa, noPerfil;
   final String rotuloCriar;
   final VoidCallback? aoIr, aoCriar, aoPerfil;
@@ -90,50 +117,60 @@ class BarraDesenho extends ConsumerWidget {
     Widget botao(VoidCallback? acao, String rotulo, Widget w) => acao == null
         ? ExcludeSemantics(child: w)
         : Toque(aoTocar: acao, rotulo: rotulo, child: w);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        botao(
-          aoIr,
-          emCasa ? 'Calendário' : 'Voltar pro Início',
-          FormaViva(
-            largura: 48,
-            altura: 48,
-            cor: c.fundoSuave,
-            cantos: Quatro.todos(emCasa ? 24 : Raios.lg),
-            child: AnimatedSwitcher(
-              layoutBuilder: empilha,
-              duration: Movimento.tempo(context, Tempos.concluir),
-              child: Icon(
-                emCasa ? LucideIcons.calendar_days : LucideIcons.house,
-                key: ValueKey(emCasa),
-                size: 20,
-                color: c.textSecondary,
-              ),
-            ),
+    final ir = botao(
+      aoIr,
+      emCasa ? 'Calendário' : 'Voltar pro Início',
+      FormaViva(
+        largura: 48,
+        altura: 48,
+        cor: c.fundoSuave,
+        cantos: Quatro.todos(emCasa ? 24 : Raios.lg),
+        child: AnimatedSwitcher(
+          layoutBuilder: empilha,
+          duration: Movimento.tempo(context, Tempos.concluir),
+          child: Icon(
+            emCasa ? LucideIcons.calendar_days : LucideIcons.house,
+            key: ValueKey(emCasa),
+            size: 20,
+            color: c.textSecondary,
           ),
         ),
-        botao(
-          aoCriar,
-          rotuloCriar,
-          FormaViva(
-            largura: 88,
-            altura: 52,
-            cor: c.accentPrimary,
-            cantos: const Quatro.todos(26),
-            child: Icon(LucideIcons.plus, size: 24, color: c.accentOnPrimary),
-          ),
-        ),
-        botao(
-          aoPerfil,
-          noPerfil ? 'Voltar' : 'Perfil',
-          SizedBox.square(
-            dimension: 48,
-            child: Avatar(ref.watch(ajustesProvider).value?.foto ?? ''),
-          ),
-        ),
-      ],
+      ),
     );
+    final criar = botao(
+      aoCriar,
+      rotuloCriar,
+      FormaViva(
+        largura: vertical ? 52 : 88,
+        altura: vertical ? 80 : 52,
+        alinha: Alignment.center,
+        cor: c.accentPrimary,
+        cantos: const Quatro.todos(26),
+        child: Icon(LucideIcons.plus, size: 24, color: c.accentOnPrimary),
+      ),
+    );
+    final foto = botao(
+      aoPerfil,
+      noPerfil ? 'Voltar' : 'Perfil',
+      SizedBox.square(
+        dimension: 48,
+        child: Avatar(ref.watch(ajustesProvider).value?.foto ?? ''),
+      ),
+    );
+    return vertical
+        ? Column(
+            children: [
+              criar,
+              const SizedBox(height: 12),
+              ir,
+              const Spacer(),
+              foto,
+            ],
+          )
+        : Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [ir, criar, foto],
+          );
   }
 }
 

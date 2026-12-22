@@ -2,6 +2,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 
 import 'cantos/cantos.dart';
+import 'janela.dart';
 import 'movimento.dart';
 import 'tema/tema.dart';
 
@@ -15,6 +16,9 @@ enum Chegada {
 
   /// A própria tela desenha a chegada, a partir da folha de onde veio.
   folha,
+
+  /// Dentro do painel da direita, em tela grande.
+  aoLado,
 }
 
 /// Rota do app. A tela de trás encolhe quando sobe um painel alto.
@@ -25,7 +29,8 @@ class RotaDeixa<T> extends PageRoute<T> {
     this.origem,
     this.raioDaOrigem = 24,
     this.subiu,
-  });
+    String? nome,
+  }) : super(settings: RouteSettings(name: nome));
 
   final Chegada chegada;
   final WidgetBuilder construtor;
@@ -71,14 +76,19 @@ class RotaDeixa<T> extends PageRoute<T> {
       ? Tempos.concluir
       : chegada == Chegada.folha
       ? Tempos.chegada
+      : chegada == Chegada.aoLado
+      ? Tempos.troca
       : Tempos.tela;
   @override
   Duration get reverseTransitionDuration =>
-      _reduzido ? Tempos.concluir : Tempos.passo;
+      _reduzido || chegada == Chegada.aoLado ? Tempos.concluir : Tempos.passo;
 
   @override
   Simulation? createSimulation({required bool forward}) {
-    if (_reduzido || chegada == Chegada.fade || chegada == Chegada.folha) {
+    if (_reduzido ||
+        chegada == Chegada.fade ||
+        chegada == Chegada.folha ||
+        chegada == Chegada.aoLado) {
       return null;
     }
     return SpringSimulation(
@@ -145,6 +155,9 @@ class RotaDeixa<T> extends PageRoute<T> {
       return FadeTransition(opacity: a, child: tela);
     }
     return switch (chegada) {
+      Chegada.aoLado => _aoLado(a, tela),
+      // Vira um quadro no meio da tela, que se anima sozinho.
+      Chegada.painelAlto when telaGrande(context) => tela,
       Chegada.cresce when _simples => SlideTransition(
         position: a.drive(Tween(begin: const Offset(1, 0), end: Offset.zero)),
         child: tela,
@@ -160,6 +173,18 @@ class RotaDeixa<T> extends PageRoute<T> {
       Chegada.cresce => _cresce(context, a, tela),
       Chegada.painelBaixo || Chegada.fade || Chegada.folha => tela,
     };
+  }
+
+  /// Só fade e um deslize curto: o texto não é medido de novo no caminho.
+  Widget _aoLado(Animation<double> a, Widget child) {
+    final v = a.drive(CurveTween(curve: Curvas.entra));
+    return FadeTransition(
+      opacity: v,
+      child: SlideTransition(
+        position: v.drive(Tween(begin: const Offset(.04, 0), end: Offset.zero)),
+        child: child,
+      ),
+    );
   }
 
   /// O card aumenta até ocupar a tela, e o conteúdo entra por cima dele.
@@ -225,7 +250,9 @@ class RotaDeixa<T> extends PageRoute<T> {
       animation: b,
       child: _Retrato(key: _retrato, anima: b, child: child),
       builder: (context, child) {
-        if (b.isDismissed || _proxima == null) return child!;
+        if (b.isDismissed || _proxima == null || telaGrande(context)) {
+          return child!;
+        }
         final t = b.value;
         switch (_proxima!) {
           case Chegada.painelAlto:
@@ -245,7 +272,8 @@ class RotaDeixa<T> extends PageRoute<T> {
           case Chegada.painelBaixo ||
               Chegada.fade ||
               Chegada.cresce ||
-              Chegada.folha:
+              Chegada.folha ||
+              Chegada.aoLado:
             return child!;
         }
       },
@@ -355,7 +383,32 @@ Future<T?> abre<T>(
   Chegada chegada,
   WidgetBuilder tela, {
   Rect? origem,
+
+  /// O que a tela mostra, como `nota:id`. Marca o item na lista do lado e não
+  /// deixa abrir o mesmo duas vezes.
+  String? nome,
 }) {
   FocusManager.instance.primaryFocus?.unfocus();
-  return Navigator.of(c).push(RotaDeixa<T>(chegada, tela, origem: origem));
+  final lado = painelDireito.currentState;
+  if (lado != null && _cabeAoLado(chegada)) {
+    final rota = RotaDeixa<T>(Chegada.aoLado, tela, nome: nome);
+    if (Navigator.maybeOf(c) == lado) return lado.push(rota);
+    // De cima de um quadro, continua por cima dele.
+    if (ModalRoute.of(c)?.isFirst ?? true) {
+      String? aberta;
+      lado.popUntil((r) {
+        aberta = r.settings.name;
+        return true;
+      });
+      if (nome != null && aberta == nome) return Future.value();
+      return lado.pushAndRemoveUntil(rota, (r) => r.isFirst);
+    }
+  }
+  return Navigator.of(
+    c,
+    rootNavigator: true,
+  ).push(RotaDeixa<T>(chegada, tela, origem: origem, nome: nome));
 }
+
+bool _cabeAoLado(Chegada c) =>
+    c == Chegada.painelAlto || c == Chegada.lado || c == Chegada.cresce;

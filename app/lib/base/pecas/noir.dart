@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -22,7 +24,8 @@ class FundoNoir extends StatelessWidget {
         Positioned(
           left: -4,
           top: -2,
-          right: -4,
+          // Em tela grande o desenho fica no tamanho dele, na esquerda.
+          width: min(MediaQuery.sizeOf(context).width, 700) + 8,
           child: RepaintBoundary(
             child: SvgPicture.asset(
               'assets/padroes/estrelas.svg',

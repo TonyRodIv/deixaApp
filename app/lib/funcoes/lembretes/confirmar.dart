@@ -167,7 +167,8 @@ class _TelaConfirmarState extends ConsumerState<TelaConfirmar> {
     final nav = Navigator.of(context);
     avisaCriado(nav.overlay!.context, ref, l);
     // Salvou: o painel de trás já não tem o que fazer.
-    if (widget.painel case final p? when p.isActive) nav.removeRoute(p);
+    if (widget.painel case final p? when p.isActive)
+      p.navigator?.removeRoute(p);
     setState(() => _saiu = true);
     nav.pop();
   }

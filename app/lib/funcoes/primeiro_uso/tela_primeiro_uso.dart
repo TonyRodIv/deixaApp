@@ -10,12 +10,14 @@ import '../../base/cantos/cantos.dart';
 import '../../base/frase/datas.dart';
 import '../../base/icones/icone_duotone.dart';
 import '../../base/icones/icone_vivo.dart';
+import '../../base/janela.dart';
 import '../../base/movimento.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/campo.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/linhas.dart';
 import '../../base/pecas/noir.dart';
+import '../../base/pecas/painel.dart';
 import '../../base/pecas/tela_noir.dart';
 import '../../base/pecas/toque.dart';
 import '../../base/pecas/transicoes.dart';
@@ -114,12 +116,14 @@ class _TelaPrimeiroUsoState extends ConsumerState<TelaPrimeiroUso>
     await abre<void>(
       context,
       Chegada.folha,
-      (c) => TelaConfirmar(
-        _r,
-        aoSalvar: () {
-          Navigator.pop(c);
-          _termina();
-        },
+      (c) => QuadroNoir(
+        child: TelaConfirmar(
+          _r,
+          aoSalvar: () {
+            Navigator.pop(c);
+            _termina();
+          },
+        ),
       ),
     );
   }
@@ -177,12 +181,69 @@ class _TelaPrimeiroUsoState extends ConsumerState<TelaPrimeiroUso>
             PilulaNoir(p, icone: i, fundo: fundo, frente: frente),
           ]),
         );
+    final largo = formatoDe(context) == Formato.deitado;
+    final texto = <Widget>[
+      linha('Suas', 'notas', Duotone.nota, Paleta.orange200, Paleta.orange900),
+      linha(
+        'Seus',
+        'lembretes',
+        Duotone.lembrete,
+        Paleta.blue200,
+        Paleta.blue900,
+      ),
+      linha(
+        'Tudo no',
+        'seu Drive',
+        Duotone.nuvem,
+        Paleta.green200,
+        Paleta.green900,
+      ),
+      const SizedBox(height: 12),
+      Text(
+        'Escreva do seu jeito. O app organiza o dia e te avisa na hora.',
+        style: Textos.corpoNota.copyWith(color: Paleta.neutral300),
+      ),
+      const SizedBox(height: 32),
+      BotaoLargo('Começar', tom: TomBotao.claroNoNoir, aoTocar: _segue),
+      const SizedBox(height: 8),
+      BotaoLargo(
+        'Importar minha cópia',
+        tom: TomBotao.escuroNoNoir,
+        aoTocar: () async {
+          await abreImportar(context, copia: true);
+          if (mounted && (ref.read(notasProvider).value?.isNotEmpty ?? false)) {
+            _segue();
+          }
+        },
+      ),
+    ];
+    if (largo) {
+      return Row(
+        children: [
+          Expanded(
+            child: Center(
+              child: SizedBox(
+                width: 440,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: texto,
+                ),
+              ),
+            ),
+          ),
+          const Expanded(child: Center(child: _DoisCards())),
+        ],
+      );
+    }
+    // Em pé, a coluna fica no meio, na largura das folhas.
+    final lado = max(24.0, (m.size.width - 512) / 2);
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        24,
+        lado,
         m.viewPadding.top + 12,
-        24,
-        m.viewPadding.bottom + 16,
+        lado,
+        m.viewPadding.bottom + (telaGrande(context) ? 96 : 16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,46 +255,7 @@ class _TelaPrimeiroUsoState extends ConsumerState<TelaPrimeiroUso>
                   : const Center(child: _DoisCards()),
             ),
           ),
-          linha(
-            'Suas',
-            'notas',
-            Duotone.nota,
-            Paleta.orange200,
-            Paleta.orange900,
-          ),
-          linha(
-            'Seus',
-            'lembretes',
-            Duotone.lembrete,
-            Paleta.blue200,
-            Paleta.blue900,
-          ),
-          linha(
-            'Tudo no',
-            'seu Drive',
-            Duotone.nuvem,
-            Paleta.green200,
-            Paleta.green900,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Escreva do seu jeito. O app organiza o dia e te avisa na hora.',
-            style: Textos.corpoNota.copyWith(color: Paleta.neutral300),
-          ),
-          const SizedBox(height: 32),
-          BotaoLargo('Começar', tom: TomBotao.claroNoNoir, aoTocar: _segue),
-          const SizedBox(height: 8),
-          BotaoLargo(
-            'Importar minha cópia',
-            tom: TomBotao.escuroNoNoir,
-            aoTocar: () async {
-              await abreImportar(context, copia: true);
-              if (mounted &&
-                  (ref.read(notasProvider).value?.isNotEmpty ?? false)) {
-                _segue();
-              }
-            },
-          ),
+          ...texto,
         ],
       ),
     );
@@ -303,100 +325,204 @@ class _TelaPrimeiroUsoState extends ConsumerState<TelaPrimeiroUso>
       ),
     };
 
+    // Deitado, o título desce pro pé da coluna e as escolhas ficam no painel.
+    final formato = formatoDe(context);
+    final grande = formato != Formato.celular;
+    final topo = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          label: 'Passo $p de 6',
+          child: Row(
+            spacing: 4,
+            children: [
+              for (var i = 1; i < 7; i++)
+                Expanded(
+                  child: AnimatedContainer(
+                    duration: Movimento.tempo(context, Tempos.troca),
+                    height: 4,
+                    decoration: ShapeDecoration(
+                      color: i <= p ? Paleta.neutral0 : Paleta.neutral700,
+                      shape: const StadiumBorder(),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            BotaoIcone(
+              LucideIcons.arrow_left,
+              rotulo: 'Voltar',
+              fundo: Paleta.neutral800,
+              cor: Paleta.neutral0,
+              aoTocar: () => _vai(_passo - 1),
+            ),
+            const Spacer(),
+            if (p == 2 || p == 3)
+              Toque(
+                aoTocar: () => p == 2 ? _seguiNome(true) : _segue(),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    'Pular',
+                    style: Textos.itemTitulo.copyWith(color: Paleta.neutral300),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+    final texto = AnimatedSize(
+      duration: Movimento.tempo(context, Tempos.troca),
+      curve: Curvas.entra,
+      alignment: Alignment.topLeft,
+      child: TrocaNoLugar(
+        alinha: Alignment.topLeft,
+        child: SizedBox(
+          key: ValueKey(p),
+          width: double.infinity,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                titulo,
+                style: Textos.tituloNota.copyWith(
+                  color: Paleta.neutral0,
+                  height: 1.2,
+                  fontSize: grande ? 34 : null,
+                ),
+              ),
+              if (!aperta) ...[
+                const SizedBox(height: 6),
+                Text(
+                  apoio,
+                  style: Textos.corpoNota.copyWith(
+                    fontSize: 16,
+                    height: 1.35,
+                    color: Paleta.neutral300,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    final conteudo = AndaPraLado(
+      passo: p,
+      sentido: _sentido,
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: grande
+            ? const EdgeInsets.fromLTRB(0, 40, 0, 16)
+            : const EdgeInsets.fromLTRB(24, 28, 24, 16),
+        child: _conteudo(p),
+      ),
+    );
+    final acoes = Column(
+      children: [
+        BotaoLargo(sim, aoTocar: aoSim),
+        Aparece(
+          se: nao != null && m.viewInsets.bottom == 0,
+          vao: 8,
+          child: BotaoLargo(
+            nao ?? '',
+            tom: TomBotao.secundario,
+            aoTocar: aoNao,
+          ),
+        ),
+      ],
+    );
+    if (grande) {
+      final base = m.viewPadding.bottom;
+      final painel = Transform.translate(
+        offset: Offset(0, desce),
+        child: Container(
+          padding: EdgeInsets.fromLTRB(
+            40,
+            0,
+            40,
+            max(40, m.viewInsets.bottom - 12 - base + 16),
+          ),
+          clipBehavior: Clip.antiAlias,
+          alignment: Alignment.topCenter,
+          decoration: ShapeDecoration(
+            color: context.cores.surfaceCard,
+            shape: Cantos.todos(32),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Column(
+              children: [
+                Expanded(child: conteudo),
+                const SizedBox(height: 8),
+                acoes,
+              ],
+            ),
+          ),
+        ),
+      );
+      final cima = m.viewPadding.top + 24;
+      if (formato == Formato.emPe) {
+        return Column(
+          children: [
+            Opacity(
+              opacity: opacidade,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(48, cima, 48, 40),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [topo, const SizedBox(height: 30), texto],
+                ),
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(12, 0, 12, 12 + base),
+                child: painel,
+              ),
+            ),
+          ],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: (m.size.width * .442).clamp(380, 556),
+            child: Opacity(
+              opacity: opacidade,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(48, cima, 48, 48 + base),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [topo, texto],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(0, cima - 12, 12, 12 + base),
+              child: painel,
+            ),
+          ),
+        ],
+      );
+    }
     return Column(
       children: [
         Opacity(
           opacity: opacidade,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(24, m.viewPadding.top + 12, 24, 0),
+            padding: EdgeInsets.fromLTRB(24, m.viewPadding.top + 12, 24, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  label: 'Passo $p de 6',
-                  child: Row(
-                    spacing: 4,
-                    children: [
-                      for (var i = 1; i < 7; i++)
-                        Expanded(
-                          child: AnimatedContainer(
-                            duration: Movimento.tempo(context, Tempos.troca),
-                            height: 4,
-                            decoration: ShapeDecoration(
-                              color: i <= p
-                                  ? Paleta.neutral0
-                                  : Paleta.neutral700,
-                              shape: const StadiumBorder(),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    BotaoIcone(
-                      LucideIcons.arrow_left,
-                      rotulo: 'Voltar',
-                      fundo: Paleta.neutral800,
-                      cor: Paleta.neutral0,
-                      aoTocar: () => _vai(_passo - 1),
-                    ),
-                    const Spacer(),
-                    if (p == 2 || p == 3)
-                      Toque(
-                        aoTocar: () => p == 2 ? _seguiNome(true) : _segue(),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Text(
-                            'Pular',
-                            style: Textos.itemTitulo.copyWith(
-                              color: Paleta.neutral300,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                AnimatedSize(
-                  duration: Movimento.tempo(context, Tempos.troca),
-                  curve: Curvas.entra,
-                  alignment: Alignment.topLeft,
-                  child: TrocaNoLugar(
-                    alinha: Alignment.topLeft,
-                    child: SizedBox(
-                      key: ValueKey(p),
-                      width: double.infinity,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            titulo,
-                            style: Textos.tituloNota.copyWith(
-                              color: Paleta.neutral0,
-                              height: 1.2,
-                            ),
-                          ),
-                          if (!aperta) ...[
-                            const SizedBox(height: 6),
-                            Text(
-                              apoio,
-                              style: Textos.corpoNota.copyWith(
-                                fontSize: 16,
-                                height: 1.35,
-                                color: Paleta.neutral300,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 28),
-              ],
+              children: [topo, const SizedBox(height: 20), texto],
             ),
           ),
         ),
@@ -412,34 +538,10 @@ class _TelaPrimeiroUsoState extends ConsumerState<TelaPrimeiroUso>
                 height: double.infinity,
                 child: Column(
                   children: [
-                    Expanded(
-                      child: AndaPraLado(
-                        passo: p,
-                        sentido: _sentido,
-                        child: SingleChildScrollView(
-                          keyboardDismissBehavior:
-                              ScrollViewKeyboardDismissBehavior.onDrag,
-                          padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
-                          child: _conteudo(p),
-                        ),
-                      ),
-                    ),
+                    Expanded(child: conteudo),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-                      child: Column(
-                        children: [
-                          BotaoLargo(sim, aoTocar: aoSim),
-                          Aparece(
-                            se: nao != null && m.viewInsets.bottom == 0,
-                            vao: 8,
-                            child: BotaoLargo(
-                              nao ?? '',
-                              tom: TomBotao.secundario,
-                              aoTocar: aoNao,
-                            ),
-                          ),
-                        ],
-                      ),
+                      child: acoes,
                     ),
                   ],
                 ),

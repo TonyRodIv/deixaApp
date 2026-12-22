@@ -322,6 +322,49 @@ A frase varia conforme a situação. O fundo é noir nos dois temas.
 
 São três padrões: estrelas, geométrico e pontos. Aparecem no fundo preto do cabeçalho em Primeiro uso, Início, Calendário, Perfil e widgets, um por vez. Agenda, Notas e nota aberta em tela cheia não usam padrão.
 
+## Telas grandes
+
+O layout depende do tamanho da janela, nunca do aparelho. Os limites estão em `lib/base/janela.dart` e seguem as classes de largura do Android.
+
+| Janela | Layout |
+| --- | --- |
+| Até 719 de largura, ou celular deitado | Uma coluna, igual ao celular |
+| A partir de 720 × 600 | Contexto em cima, dois painéis embaixo e navegação vertical na esquerda |
+| A partir de 840 × 480 | Contexto na esquerda, conteúdo na direita e navegação vertical |
+
+**Divisão das colunas**
+
+- A área preta apresenta o contexto: saudação, semana, mês ou perfil. O painel da direita apresenta o conteúdo.
+- Ao abrir um item, a lista passa para a esquerda e o item ocupa a direita. O item aberto fica marcado na lista.
+- O Perfil abre na esquerda. A direita mantém o que estava aberto e só muda quando um ajuste é tocado.
+- Sem item aberto, a esquerda recebe conteúdo de apoio: notas fixadas e o dia seguinte na Agenda, os próximos dias no Calendário e a agenda de hoje em Notas.
+- Com uma nota aberta, as notas fixadas saem do cabeçalho, porque já aparecem na lista.
+
+**Nota aberta**
+
+- As ferramentas de texto ficam na vertical, na lateral esquerda. Um botão abaixo delas troca o lado, e a escolha é salva.
+- A nota pode ocupar a janela inteira. Voltar desfaz uma etapa por vez: formatos, tela inteira e nota.
+- O texto tem no máximo 680 de largura.
+
+**Folhas e telas de uma única tarefa**
+
+- As folhas não ficam presas à borda inferior: aparecem no centro, com 560 de largura.
+- No computador, a alça dá lugar a um botão que abre e fecha o painel de criar.
+- Confirmação e lembrete tocando seguem a mesma regra.
+- O primeiro uso tem layout próprio: progresso e Voltar no topo, título no rodapé da coluna e escolhas no painel, com até 640 de largura. Em pé, o título fica acima do painel.
+- O tablet pequeno em pé usa as telas do celular, com as folhas no centro e as ferramentas da nota na lateral.
+
+**Movimento e desempenho**
+
+- O conteúdo do painel é medido uma única vez, já no tamanho final. Durante a animação, mudam apenas a posição e o recorte.
+- A tela que abre na direita usa fade e um deslocamento de 4% da largura.
+- A lista da esquerda só existe enquanto está visível.
+
+**Teclado e mouse**
+
+- Esc volta, Ctrl+N cria e Ctrl+F busca.
+- Tudo que pode ser tocado muda o cursor, e as listas também rolam arrastando com o mouse.
+
 ## Movimento
 
 Os tempos e as curvas têm nome em `app/lib/base/movimento.dart`. Todas as telas usam esses valores.

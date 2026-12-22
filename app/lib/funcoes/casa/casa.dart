@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../base/janela.dart';
 import '../../base/movimento.dart';
 import '../../base/pecas/noir.dart';
 import '../../base/pecas/passagem.dart';
@@ -10,6 +11,7 @@ import '../inicio/barra.dart';
 import '../inicio/estado.dart';
 import '../inicio/tela_inicio.dart';
 import '../perfil/tela_perfil.dart';
+import 'casa_larga.dart';
 
 /// Início, Calendário e Perfil, com a mesma barra embaixo. O Início continua
 /// vivo por baixo: voltar pra ele é na hora.
@@ -23,6 +25,7 @@ class TelaCasa extends ConsumerStatefulWidget {
 class _TelaCasaState extends ConsumerState<TelaCasa>
     with TickerProviderStateMixin {
   final _inicio = GlobalKey<TelaInicioState>();
+  final _larga = GlobalKey<CasaLargaState>();
   final _folhas = {for (final a in Aba.values) a: GlobalKey()};
   late final _anima =
       AnimationController(vsync: this, duration: Tempos.tela, value: 1)
@@ -128,6 +131,7 @@ class _TelaCasaState extends ConsumerState<TelaCasa>
   );
 
   void _volta() {
+    if (_larga.currentState?.volta() ?? false) return;
     if (ref.read(casaProvider).aba != Aba.inicio) {
       ref.read(casaProvider.notifier).vai(Aba.inicio);
     } else if (_inicio.currentState?.cheia ?? false) {
@@ -148,30 +152,32 @@ class _TelaCasaState extends ConsumerState<TelaCasa>
       onPopInvokedWithResult: (saiu, _) {
         if (!saiu) _volta();
       },
-      child: Stack(
-        children: [
-          const Positioned.fill(child: FundoNoir()),
-          _tela(Aba.inicio),
-          // Quem veio do Calendário volta pra ele do jeito que deixou.
-          for (final a in {?guardada, ?_antes, _agora})
-            if (a != Aba.inicio) _tela(a),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: SlideTransition(
-              position: _abre.drive(
-                Tween(begin: const Offset(0, 1), end: Offset.zero).chain(
-                  CurveTween(
-                    curve: const Interval(.3, .9, curve: Curvas.entra),
+      child: telaGrande(context)
+          ? CasaLarga(key: _larga, chegada: _abre)
+          : Stack(
+              children: [
+                const Positioned.fill(child: FundoNoir()),
+                _tela(Aba.inicio),
+                // Quem veio do Calendário volta pra ele do jeito que deixou.
+                for (final a in {?guardada, ?_antes, _agora})
+                  if (a != Aba.inicio) _tela(a),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: SlideTransition(
+                    position: _abre.drive(
+                      Tween(begin: const Offset(0, 1), end: Offset.zero).chain(
+                        CurveTween(
+                          curve: const Interval(.3, .9, curve: Curvas.entra),
+                        ),
+                      ),
+                    ),
+                    child: const BarraInferior(),
                   ),
                 ),
-              ),
-              child: const BarraInferior(),
+              ],
             ),
-          ),
-        ],
-      ),
     );
   }
 }

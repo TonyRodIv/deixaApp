@@ -79,22 +79,25 @@ class _ToqueState extends State<Toque> {
       enabled: toca != null,
       excludeSemantics: widget.rotulo != null,
       onTap: widget.rotulo == null ? null : toca,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: toca,
-        onLongPress: widget.aoSegurar,
-        onTapDown: (_) => _aperta(),
-        onTapUp: (_) => _larga(),
-        onTapCancel: _larga,
-        child: Apertado(
-          sim: _apertado,
-          child: AnimatedScale(
-            scale: _apertado && widget.encolhe && !Movimento.parado(context)
-                ? .97
-                : 1,
-            duration: Tempos.concluir,
-            curve: Curvas.entra,
-            child: widget.child,
+      child: MouseRegion(
+        cursor: toca == null ? MouseCursor.defer : SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: toca,
+          onLongPress: widget.aoSegurar,
+          onTapDown: (_) => _aperta(),
+          onTapUp: (_) => _larga(),
+          onTapCancel: _larga,
+          child: Apertado(
+            sim: _apertado,
+            child: AnimatedScale(
+              scale: _apertado && widget.encolhe && !Movimento.parado(context)
+                  ? .97
+                  : 1,
+              duration: Tempos.concluir,
+              curve: Curvas.entra,
+              child: widget.child,
+            ),
           ),
         ),
       ),

@@ -8,6 +8,7 @@ import '../../base/frase/leitor.dart' show semAcento;
 import '../../base/icones/icone_do_texto.dart';
 import '../../base/icones/icone_duotone.dart';
 import '../../base/cantos/cantos.dart';
+import '../../base/janela.dart';
 import '../../base/movimento.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/campo.dart';
@@ -26,8 +27,14 @@ import '../notas/tela_nota.dart';
 Future<void> abreBusca(BuildContext context, {Rect? caixa, double? folha}) =>
     abre(
       context,
-      caixa == null ? Chegada.fade : Chegada.folha,
+      // Em tela grande a busca ocupa só o painel da direita.
+      telaGrande(context)
+          ? Chegada.lado
+          : caixa == null
+          ? Chegada.fade
+          : Chegada.folha,
       (_) => TelaBusca(caixa: caixa, folha: folha ?? 0),
+      nome: 'busca',
     );
 
 /// Uma palavra da busca bate com o texto ou com o assunto dele: "médico"
@@ -151,11 +158,8 @@ class _TelaBuscaState extends ConsumerState<TelaBusca> {
                         Pilula(
                           icone: LucideIcons.file,
                           texto: 'Criar nota',
-                          aoTocar: () => abre<void>(
-                            context,
-                            Chegada.lado,
-                            (_) => TelaNota(titulo: maiuscula(q)),
-                          ),
+                          aoTocar: () =>
+                              criaNota(context, titulo: maiuscula(q)),
                         ),
                       ],
                     ),

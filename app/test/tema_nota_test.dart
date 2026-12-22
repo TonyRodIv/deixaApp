@@ -32,6 +32,23 @@ const _versao1 = [
 ];
 
 void main() {
+  test('trocar de tema não estraga a cor da nota, e a sugestão dá pra ler', () {
+    const azul = TemaDaNota(cor: CorDaNota.azul);
+    final meio = Cores.noturno.lerp(Cores.claro, .75);
+    azul.cores(meio);
+    expect(azul.cores(Cores.claro).textPrimary, Cores.claro.textPrimary);
+    expect(azul.cores(Cores.claro).accentPrimary, Cores.claro.accentPrimary);
+    for (final base in [Cores.claro, Cores.noturno]) {
+      for (final cor in CorDaNota.values) {
+        final t = TemaDaNota(cor: cor);
+        final d = t.destaque(t.cores(base));
+        for (final x in [d.texto, d.dia, d.hora]) {
+          expect(contraste(x, d.fundo), greaterThanOrEqualTo(4.5));
+        }
+      }
+    }
+  });
+
   test('o banco antigo ganha o tema e não perde nada', () async {
     final pasta = await Directory.systemTemp.createTemp('deixa');
     addTearDown(() => pasta.delete(recursive: true));

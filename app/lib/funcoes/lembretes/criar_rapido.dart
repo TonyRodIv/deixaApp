@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../base/cantos/cantos.dart';
 import '../../base/frase/datas.dart';
+import '../../base/janela.dart';
 import '../../base/movimento.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/campo.dart';
@@ -34,7 +35,7 @@ Future<void> abreCriarRapido(
 }) {
   FocusManager.instance.primaryFocus?.unfocus();
   final subiu = ValueNotifier(0.0);
-  return Navigator.of(context).push(
+  return Navigator.of(context, rootNavigator: true).push(
     RotaDeixa<void>(
       Chegada.painelBaixo,
       (_) => CriarRapido(
@@ -106,9 +107,12 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
       _foco.requestFocus();
       return;
     }
-    Navigator.of(
-      context,
-    ).pushReplacement(RotaDeixa<void>(Chegada.folha, (_) => TelaConfirmar(r)));
+    Navigator.of(context).pushReplacement(
+      RotaDeixa<void>(
+        Chegada.folha,
+        (_) => QuadroNoir(child: TelaConfirmar(r)),
+      ),
+    );
   }
 
   void _expande([Campo? campo]) {
@@ -203,7 +207,12 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
     }
     if (r.titulo.isEmpty) return ('Do que você quer lembrar?', null);
     if (r.temDia && r.temHora) {
-      return ('Dia e hora reconhecidos. Puxe pra cima pra ver tudo.', null);
+      return (
+        temMouse
+            ? 'Dia e hora reconhecidos.'
+            : 'Dia e hora reconhecidos. Puxe pra cima pra ver tudo.',
+        null,
+      );
     }
     if (l.vazia) {
       return (
@@ -218,10 +227,12 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
+    // Em tela grande, o painel solta das beiras e fica no meio.
+    final solto = ehTablet(context);
     final tela = MediaQuery.sizeOf(context).height;
     final base = MediaQuery.viewPaddingOf(context).bottom;
     final aberto = MediaQuery.viewInsetsOf(context).bottom;
-    final teto = tela - RotaDeixa.topoDoPainel(context);
+    final teto = tela - RotaDeixa.topoDoPainel(context) - (solto ? 24 : 0);
     final anima = RotaDeixa.de(context)?.animation ?? kAlwaysCompleteAnimation;
     final rapido = _rapido(context);
     final corpo = NotificationListener<ScrollNotification>(
@@ -249,89 +260,134 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
         return AnnotatedRegion(
           value: SystemUiOverlayStyle.light,
           child: Stack(
-            alignment: Alignment.bottomCenter,
+            alignment: solto ? Alignment.center : Alignment.bottomCenter,
             children: [
-              Veu(.45 * (1 - t)),
-              SlideTransition(
-                position: anima.drive(
-                  Tween(begin: const Offset(0, 1), end: Offset.zero),
-                ),
+              Veu(solto ? .45 : .45 * (1 - t)),
+              _Chega(
+                anima,
+                solto: solto,
+                embaixo: solto ? teclado : 0,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onVerticalDragStart: (_) => _comeca(),
-                  onVerticalDragUpdate: (d) => _anda(d.primaryDelta!),
-                  onVerticalDragEnd: (d) => _larga(d.primaryVelocity!),
+                  onVerticalDragStart: temMouse ? null : (_) => _comeca(),
+                  onVerticalDragUpdate: temMouse
+                      ? null
+                      : (d) => _anda(d.primaryDelta!),
+                  onVerticalDragEnd: temMouse
+                      ? null
+                      : (d) => _larga(d.primaryVelocity!),
                   child: Container(
-                    width: double.infinity,
-                    constraints: BoxConstraints(maxHeight: teto),
+                    width: solto ? 560 : double.infinity,
+                    constraints: BoxConstraints(
+                      maxHeight: solto ? teto - teclado : teto,
+                    ),
                     clipBehavior: Clip.antiAlias,
                     decoration: ShapeDecoration(
                       color: c.surfaceCard,
-                      shape: Cantos.painel,
+                      shape: solto
+                          ? Cantos.todos(
+                              Cantos.raioPainel,
+                            ).copyWith(side: BorderSide(color: c.borderSubtle))
+                          : Cantos.painel,
                     ),
                     padding: EdgeInsets.only(
                       left: 24,
                       right: 24,
-                      bottom: max(teclado, base) + 16,
+                      bottom: solto ? 24 : max(teclado, base) + 16,
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Semantics(
-                          button: true,
-                          label: t < .5 ? 'Ver tudo' : 'Mostrar menos',
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => t < .5 ? _expande() : _vai(0),
-                            child: const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 14),
-                              child: Center(child: Alca()),
+                        if (temMouse)
+                          const SizedBox(height: 24)
+                        else
+                          Semantics(
+                            button: true,
+                            label: t < .5 ? 'Ver tudo' : 'Mostrar menos',
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => t < .5 ? _expande() : _vai(0),
+                              child: const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 14),
+                                child: Center(child: Alca()),
+                              ),
                             ),
                           ),
-                        ),
                         _Abre(
                           t,
                           child: Padding(
                             padding: const EdgeInsets.only(top: 2, bottom: 16),
                             child: CabecalhoPainel(
                               'Novo lembrete',
-                              fim: BotaoDoIcone(
-                                icone: r.icone,
-                                titulo: r.titulo,
-                                aoEscolher: (i) => setState(() => r.icone = i),
+                              fim: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: 8,
+                                children: [
+                                  BotaoDoIcone(
+                                    icone: r.icone,
+                                    titulo: r.titulo,
+                                    aoEscolher: (i) =>
+                                        setState(() => r.icone = i),
+                                  ),
+                                  if (temMouse) _tamanho(false),
+                                ],
                               ),
                             ),
                           ),
                         ),
-                        Container(
-                          constraints: BoxConstraints(
-                            minHeight: 56 * t,
-                            maxHeight: max(56, sobra),
-                          ),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 16 * t,
-                            vertical: 14 * t,
-                          ),
-                          decoration: ShapeDecoration(
-                            color: c.surfaceContainer.withValues(alpha: t),
-                            shape: Cantos.todos(Raios.lg),
-                          ),
-                          child: SingleChildScrollView(
-                            child: CampoFrase(
-                              controle: _frase,
-                              foco: _foco,
-                              abreTeclado: true,
-                              dica: 'Ligar pra Ana amanhã 9h',
-                              estilo: Textos.campoPrincipal.copyWith(
-                                color: c.textPrimary,
-                                fontSize: lerpDouble(24, 20, t),
-                                height: 1.4,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Container(
+                                constraints: BoxConstraints(
+                                  minHeight: 56 * t,
+                                  maxHeight: max(56, sobra),
+                                ),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 16 * t,
+                                  vertical: 14 * t,
+                                ),
+                                decoration: ShapeDecoration(
+                                  color: c.surfaceContainer.withValues(
+                                    alpha: t,
+                                  ),
+                                  shape: Cantos.todos(Raios.lg),
+                                ),
+                                child: SingleChildScrollView(
+                                  child: CampoFrase(
+                                    controle: _frase,
+                                    foco: _foco,
+                                    abreTeclado: true,
+                                    dica: 'Ligar pra Ana amanhã 9h',
+                                    estilo: Textos.campoPrincipal.copyWith(
+                                      color: c.textPrimary,
+                                      fontSize: lerpDouble(24, 20, t),
+                                      height: 1.4,
+                                    ),
+                                    aoMudar: _digitou,
+                                    aoEnviar: (_) => _revisa(),
+                                  ),
+                                ),
                               ),
-                              aoMudar: _digitou,
-                              aoEnviar: (_) => _revisa(),
                             ),
-                          ),
+                            if (temMouse && t < 1)
+                              ClipRect(
+                                child: Align(
+                                  alignment: Alignment.topRight,
+                                  widthFactor: 1 - t,
+                                  heightFactor: 1 - t,
+                                  child: Opacity(
+                                    opacity: (1 - t * 2).clamp(0, 1),
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(left: 12),
+                                      child: _tamanho(true),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                         _Abre(1 - t, child: rapido),
                         if (t > 0)
@@ -386,6 +442,13 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
     // Voltou pra ajustar: a frase da revisão pode ter mudado.
     if (mounted) setState(() {});
   }
+
+  /// Com mouse não dá pra puxar a alça: um botão abre e fecha o resto.
+  Widget _tamanho(bool abre) => BotaoIcone(
+    abre ? LucideIcons.maximize_2 : LucideIcons.minimize_2,
+    rotulo: abre ? 'Ver tudo' : 'Mostrar menos',
+    aoTocar: () => abre ? _expande() : _vai(0),
+  );
 
   /// O que só existe no painel pequeno.
   Widget _rapido(BuildContext context) {
@@ -501,6 +564,36 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
         ),
       ],
     );
+  }
+}
+
+/// De baixo no celular. Solto, só um passo curto com fade.
+class _Chega extends StatelessWidget {
+  const _Chega(
+    this.anima, {
+    required this.solto,
+    required this.embaixo,
+    required this.child,
+  });
+  final Animation<double> anima;
+  final bool solto;
+  final double embaixo;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final anda = SlideTransition(
+      position: anima.drive(
+        Tween(begin: Offset(0, solto ? .12 : 1), end: Offset.zero),
+      ),
+      child: child,
+    );
+    return solto
+        ? Padding(
+            padding: EdgeInsets.only(bottom: embaixo),
+            child: FadeTransition(opacity: anima, child: anda),
+          )
+        : anda;
   }
 }
 

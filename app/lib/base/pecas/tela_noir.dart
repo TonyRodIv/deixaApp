@@ -273,11 +273,11 @@ class _TelaNoirQueSobeState extends State<TelaNoirQueSobe> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (fica)
-                          _Mede(
+                          Mede(
                             aoMedir: (s) => _mediu(s.height, fixo: true),
                             child: widget.fixo,
                           ),
-                        _Mede(
+                        Mede(
                           aoMedir: (s) => _mediu(s.height),
                           child: AnimatedSize(
                             duration: Movimento.tempo(context, Tempos.troca),
@@ -360,8 +360,8 @@ class _TelaNoirQueSobeState extends State<TelaNoirQueSobe> {
 }
 
 /// Avisa a altura do topo: a folha começa onde ele acaba.
-class _Mede extends SingleChildRenderObjectWidget {
-  const _Mede({required this.aoMedir, super.child});
+class Mede extends SingleChildRenderObjectWidget {
+  const Mede({super.key, required this.aoMedir, super.child});
   final ValueChanged<Size> aoMedir;
 
   @override

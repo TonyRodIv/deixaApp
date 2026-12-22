@@ -147,6 +147,9 @@ class Escolhas {
 
   /// Feriados e datas do Brasil. Já vem ligado.
   bool get feriados => (_m['feriados'] ?? 'sim') == 'sim';
+
+  /// Lado da barra de ferramentas da nota em tela grande.
+  bool get ferramentasNaDireita => _m['ferramentas'] == 'direita';
   bool get conviteVisto => _m['conviteVisto'] == 'sim';
 
   /// Última versão em que a pessoa viu ou dispensou as Novidades.

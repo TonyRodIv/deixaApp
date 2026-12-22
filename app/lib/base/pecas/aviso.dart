@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/physics.dart';
@@ -34,8 +35,8 @@ abstract final class Aviso {
     late final OverlayEntry entrada;
     entrada = OverlayEntry(
       builder: (c) => Positioned(
-        left: 24,
-        right: 24,
+        left: _lado(c),
+        right: _lado(c),
         bottom:
             MediaQuery.viewPaddingOf(c).bottom +
             (MediaQuery.viewInsetsOf(c).bottom > 0
@@ -56,6 +57,10 @@ abstract final class Aviso {
     fora.insert(entrada);
     _conta();
   }
+
+  /// Em tela grande, a barra fica no meio, na largura de um celular.
+  static double _lado(BuildContext c) =>
+      max(24, (MediaQuery.sizeOf(c).width - 480) / 2);
 
   static void _conta() {
     _fim?.cancel();

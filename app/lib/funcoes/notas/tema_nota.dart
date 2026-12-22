@@ -171,11 +171,20 @@ class TemaDaNota {
 
   static final _prontas = <(CorDaNota, bool), Cores>{};
 
+  /// Trocando de claro pra noturno, as cores passam por um cinza no meio do
+  /// caminho. Esse cinza não pode ficar guardado.
+  static T _guarda<K, T>(Map<K, T> onde, K chave, Cores c, T Function() faz) {
+    final parada =
+        c.accentPrimary == Cores.claro.accentPrimary ||
+        c.accentPrimary == Cores.noturno.accentPrimary;
+    return parada ? onde[chave] ??= faz() : faz();
+  }
+
   /// As cores do app com a folha e as caixas no tom da nota.
   Cores cores(Cores c) {
     if (cor == CorDaNota.nenhuma) return c;
     final claro = c.surfaceCard.computeLuminance() > .5;
-    return _prontas[(cor, claro)] ??= () {
+    return _guarda(_prontas, (cor, claro), c, () {
       Color mistura(double a) =>
           Color.alphaBlend(cor._t900.withValues(alpha: a), c.surfaceCard);
       final folha = claro ? cor._t50 : mistura(.35);
@@ -185,7 +194,7 @@ class TemaDaNota {
         surfaceContainer: caixa,
         surfaceContainerHigh: caixa,
       );
-    }();
+    });
   }
 
   /// O apoio dentro de uma caixa. Na folha, o text/secondary já dá pra ler.
@@ -222,12 +231,37 @@ class TemaDaNota {
     };
     return tom == null
         ? null
-        : _icones[(cor, claro)] ??= legivel(
-            tom,
-            [c.surfaceCard, c.surfaceContainer],
-            c.textPrimary,
-            minimo: 3,
+        : _guarda(
+            _icones,
+            (cor, claro),
+            c,
+            () => legivel(
+              tom,
+              [c.surfaceCard, c.surfaceContainer],
+              c.textPrimary,
+              minimo: 3,
+            ),
           );
+  }
+
+  /// Botão que chama atenção dentro da nota, com o dia e a hora escritos nele.
+  /// Na nota colorida ele é o tom forte dela, e não o preto do app.
+  ({Color fundo, Color texto, Color dia, Color hora}) destaque(Cores c) {
+    final claro = c.surfaceCard.computeLuminance() > .5;
+    final comum = cor == CorDaNota.nenhuma;
+    final fundo = comum ? c.accentPrimary : (claro ? cor._t900 : cor._t200);
+    final texto = comum
+        ? c.accentOnPrimary
+        : claro
+        ? Paleta.neutral0
+        : Paleta.neutral950;
+    Color le(Color x) => legivel(x, [fundo], texto);
+    return (
+      fundo: fundo,
+      texto: texto,
+      dia: le(claro ? Paleta.blue300 : Paleta.blue700),
+      hora: le(claro ? Paleta.orange300 : Paleta.orange700),
+    );
   }
 
   static final _temas = <(CorDaNota, bool), ThemeData>{};
@@ -237,8 +271,12 @@ class TemaDaNota {
     final fora = Theme.of(context);
     if (cor == CorDaNota.nenhuma) return fora;
     final c = context.cores;
-    return _temas[(cor, c.surfaceCard.computeLuminance() > .5)] ??= fora
-        .copyWith(extensions: [cores(c)]);
+    return _guarda(
+      _temas,
+      (cor, c.surfaceCard.computeLuminance() > .5),
+      c,
+      () => fora.copyWith(extensions: [cores(c)]),
+    );
   }
 
   @override

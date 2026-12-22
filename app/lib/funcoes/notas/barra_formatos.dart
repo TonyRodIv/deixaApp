@@ -5,6 +5,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../base/icones/preenchidos.dart';
 import '../../base/movimento.dart';
+import '../../base/pecas/botoes.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/toque.dart';
 import '../../base/tema/tema.dart';
@@ -187,4 +188,182 @@ class _SoAte extends CustomClipper<Rect> {
   Rect getClip(Size s) => Rect.fromLTRB(0, 0, s.width * t, s.height);
   @override
   bool shouldReclip(_SoAte antes) => antes.t != t;
+}
+
+/// Os formatos, na mesma ordem na barra deitada e na em pé.
+final partesDeFormato = [
+  Parte(
+    'b',
+    rotulo: 'Negrito',
+    desenho: (x) => IconeNegrito(cor: x),
+  ),
+  const Parte('i', rotulo: 'Itálico', icone: LucideIcons.italic),
+  const Parte('u', rotulo: 'Sublinhado', icone: LucideIcons.underline),
+  const Parte('s', rotulo: 'Riscado', icone: LucideIcons.strikethrough),
+  const Parte('h1', rotulo: 'Título', icone: LucideIcons.heading_1),
+  const Parte('lista', rotulo: 'Lista', icone: LucideIcons.list),
+  const Parte('check', rotulo: 'Checklist', icone: LucideIcons.list_checks),
+  const Parte('citacao', rotulo: 'Citação', icone: LucideIcons.quote),
+];
+
+/// As mesmas ferramentas, em pé, pra tela grande. O negrito abre os formatos
+/// no lugar dela, e o último botão passa a barra pro outro lado.
+class BarraEmPe extends StatelessWidget {
+  const BarraEmPe({
+    super.key,
+    required this.fundo,
+    required this.formatos,
+    required this.negrito,
+    required this.aoFormatar,
+    required this.aoFechar,
+    required this.aoInserir,
+    required this.aoFoto,
+    required this.naDireita,
+    required this.aoTrocarDeLado,
+  });
+  final Color fundo;
+
+  /// Nulo com os formatos fechados.
+  final ({
+    List<Parte<String>> partes,
+    bool Function(String) ativo,
+    ValueChanged<String> usa,
+  })?
+  formatos;
+  final bool negrito, naDireita;
+  final VoidCallback aoFormatar, aoFechar, aoInserir, aoFoto, aoTrocarDeLado;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    Widget botao(
+      int i,
+      int n,
+      String rotulo,
+      VoidCallback acao, {
+      IconData? icone,
+      Widget Function(Color)? desenho,
+      bool ativo = false,
+    }) {
+      final cor = ativo ? c.accentOnPrimary : c.textPrimary;
+      return Padding(
+        padding: EdgeInsets.only(top: i == 0 ? 0 : Espacos.grupo),
+        child: Toque(
+          aoTocar: acao,
+          rotulo: rotulo,
+          escolhido: ativo,
+          child: FormaViva(
+            largura: 46,
+            altura: 46,
+            alinha: Alignment.center,
+            cor: ativo ? c.accentPrimary : fundo,
+            cantos: ativo ? const Quatro.todos(Raios.lg) : Quatro.pilha(i, n),
+            child: desenho?.call(cor) ?? Icon(icone, size: 20, color: cor),
+          ),
+        ),
+      );
+    }
+
+    final f = formatos;
+    final botoes = f == null
+        ? Column(
+            key: const ValueKey(0),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              botao(
+                0,
+                3,
+                'Formatar',
+                aoFormatar,
+                desenho: (x) => IconeNegrito(cor: x),
+                ativo: negrito,
+              ),
+              botao(
+                1,
+                3,
+                'Inserir bloco',
+                aoInserir,
+                icone: LucideIcons.list_plus,
+              ),
+              botao(2, 3, 'Adicionar foto', aoFoto, icone: LucideIcons.image),
+            ],
+          )
+        : Column(
+            key: const ValueKey(1),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Toque(
+                aoTocar: aoFechar,
+                rotulo: 'Fechar formatos',
+                child: FormaViva(
+                  largura: 46,
+                  altura: 46,
+                  alinha: Alignment.center,
+                  cor: c.accentPrimary,
+                  cantos: const Quatro.todos(23),
+                  child: Icon(
+                    LucideIcons.x,
+                    size: 20,
+                    color: c.accentOnPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              for (final (i, p) in f.partes.indexed)
+                botao(
+                  i,
+                  f.partes.length,
+                  p.rotulo!,
+                  () => f.usa(p.valor),
+                  icone: p.icone,
+                  desenho: p.desenho,
+                  ativo: f.ativo(p.valor),
+                ),
+            ],
+          );
+    return Center(
+      child: SingleChildScrollView(
+        child: AnimatedSize(
+          duration: Movimento.tempo(context, Tempos.troca),
+          curve: Curvas.entra,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedSwitcher(
+                duration: Movimento.tempo(context, Tempos.troca),
+                layoutBuilder: (atual, antes) => Stack(
+                  alignment: Alignment.topCenter,
+                  children: [
+                    for (final a in semRepetir(antes, atual))
+                      Positioned(top: 0, left: 0, right: 0, child: a),
+                    ?atual,
+                  ],
+                ),
+                child: botoes,
+              ),
+              if (f == null) ...[
+                const SizedBox(height: 10),
+                Toque(
+                  aoTocar: aoTrocarDeLado,
+                  rotulo: naDireita
+                      ? 'Passar as ferramentas pra esquerda'
+                      : 'Passar as ferramentas pra direita',
+                  child: SizedBox.square(
+                    dimension: 46,
+                    child: Icon(
+                      naDireita
+                          ? LucideIcons.panel_left
+                          : LucideIcons.panel_right,
+                      size: 20,
+                      color: c.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

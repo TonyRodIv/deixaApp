@@ -5,6 +5,7 @@ import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/linhas.dart';
 import '../../base/pecas/painel.dart';
 import '../../base/pecas/toque.dart';
+import '../../base/janela.dart';
 import '../../base/rota.dart';
 import '../../base/tema/tema.dart';
 import '../../dados/bloco.dart';
@@ -125,9 +126,19 @@ class _Modelos extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
-    void nova([Modelo? m]) => Navigator.of(context).pushReplacement(
-      RotaDeixa<void>(Chegada.lado, (_) => TelaNota(modelo: m)),
-    );
+    void nova([Modelo? m]) {
+      final nav = Navigator.of(context);
+      if (telaGrande(context)) {
+        // A folha sai e a nota abre no painel da direita.
+        nav.pop();
+        criaNota(nav.overlay!.context, modelo: m);
+        return;
+      }
+      nav.pushReplacement(
+        RotaDeixa<void>(Chegada.lado, (_) => TelaNota(modelo: m)),
+      );
+    }
+
     Widget quadro({double? altura, required Widget child}) => FormaViva(
       altura: altura,
       padding: const EdgeInsets.all(14),

@@ -15,6 +15,7 @@ import '../../base/tema/tema.dart';
 import '../../dados/bloco.dart';
 import '../../dados/repositorio.dart';
 import '../agenda/linha.dart';
+import '../inicio/estado.dart';
 import 'tela_nota.dart';
 import 'tema_nota.dart';
 
@@ -36,6 +37,9 @@ class CardNota extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tema = nota.folha;
+    final aberto = ref.watch(
+      abertosProvider.select((l) => !noir && l.contains('nota:${nota.id}')),
+    );
     final c = tema.cores(noir ? Cores.noturno : context.cores);
     final blocos = nota.lidos;
     final fotos = Bloco.todasFotos(blocos);
@@ -58,7 +62,11 @@ class CardNota extends ConsumerWidget {
               : noir
               ? Paleta.neutral800
               : c.fundoCard,
-          shape: Cantos.todos(Raios.xl),
+          shape: Cantos.todos(Raios.xl).copyWith(
+            side: aberto
+                ? BorderSide(color: c.accentPrimary, width: 2)
+                : BorderSide.none,
+          ),
         ),
         child: Stack(
           children: [

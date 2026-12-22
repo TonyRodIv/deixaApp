@@ -207,6 +207,22 @@ Nota aberta, barras e blocos do editor.
 
 @dois modelos
 
+# Telas grandes
+
+Tablet e computador.
+
+## Layouts <- Telas grandes
+
+### Divisão das colunas <- Telas grandes/Divisão das colunas
+
+### Nota aberta <- Telas grandes/Nota aberta
+
+### Folhas e telas de uma única tarefa <- Telas grandes/Folhas e telas de uma única tarefa
+
+### Movimento e desempenho <- Telas grandes/Movimento e desempenho
+
+### Teclado e mouse <- Telas grandes/Teclado e mouse
+
 # Movimento e bateria
 
 Animações, desempenho e ajustes na economia de bateria.

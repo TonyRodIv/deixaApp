@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'base/frase/datas.dart';
 import 'base/movimento.dart';
+import 'base/pecas/painel.dart';
 import 'base/rota.dart';
 import 'base/tema/tema.dart';
 import 'dados/exemplo.dart';
@@ -40,6 +42,7 @@ class DeixaApp extends ConsumerWidget {
       navigatorKey: _navegador,
       title: 'Deixa',
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const _Rolagem(),
       locale: const Locale('pt', 'BR'),
       supportedLocales: const [Locale('pt', 'BR')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
@@ -57,6 +60,13 @@ class DeixaApp extends ConsumerWidget {
       onGenerateRoute: raiz,
     );
   }
+}
+
+/// Com o mouse também dá pra puxar a semana e as listas.
+class _Rolagem extends MaterialScrollBehavior {
+  const _Rolagem();
+  @override
+  Set<PointerDeviceKind> get dragDevices => PointerDeviceKind.values.toSet();
 }
 
 /// Primeiro uso ou o app. Também recebe os toques em avisos e widgets.
@@ -163,7 +173,10 @@ class _RaizState extends ConsumerState<Raiz> {
     switch (tipo) {
       case 'tocando':
         await nav.push(
-          RotaDeixa<void>(Chegada.fade, (_) => TelaTocando(id, quando)),
+          RotaDeixa<void>(
+            Chegada.fade,
+            (_) => QuadroNoir(child: TelaTocando(id, quando)),
+          ),
         );
       case 'lembrete':
         final l = await _aberto(id);
@@ -209,7 +222,7 @@ class _RaizState extends ConsumerState<Raiz> {
       child: switch (comecou) {
         null => const Abertura(),
         _ when !_pronto => const Abertura(),
-        false => const TelaPrimeiroUso(),
+        false => const QuadroNoir(soPequeno: true, child: TelaPrimeiroUso()),
         true => const TelaCasa(),
       },
     );
