@@ -1,0 +1,91 @@
+<!-- Exemplares da documentação. Cada um começa em "=== nome | rótulo".
+{i:nome} é ícone Lucide, {d:nome} é duotone, {p:nome} é preenchido, {foto}, {nome} e {tema} mudam com o painel.
+{campos:x}, {dias} e {hora} vêm de monta_doc.py. -->
+=== tres-botoes | Toolbar compacta · rodapé da nota
+<div class="gc alto g3" role="group" aria-label="Formatar"><button data-liga aria-pressed="false" aria-label="Negrito">{i:bold}</button><button data-liga aria-pressed="false" aria-label="Lista">{i:list}</button><button aria-label="Imagem">{i:image}</button></div>
+=== avisar | Avisar
+<div class="gc" data-um role="group" aria-label="Avisar"><button aria-pressed="false">Na hora</button><button aria-pressed="true">10 min</button><button aria-pressed="false">1 hora</button><button aria-pressed="false">1 dia</button></div>
+=== codigo-solto
+<pre class="pc-cod solto"><code>const malas = arrumar();
+if (sexta) viajar();</code></pre>
+=== familias
+<div class="fam"><div><span class="fam-b">{i:bold}{i:calendar}{i:cloud-check}</span><b>Lucide</b></div><div><span class="fam-b">{p:concluir}{p:editar}{p:excluir}</span><b>Preenchido</b></div><div><span class="fam-b">{d:projetos}{d:hora}{d:ideias}</span><b>Duotone</b></div></div>
+=== pins
+<div class="fam"><div><span class="fam-b escuro"><i class="pin-r capa">{pin}</i></span><b>Capa</b></div><div><span class="fam-b claro"><i class="pin-r">{pin}</i></span><b>Claro</b></div><div><span class="fam-b escuro"><i class="pin-r">{pin}</i></span><b>Noturno</b></div><div><span class="fam-b claro"><i class="alca"></i></span><b>Alça do painel</b></div></div>
+=== alternador | Alternador · agenda e notas
+<div class="gc alt" data-um data-desliza role="group" aria-label="Agenda ou notas"><i class="corre" aria-hidden="true"></i><button aria-pressed="true" aria-label="Agenda">{i:list-checks}</button><button aria-pressed="false" aria-label="Notas">{i:file-text}</button></div>
+=== botoes-barra | Botões da barra
+<div class="lin"><button class="rdo" aria-label="Calendário">{i:calendar-days}</button><button class="mais" aria-label="Criar">{i:plus}</button></div>
+=== filtros | Filtros
+<div class="fil" data-um role="group" aria-label="Filtrar notas"><button aria-pressed="true"><span>Todas</span></button><button aria-pressed="false"><span>Fixadas</span></button><button aria-pressed="false"><span>Projetos</span></button><button aria-pressed="false"><span>Ideias</span></button></div>
+=== busca | Busca
+<div class="bus">{i:search}<span>Buscar notas e lembretes</span></div>
+=== barra | Barra inferior
+<div class="lin sep"><button class="rdo" aria-label="Calendário">{i:calendar-days}</button><button class="mais" aria-label="Criar">{i:plus}</button><button class="rdo eu" aria-label="Perfil"><img src="{foto}" alt="" loading="lazy"></button></div>
+=== cabecalho-data | Cabeçalho com data · sempre sobre noir
+<div class="noir baixo"><div class="data"><b>Sáb</b>{d:praia}<span>19 de dezembro<br>2026</span></div></div>
+=== pilulas | Pílulas do resumo · sempre sobre noir
+<div class="noir pils">{eu}<span class="pl">{i:list-checks}7 lembretes</span><span class="pl laranja">{i:clock}14:00</span></div>
+=== item-agenda | Item da agenda
+<div class="ita"><span>14:00</span>{d:pessoal}<b>Revisar notas da semana</b><button class="cx" role="checkbox" aria-checked="false" aria-label="Concluir: Revisar notas da semana">{i:check}</button></div>
+=== cards | Cards de nota · capa e ícone
+<div class="cards"><div class="cn capa"><img src="../img/gatos.webp" alt="" loading="lazy"><i class="pin-r capa">{pin}</i><b>Revisão semanal</b><p>O que ficou pra trás e o que vem na segunda.</p><small>Hoje · 16:40</small></div><div class="cn">{d:projetos}<i class="pin-r">{pin}</i><b>Briefing do site</b><p>Páginas, prazos e quem aprova.</p><small>Hoje · 14:20</small></div></div>
+=== linha-ajuste | Linha de ajuste
+<div class="aju">{i:sun}<b>Aparência</b><span>{tema}</span>{i:chevron-right}</div>
+=== composer | Campo de anotar
+<div class="comp"><span>Anote ou crie um lembrete…</span>{i:mic}<button class="rdo ac" aria-label="Criar">{i:plus}</button></div>
+=== navegacao | Navegação em pílula
+<div class="nvp" data-um role="group" aria-label="Navegação"><button aria-pressed="true" aria-label="Início">{i:home}</button><button aria-pressed="false" aria-label="Notas">{i:notebook-pen}</button><button aria-pressed="false" aria-label="Lembretes">{i:bell}</button><button aria-pressed="false" aria-label="Perfil">{i:user-round}</button></div>
+=== cabecalho-painel | Cabeçalho do painel
+<div class="cbp"><button class="q48" aria-label="Fechar">{i:x}</button><b>Editar lembrete</b></div>
+=== acoes | Ações do lembrete
+<div class="gc aco" role="group" aria-label="Ações do lembrete"><button class="at">{p:concluir}Concluir</button><button>{p:editar}Editar</button><button class="per">{p:excluir}Excluir</button></div>
+=== dados | Dados
+<div class="dad"><div><i>{d:hora}</i><p><b>15:30</b><span>19 de dezembro</span></p></div><div><i>{d:lembrete}</i><p><b>10 min antes</b><span>Não repete</span></p></div></div>
+=== mapa | Mapa
+<svg class="mapa" viewBox="0 0 392 136" role="img" aria-label="Mapa com um ponto laranja no lugar do lembrete"><path class="m1" d="M0 0H392V136H0Z"/><path class="m2" d="M0 0H118L70 136H0Z"/><path class="m3" d="M160 0H244L230 40H146ZM140 60H224L198 136H114ZM268 0H392V40H254ZM246 60H316L290 136H220ZM340 60H392V136H314Z"/><circle class="m4" cx="232" cy="66" r="26" opacity=".3"/><circle class="m4" cx="232" cy="66" r="14"/><circle class="m5" cx="232" cy="66" r="5"/></svg>
+=== vinculos | Vínculos · nota e pessoa
+<div class="dad vin"><div><i>{d:projetos}</i><p><b>Briefing do site</b><span>Páginas, prazos e quem aprova</span></p>{i:chevron-right}</div><div><i>{d:pessoal}</i><p><b>Ana Souza</b><span>Recebe o aviso também</span></p></div></div>
+=== contagem | Contagem e adiar
+<div class="cont"><span>Falta 1 h 30 min</span><button>{i:clock}Adiar</button></div>
+=== botoes-largos | Botões largos
+<div class="larg"><button class="at">Salvar alterações</button><button>Ajustar</button></div>
+=== confirmacao | Frase de confirmação · sempre sobre noir
+<div class="noir pils"><span class="pl">Ligar pra Ana</span><span class="pl azul">{i:calendar}Amanhã</span><span class="pl laranja">{i:clock}09:00</span><span class="pl">{i:repeat}Não repete</span><span class="pl">{i:map-pin}Escritório</span></div>
+=== campos-fechados | Campos fechados · criar e editar
+{campos:}
+=== campos-dia | Dia aberto
+{campos:dia}
+=== campos-hora | Hora aberta
+{campos:hora}
+=== partes | Partes · calendário e hora
+<div class="part" data-dia>{dias}{hora}</div>
+=== hora | Hora
+<div class="h64" data-hora><button data-passo="-15" aria-label="15 minutos antes">{i:minus}</button><output>15:30</output><button data-passo="15" aria-label="15 minutos depois">{i:plus}</button></div>
+=== modelos | Modelos de nota · ícone duotone da categoria
+<div class="mods"><button>{d:ideias}<b>Ideia</b><span>Anote antes que fuja</span></button><button>{d:projetos}<b>Projeto</b><span>Briefing e entregas</span></button><button>{d:agenda}<b>Reunião</b><span>Pauta e próximos passos</span></button><button>{d:feedback}<b>Feedback</b><span>O que mudar e por quê</span></button><button>{d:leitura}<b>Leitura</b><span>Trechos e resumo</span></button><button>{d:referencias}<b>Referência</b><span>Links e inspiração</span></button></div>
+=== teclado | Teclado de referência
+{teclado}
+=== sincronia | Três estados
+<div class="sin"><span>{i:cloud-check}Ideias · sincronizada</span><span>{i:cloud-upload}Ideias · sincronizando…</span><span class="so">{i:cloud-off}Ideias · só neste aparelho</span></div>
+=== me-lembrar | Sem lembrete, sugestão e marcado
+<div class="mel"><button>{i:bell-plus}Me lembrar</button><button class="at">{i:bell-plus}Amanhã, 9h?</button><button>{i:bell-ring}Amanhã, 9h</button></div>
+=== reconhecido | Dia em azul, hora em laranja
+<p class="rec">Ligar pra Ana <mark class="azul">amanhã</mark> <mark class="laranja">9h</mark></p>
+=== cabecalho-nota | Cabeçalho da nota · fixar e mais formam um grupo conectado
+<div class="lin sep"><button class="q48" aria-label="Voltar">{i:arrow-left}</button><span class="sinc">{i:cloud-check}Ideias · sincronizada</span><div class="gc par" role="group" aria-label="Nota"><button class="fixa" data-liga aria-pressed="true" aria-label="Fixar">{i:pin}</button><button aria-label="Mais opções">{i:ellipsis}</button></div></div>
+=== toolbar | Toolbar completa · 8 ações conectadas, vão 2
+<div class="gc oito" role="group" aria-label="Formatar"><button data-liga aria-pressed="true" aria-label="Negrito">{i:bold}</button><button data-liga aria-pressed="false" aria-label="Itálico">{i:italic}</button><button data-liga aria-pressed="false" aria-label="Sublinhado">{i:underline}</button><button data-liga aria-pressed="false" aria-label="Riscado">{i:strikethrough}</button><button data-liga aria-pressed="false" aria-label="Título">{i:heading-1}</button><button data-liga aria-pressed="false" aria-label="Lista">{i:list}</button><button data-liga aria-pressed="false" aria-label="Checklist">{i:list-checks}</button><button data-liga aria-pressed="false" aria-label="Citação">{i:quote}</button></div>
+=== menu-selecao | Menu de seleção · aparece sobre o texto marcado
+<div class="msel" role="group" aria-label="Texto marcado"><button aria-label="Negrito">{i:bold}</button><button aria-label="Itálico">{i:italic}</button><button aria-label="Link">{i:link}</button><button aria-label="Copiar">{i:copy}</button><button aria-label="Excluir">{i:trash}</button><button aria-label="Estilo de texto">Aa</button></div>
+=== inserir-bloco | Inserir bloco · grade 3×3 conectada
+<div class="insb"><b>Inserir bloco</b><div><button>{i:text-align-start}Texto</button><button>{i:heading-1}Título</button><button>{i:heading-2}Subtítulo</button><button>{i:list}Lista</button><button>{i:list-checks}Checklist</button><button>{i:quote}Citação</button><button>{i:code}Código</button><button>{i:image}Imagem</button><button>{i:minus}Divisor</button></div></div>
+=== checklist | Bloco · Checklist
+<div class="chl"><button role="checkbox" aria-checked="true"><i class="cx">{i:check}</i><span>Revisar banners do site</span></button><button role="checkbox" aria-checked="false"><i class="cx">{i:check}</i><span>Ligar pra vó às 18:30</span></button></div>
+=== citacao | Bloco · Citação
+<blockquote class="cita">“A pousada aceita os gatos, só precisa avisar antes.”</blockquote>
+=== callout | Bloco · Callout
+<div class="call">{d:lembrete}<p><b>Lembrete ligado a esta nota</b><span>Hoje, 18:30 · Ligar pra vó</span></p></div>
+=== codigo | Bloco · Código
+<div class="pc-cod"><pre><code>const malas = arrumar();
+if (sexta) viajar();</code></pre><button data-copia aria-label="Copiar código">{i:copy}</button></div>

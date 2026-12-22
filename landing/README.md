@@ -16,6 +16,7 @@ Dentro de `site/`, com as imagens em `site/img/`:
 | Arquivo | O que tem |
 | --- | --- |
 | `index.html` | Página inteira: marcação, estilos e scripts |
+| `docs/` | Documentação do design, com os ícones animados e os exemplos funcionando. É gerada por `fonte/monta_doc.py` |
 | `favicon.svg`, `favicon.ico`, `img/icone-180.png` | Ícone da aba e do atalho no celular, feitos de `docs/marca/icone_do_app_claro.svg`, sem a grade do fundo |
 | `telas.js` | Telas do app nos dois temas, comprimidas |
 | `inicio.webp`, `painel.webp` | Celular da abertura no claro |
@@ -34,7 +35,7 @@ São cinco partes, nesta ordem.
 2. **Cartões** (`#bento`): “E tem mais.” Oito cartões, cada um com um modal.
 3. **Dúvidas** (`#duvidas`): seis perguntas que abrem e fecham, uma por vez.
 4. **Final** (`#fim`): “Pode esquecer.” Um campo em que a pessoa escreve e vê o que o app entenderia.
-5. **Rodapé** (`#rd`): três links e a marca grande.
+5. **Rodapé** (`#rd`): quatro links, um deles pra documentação, e a marca grande.
 
 A barra do topo tem a marca, o botão que roda a página sozinha e o botão de tema. O Em breve da barra está fora por enquanto: pra voltar, ponha `<a class="bt nb" id="nb" href="#fim"><span>Em breve</span></a>` depois do botão `id="roda"`, no fim da `div` `ac` de `fonte/viva.html`. O estilo e o script dele continuam lá.
 

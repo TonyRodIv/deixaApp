@@ -1,19 +1,11 @@
-import io
-def open(p,m='r'):return io.open(p,m,encoding='utf-8',newline='\n' if 'w' in m else None)
 import re,json
-B='icones/'
-def lu(n):return re.sub(r'\s+',' ',re.search(r'<svg[^>]*>(.*?)</svg>',open(B+n+'.svg').read(),re.S)[1]).strip()
-def svg(n):return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+lu(n)+'</svg>'
+from comum import open,svg,curto,duo
 import sys
 SEC='sec' in sys.argv
 h=open('viva.html').read()
 # ---- ícones duotone: desenho e movimento vêm de duotone.json
-D=json.load(open('duotone.json'));cz=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
-g0=lambda v:int(v) if isinstance(v,float) and v==int(v) else v
-DTS={n:[i['claro'],i['noturno'],[[d,g0(o),g0(w)] for d,o,w in i['camadas']],[[c,q,p and [g0(x) for x in p],g0(a),g0(b),g0(f)] for c,q,p,a,b,f in i['gesto']]] for n,i in D['icones'].items()}
-def duo(n):
-    c,e,k,_=DTS[n];return f'<svg class="dt" data-ic="{n}" viewBox="0 0 24 24" fill="none" style="--c:{c};--n:{e}" aria-hidden="true">'+''.join('<path'+('' if o==1 else ' class="c2"' if o==.5 else ' class="c1"')+f' d="{d}" '+(f'stroke="currentColor" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"' if w else 'fill="currentColor"')+'/>' for d,o,w in k)+'</svg>'
-h=re.sub(r'\{\{(\w+)\}\}',lambda m:duo(m[1]),h)
+D=json.load(open('duotone.json'));cz=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'));DTS=curto(D['icones'])
+h=re.sub(r'\{\{(\w+)\}\}',lambda m:duo(DTS,m[1]),h)
 def tr(a,b,n=1):
     global h
     assert h.count(a)>=1,a[:80]
@@ -86,7 +78,7 @@ h=h[:a]+"""<section class="fim" id="fim" data-f="#ffce8a"><h2>Pode esquecer.</h2
 a=h.index('<footer');b=h.index('</footer>')+9;ft=h[a:b];sv=re.findall(r'<svg.*?</svg>',ft,re.S)[1]
 print('marca',re.findall(r'viewBox="[^"]+"',sv),len(re.findall('<path',sv)),re.findall(r'fill="[^"]+"',sv))
 sv=re.sub(r'<svg [^>]*?viewBox="([^"]+)"[^>]*>',r'<svg class="mg" viewBox="\1" role="img" aria-label="Deixa">',sv,1);sv=re.sub(r'<path(\s+)(?=[^>]*fill="#ff9500")',r'<path class="pg" ',sv,1)
-h=h[:a]+'<footer class="rd" id="rd"><div class="rl"><p>Você escreve. Deixa que eu lembro.</p><nav- role="navigation" aria-label="Rodapé"><a href="#bento">O que ele faz</a><a href="#duvidas">Dúvidas</a><a href="#cena">Voltar ao começo</a></nav-></div>'+sv+'</footer>'+h[b:]
+h=h[:a]+'<footer class="rd" id="rd"><div class="rl"><p>Você escreve. Deixa que eu lembro.</p><nav- role="navigation" aria-label="Rodapé"><a href="#bento">O que ele faz</a><a href="#duvidas">Dúvidas</a><a href="docs/index.html">Documentação</a><a href="#cena">Voltar ao começo</a></nav-></div>'+sv+'</footer>'+h[b:]
 tr('@media(prefers-reduced-motion:reduce)',open('fim.css').read()+'@media(prefers-reduced-motion:reduce)')
 x=h.index("if(fi.top<innerHeight){const q=");y=h.index('rotate(${(1-q)*22}deg)`}',x)+len('rotate(${(1-q)*22}deg)`}');h=h[:x]+h[y:]
 h=h.replace("document.querySelectorAll('.k,.sec').forEach(k=>ob.observe(k));","document.querySelectorAll('.k,.sec,.rd').forEach(k=>ob.observe(k));")

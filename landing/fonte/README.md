@@ -6,10 +6,13 @@ O `index.html` e o `telas.js` de `../site/` são gerados daqui. As imagens de `.
 cd landing/fonte
 python telas.py
 python monta.py
+python monta_doc.py
 node t.js
 ```
 
 - `monta.py` junta `viva.html`, os `.css` e os `.js` e escreve `../site/index.html`.
+- `monta_doc.py` gera a documentação, em `../site/docs/index.html`. Veja "Documentação", abaixo.
+- `comum.py` tem o que os dois usam: ler arquivo, Lucide de `icones/` e ícone duotone.
 - `telas.py` lê `telas-figma/`, `escuro.json` e `escurow.json` e escreve `../site/telas.js`.
 - `entende.js` entende dia, hora e repetição numa frase. `t.js` testa 47 frases.
 - `motor.js` monta e anima as telas dentro dos celulares. `modal.js` tem os textos dos modais.
@@ -17,6 +20,17 @@ node t.js
 Se editar o `index.html` direto, a próxima geração apaga a mudança. Escolha um caminho só.
 
 `telas-figma/` é uma cópia das telas do Figma em 22/12/2026. O leitor que tira essas telas de lá não está aqui: se uma tela mudar no Figma, ele precisa ser refeito.
+
+## Documentação
+
+`python monta_doc.py` escreve `../site/docs/`. Rode quando mudar `docs/design.md`, `docs/tokens.json` ou um ícone.
+
+- `doc.md` é o índice: a ordem das 9 seções, os cartões e onde entra cada exemplo. `## Título <- Nome` puxa o texto de "Nome" em `docs/design.md`, e `<- landing: Nome` puxa do README da landing. O texto não é copiado: vem de lá na hora.
+- `doc_pecas.html` tem os exemplos do app, como botões, campos e blocos. `@dois nome` mostra no claro e no noturno.
+- `doc.html`, `doc.css` e `doc.js` são a página. A fonte, o tema, os ícones e a barra de rolagem são os mesmos da landing.
+- `doc_icones.json` tem as palavras e o gesto de cada ícone. `padroes/` tem os fundos do cabeçalho.
+
+O script para com erro se aparecer um título novo no `design.md` sem lugar no `doc.md`. Se for interno, ponha em `OMITE`, no `monta_doc.py`. Frase com pendência interna sai sozinha e aparece na lista do terminal: confira antes de publicar.
 
 ## Ícones animados
 
@@ -32,7 +46,7 @@ Nada fica repetindo, e com "reduzir movimento" ligado tudo fica parado.
 
 **Arquivos**
 
-- `duotone.py` lê o desenho em `docs/icones/`, a cor em `docs/tokens.json`, e o movimento e as palavras em `app/lib/base/icones/`. Escreve `duotone.json`.
+- `duotone.py` lê o desenho em `docs/icones/`, a cor em `docs/tokens.json`, e o movimento e as palavras em `app/lib/base/icones/`. Escreve `duotone.json`, que é o da landing. A documentação lê direto da fonte, sem passar por ele.
 - `duotone.js` faz o movimento. As camadas usam as classes `c1` e `c2`. Não use `ap`, que é a dos celulares e anda com a rolagem. `duotone.css` tem as cores e o lugar do ícone no campo.
 
 **Pra pôr ou mudar um ícone**

@@ -16,7 +16,7 @@ e.style.transformOrigin='0 0';e.style.transformBox='view-box';fim.push(e.animate
 if(risca){const s=traco.style,a=traco.animate(T,{duration:dur,delay:atraso});setTimeout(()=>{if(a.playState==='running')s.strokeDasharray=`${L} 999`},atraso);fim.push(a.finished);const tira=()=>s.strokeDasharray='';a.finished.then(tira,tira)}});
 Promise.allSettled(fim).then(()=>g._mexe=0)}
 // o ícone solto da página, na cor do tema
-const duo=n=>{const[c,e,k]=DT[n];return`<svg class="dt" data-ic="${n}" viewBox="0 0 24 24" fill="none" style="--c:${c};--n:${e}" aria-hidden="true">${k.map(([d,o,w])=>`<path${o<1?` class="${o===.5?'c2':'c1'}"`:''} d="${d}" ${w?`stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`:'fill="currentColor"'}/>`).join('')}</svg>`};
+const duo=n=>{const[c,e,k,,s]=DT[n];return`<svg class="dt" data-ic="${n}" viewBox="0 0 24 24" fill="none" style="--c:${c};--n:${e}${s?`;--c2:${s[0]};--n2:${s[1]}`:''}" aria-hidden="true">${k.map(([d,o,w],i)=>`<path class="${o<1?o===.5?'c2':'c1':''}${s?.[2].includes(i)?' s2':''}" d="${d}" ${w?`stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`:'fill="currentColor"'}/>`).join('')}</svg>`};
 // nas telas: uma vez, quando a tela chega, de cima pra baixo
 function iconesDaTela(B){let i=0;for(const g of B.querySelectorAll('[data-ic]')){let e=g.closest('div'),fundo=0;for(;e&&e!==B;e=e.parentNode)if(/Tela anterior|Fundo/.test(e._o?.n||''))fundo=1;if(!fundo)anima(g,80*i++)}}
 // na página: só com o mouse em cima ou no toque. No modal quem chama é troca(), quando a caixa branca chega
