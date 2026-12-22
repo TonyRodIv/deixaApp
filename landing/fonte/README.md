@@ -41,7 +41,7 @@ Os ícones duotone têm o mesmo desenho e o mesmo movimento do app. Cada camada 
 - **Modelos prontos:** Ideia (lâmpada), Projeto (alça e fecho), Reunião (argolas e dias), Feedback (linhas), Leitura (página vira) e Referência (marcador desce). No cartão, mexem só com o mouse em cima ou no toque. No modal, mexe o da opção escolhida, quando a caixa branca chega nele.
 - **Telas dos celulares:** o ícone segue o texto do lembrete. Mexe uma vez, quando a tela chega.
 - **Campo do final:** mostra o ícone que o app escolheria pra frase. Sem pista, mostra o Geral.
-- **Pílulas sobre preto:** duotone na cor do texto, parado, como no app. `pilulas()`, em `telas.py`, troca o ícone que vem do Figma e acerta as medidas. Na abertura, os dois ícones estão no svg de `viva.html`. As imagens prontas de `../site/img/` foram retocadas à mão: se a pílula mudar, elas mudam junto.
+- **Pílulas sobre preto:** duotone na cor do texto, parado, como no app. `pilulas()`, em `telas.py`, troca o ícone que vem do Figma e acerta as medidas. Na abertura, os dois ícones estão no svg de `viva.html` e se mexem uma vez, quando a linha deles chega (`GESTO`). O fim do gesto pega o começo do recuo do celular. As imagens prontas de `../site/img/` foram retocadas à mão: se a pílula mudar, elas mudam junto.
 - **Barra e topo da nota:** `telas.py` também põe a casinha na barra do Calendário e "Sincronizado" no topo da nota. `calendario.webp` e `foto.webp` ainda são do desenho antigo.
 
 Nada fica repetindo, e com "reduzir movimento" ligado tudo fica parado.
