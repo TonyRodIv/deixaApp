@@ -19,5 +19,5 @@ Promise.allSettled(fim).then(()=>g._mexe=0)}
 const duo=n=>{const[c,e,k]=DT[n];return`<svg class="dt" data-ic="${n}" viewBox="0 0 24 24" fill="none" style="--c:${c};--n:${e}" aria-hidden="true">${k.map(([d,o,w])=>`<path${o<1?` class="${o===.5?'c2':'c1'}"`:''} d="${d}" ${w?`stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`:'fill="currentColor"'}/>`).join('')}</svg>`};
 // nas telas: uma vez, quando a tela chega, de cima pra baixo
 function iconesDaTela(B){let i=0;for(const g of B.querySelectorAll('[data-ic]')){let e=g.closest('div'),fundo=0;for(;e&&e!==B;e=e.parentNode)if(/Tela anterior|Fundo/.test(e._o?.n||''))fundo=1;if(!fundo)anima(g,80*i++)}}
-// na página: só com o mouse em cima ou no toque
-addEventListener('pointerover',e=>{const b=e.target.closest?.('button,.campo');if(b&&!b.contains(e.relatedTarget))anima(b.querySelector('.dt'))});
+// na página: só com o mouse em cima ou no toque. No modal quem chama é troca(), quando a caixa branca chega
+addEventListener('pointerover',e=>{const b=e.target.closest?.('.mo button,.campo');if(b&&!b.contains(e.relatedTarget))anima(b.querySelector('.dt'))});

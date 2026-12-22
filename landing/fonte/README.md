@@ -24,7 +24,7 @@ Os ícones duotone têm o mesmo desenho e o mesmo movimento do app. Cada camada 
 
 **Onde aparecem**
 
-- **Modelos prontos:** Ideia (lâmpada), Projeto (alça e fecho), Reunião (argolas e dias), Feedback (linhas), Leitura (página vira) e Referência (marcador desce). Mexem só com o mouse em cima ou no toque.
+- **Modelos prontos:** Ideia (lâmpada), Projeto (alça e fecho), Reunião (argolas e dias), Feedback (linhas), Leitura (página vira) e Referência (marcador desce). No cartão, mexem só com o mouse em cima ou no toque. No modal, mexe o da opção escolhida, quando a caixa branca chega nele.
 - **Telas dos celulares:** o ícone segue o texto do lembrete. Mexe uma vez, quando a tela chega.
 - **Campo do final:** mostra o ícone que o app escolheria pra frase. Sem pista, mostra o Geral.
 
@@ -38,6 +38,6 @@ Nada fica repetindo, e com "reduzir movimento" ligado tudo fica parado.
 **Pra pôr ou mudar um ícone**
 
 1. Mude o ícone no app e rode `python duotone.py`.
-2. Na página, escreva `{{nome}}` em `viva.html`, com o nome do arquivo SVG. Dentro de um botão, ele já mexe com o mouse em cima.
+2. Na página, escreva `{{nome}}` em `viva.html`, com o nome do arquivo SVG. Pra mexer com o mouse em cima, ponha o botão no seletor do fim de `duotone.js`.
 3. Numa tela de celular, ponha o texto do lembrete em `POR_TEXTO`, em `telas.py`.
 4. Rode `python telas.py`, `python monta.py` e `node t.js`.

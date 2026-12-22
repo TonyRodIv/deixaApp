@@ -324,10 +324,12 @@ for(const o of [...vt.children]){if(parado())o.remove();else o.animate([{},{opac
 const n=document.createElement('div');n.className='nt';n.innerHTML=`<div class="ti">${duo(mbs[i].querySelector('.dt').dataset.ic)}<b${t.length>20?' class="mn"':''}>${t}</b></div>`+se.map(bloco).join('');vt.append(n);
 if(!parado()){n.querySelector('.ti svg').animate([{opacity:0,transform:'scale(.4) rotate(-25deg)'},{opacity:1,transform:'none'}],{duration:560,delay:150,easing:MB,fill:'backwards'});[n.querySelector('.ti b'),...[...n.children].slice(1)].forEach((e,j)=>e.animate([{opacity:0,transform:`translateY(${dir*28}px)`},{opacity:1,transform:'none'}],{duration:560,delay:180+j*55,easing:MB,fill:'backwards'}))}}
 let cel=null,tocou=false;function mostraTela(v,dir){pegaTelas().then(()=>{if(!vm.open||CARDS[qual][2]?.[mod]!==v)return;cel??=new Cel(vs);cel.vai(v[2],dir)}).catch(()=>{const n=new Image;n.src='img/notas.webp';vs.append(n)})}
-function troca(i){if(i===mod)return;const dir=i>mod?1:-1,c=CARDS[qual],v=c[2]&&c[2][i];mod=i;vm.style.setProperty('--f',cf(v?v[4]||c[0]:MODS[i][0]));vbs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));marca();fala(v?v[3]:'');if(v)mostraTela(v,dir);else modelo(i,dir)}
+// o ícone se mexe quando a caixa branca chega nele
+function chegou(i){if(!vm.open||mod!==i)return;const a=vi.getBoundingClientRect(),b=vbs[i].getBoundingClientRect();if(Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<6)anima(vbs[i].querySelector('.dt'));else requestAnimationFrame(()=>chegou(i))}
+function troca(i){if(i===mod)return;const dir=i>mod?1:-1,c=CARDS[qual],v=c[2]&&c[2][i];mod=i;vm.style.setProperty('--f',cf(v?v[4]||c[0]:MODS[i][0]));vbs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));marca();fala(v?v[3]:'');if(v)mostraTela(v,dir);else{modelo(i,dir);setTimeout(()=>chegou(i),vm.classList.contains('v')?0:480)}}
 const doBotao=()=>{const r=origem.getBoundingClientRect();return{opacity:0,transform:`translate(${r.left+r.width/2-innerWidth/2}px,${r.top+r.height/2-innerHeight/2}px) scale(.2)`}};
 function abreMod(q,i,b){if(vm.open)return;if(rod)para();qual=q;origem=b;mod=-1;vt.replaceChildren();tocou=false;cel?.limpa();const c=CARDS[q];nota.hidden=!!c[2];$('vh').textContent=c[1];vbs.forEach(e=>e.remove());
-vbs=(c[2]||mbs).map((v,j)=>{const n=document.createElement('button');n.innerHTML=c[2]?v[1]+v[0]:v.innerHTML;n.onclick=()=>{tocou=true;troca(j)};vl.append(n);return n});
+vbs=(c[2]||mbs).map((v,j)=>{const n=document.createElement('button');n.innerHTML=c[2]?v[1]+v[0]:duo(v.querySelector('.dt').dataset.ic)+v.textContent;n.onclick=()=>{tocou=true;troca(j)};vl.append(n);return n});
 vm.showModal();$('vp').replaceChildren();reserva();vi.style.transition='none';troca(i);void vi.offsetWidth;vi.style.transition='';vbs[i].focus({preventScroll:true});requestAnimationFrame(()=>vm.classList.add('v'));
 if(!parado()){vm.animate([doBotao(),{opacity:1,offset:.35},{opacity:1,transform:'none'}],{duration:560,easing:MB});$('va').animate([{transform:'translateY(45%)'},{transform:'none'}],{duration:900,delay:80,easing:MB,fill:'backwards'})}}
 function fechaMod(){if(saindo||!vm.open)return;vm.classList.remove('v');if(parado())return vm.close();saindo=true;const a=vm.animate([{opacity:1,transform:'none'},doBotao()],{duration:280,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'});a.onfinish=()=>{vm.close();a.cancel();saindo=false}}
@@ -458,8 +460,8 @@ Promise.allSettled(fim).then(()=>g._mexe=0)}
 const duo=n=>{const[c,e,k]=DT[n];return`<svg class="dt" data-ic="${n}" viewBox="0 0 24 24" fill="none" style="--c:${c};--n:${e}" aria-hidden="true">${k.map(([d,o,w])=>`<path${o<1?` class="${o===.5?'c2':'c1'}"`:''} d="${d}" ${w?`stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`:'fill="currentColor"'}/>`).join('')}</svg>`};
 // nas telas: uma vez, quando a tela chega, de cima pra baixo
 function iconesDaTela(B){let i=0;for(const g of B.querySelectorAll('[data-ic]')){let e=g.closest('div'),fundo=0;for(;e&&e!==B;e=e.parentNode)if(/Tela anterior|Fundo/.test(e._o?.n||''))fundo=1;if(!fundo)anima(g,80*i++)}}
-// na página: só com o mouse em cima ou no toque
-addEventListener('pointerover',e=>{const b=e.target.closest?.('button,.campo');if(b&&!b.contains(e.relatedTarget))anima(b.querySelector('.dt'))});
+// na página: só com o mouse em cima ou no toque. No modal quem chama é troca(), quando a caixa branca chega
+addEventListener('pointerover',e=>{const b=e.target.closest?.('.mo button,.campo');if(b&&!b.contains(e.relatedTarget))anima(b.querySelector('.dt'))});
 // Entende dia, hora e repetição numa frase em português. Devolve as partes achadas e a data calculada
 const DS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],MS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 function lerFrase(txt,agora=new Date){
