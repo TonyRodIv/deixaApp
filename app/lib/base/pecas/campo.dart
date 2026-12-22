@@ -113,21 +113,39 @@ class ControleFrase extends TextEditingController {
   }) {
     final filhos = <TextSpan>[];
     var p = 0;
+    // A pílula passa 4 da palavra. O espaço vizinho cresce o mesmo tanto, senão
+    // ela encosta na palavra do lado, ou na outra pílula.
+    void solto(String t, {required bool antes, required bool depois}) {
+      if (t.trim().isEmpty && t.isNotEmpty && antes && depois) {
+        filhos.add(_espaco(t, 9));
+        return;
+      }
+      final a = antes && t.startsWith(' ') ? 1 : 0;
+      final b = depois && t.length > a && t.endsWith(' ') ? 1 : 0;
+      if (a > 0) filhos.add(_espaco(' ', 5));
+      filhos.add(TextSpan(text: t.substring(a, t.length - b)));
+      if (b > 0) filhos.add(_espaco(' ', 5));
+    }
+
     for (final m in marcas) {
       if (m.inicio < p || m.fim > text.length) continue;
-      filhos
-        ..add(TextSpan(text: text.substring(p, m.inicio)))
-        ..add(
-          TextSpan(
-            text: text.substring(m.inicio, m.fim),
-            style: TextStyle(color: corDe(m.tipo)),
-          ),
-        );
+      solto(text.substring(p, m.inicio), antes: p > 0, depois: true);
+      filhos.add(
+        TextSpan(
+          text: text.substring(m.inicio, m.fim),
+          style: TextStyle(color: corDe(m.tipo)),
+        ),
+      );
       p = m.fim;
     }
-    filhos.add(TextSpan(text: text.substring(p)));
+    solto(text.substring(p), antes: p > 0, depois: false);
     return TextSpan(style: style, children: filhos);
   }
+
+  static TextSpan _espaco(String t, double mais) => TextSpan(
+    text: t,
+    style: TextStyle(letterSpacing: mais / t.length),
+  );
 }
 
 /// Campo que marca o trecho reconhecido com uma pílula atrás do texto.

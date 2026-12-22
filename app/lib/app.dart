@@ -87,6 +87,9 @@ class _RaizState extends ConsumerState<Raiz> {
   /// pedaços" na abertura.
   bool _pronto = false, _preparando = false;
 
+  /// Abriu por um aviso ou widget, que são sempre dos dados de verdade.
+  bool _semExemplo = false;
+
   /// Nunca segura o app: passou do prazo, abre com o que tiver.
   static const _prazo = Duration(milliseconds: 900);
 
@@ -95,6 +98,12 @@ class _RaizState extends ConsumerState<Raiz> {
     _preparando = true;
     final a = ref.read(ajustesProvider).value;
     try {
+      if ((a?.exemplo ?? false) && !_semExemplo) {
+        final caixa = ProviderScope.containerOf(context, listen: false);
+        await ligaExemplo(caixa);
+        if (!mounted) return;
+        if (_semExemplo) ref.read(exemploProvider.notifier).desliga();
+      }
       await Future.wait([
         if (a?.comecou ?? false) ...[
           ref.read(lembretesProvider.future),
@@ -152,6 +161,8 @@ class _RaizState extends ConsumerState<Raiz> {
   /// "lembrete:id@hora", "tocando:id@hora", "nota:id" ou o nome de um lugar.
   Future<void> _vai(String destino) async {
     if (destino == 'pendentes') return _aplica();
+    _semExemplo = true;
+    // Só uma pausa: na próxima abertura ele volta. Quem tira é o Perfil.
     ref.read(exemploProvider.notifier).desliga();
     if (!(ref.read(ajustesProvider).value?.comecou ?? false)) {
       // O banco ainda está abrindo: guarda e vai assim que der.

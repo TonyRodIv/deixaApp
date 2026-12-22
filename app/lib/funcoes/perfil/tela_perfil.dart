@@ -54,7 +54,7 @@ class TelaPerfil extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(24, 16, 24, 28),
       child: TopoPerfil(),
     ),
-    slivers: [AjustesDoPerfil(MediaQuery.viewPaddingOf(context).bottom + 64)],
+    slivers: [AjustesDoPerfil(MediaQuery.viewPaddingOf(context).bottom + 120)],
   );
 }
 
@@ -129,7 +129,7 @@ class AjustesDoPerfil extends ConsumerWidget {
     }
 
     return SliverPadding(
-      // Acaba logo acima da barra. Se tudo cabe, nada rola.
+      // O botão do fim para acima do esfumado da barra.
       padding: EdgeInsets.fromLTRB(24, 0, 24, base),
       sliver: SliverList.list(
         children: [
@@ -233,9 +233,9 @@ class AjustesDoPerfil extends ConsumerWidget {
             )
           else
             BotaoLargo(
-              'Apagar dados',
+              'Sair',
               tom: TomBotao.perigo,
-              aoTocar: () => apagaDados(context, ref),
+              aoTocar: () => sai(context, ref),
             ),
         ],
       ),

@@ -33,6 +33,50 @@ Future<AcaoDaNota?> menuDaNota(
   ),
 );
 
+/// Segurar o card abre isto, sem entrar na nota. Verdadeiro fixa ou desafixa,
+/// falso exclui.
+Future<bool?> menuDoCard(
+  BuildContext context, {
+  required Rect de,
+  required bool fixada,
+}) => abreMenu(
+  context,
+  de: de,
+  nome: 'Opções da nota',
+  conteudo: (context) => GrupoLinhas([
+    (f) => LinhaAjuste(
+      forma: f,
+      icone: fixada ? LucideIcons.pin_off : LucideIcons.pin,
+      titulo: fixada ? 'Desafixar nota' : 'Fixar nota',
+      seta: false,
+      aoTocar: () => Navigator.pop(context, true),
+    ),
+    (f) => _LinhaExcluir(f, () => Navigator.pop(context, false)),
+  ]),
+);
+
+class _LinhaExcluir extends StatelessWidget {
+  const _LinhaExcluir(this.forma, this.aoTocar);
+  final Quatro forma;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) => LinhaAjuste(
+    forma: forma,
+    icone: LucideIcons.trash,
+    desenho: IconePreenchido(
+      Preenchido.excluir,
+      cor: context.cores.feedbackOnDanger,
+      furo: context.cores.surfaceContainer,
+      tamanho: 22,
+    ),
+    titulo: 'Excluir nota',
+    cor: context.cores.feedbackOnDanger,
+    seta: false,
+    aoTocar: aoTocar,
+  );
+}
+
 class MenuDaNota extends StatefulWidget {
   const MenuDaNota({
     super.key,
@@ -90,19 +134,9 @@ class _MenuDaNotaState extends State<MenuDaNota> {
             a == null ? setState(() => _noTema = true) : widget.aoEscolher(a),
       ),
       const SizedBox(height: 8),
-      LinhaAjuste(
-        forma: const Quatro.todos(Raios.lg),
-        icone: LucideIcons.trash,
-        desenho: IconePreenchido(
-          Preenchido.excluir,
-          cor: context.cores.feedbackOnDanger,
-          furo: context.cores.surfaceContainer,
-          tamanho: 22,
-        ),
-        titulo: 'Excluir nota',
-        cor: context.cores.feedbackOnDanger,
-        seta: false,
-        aoTocar: () => widget.aoEscolher(AcaoDaNota.excluir),
+      _LinhaExcluir(
+        const Quatro.todos(Raios.lg),
+        () => widget.aoEscolher(AcaoDaNota.excluir),
       ),
     ],
   );

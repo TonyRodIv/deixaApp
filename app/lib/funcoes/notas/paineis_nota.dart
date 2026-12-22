@@ -292,16 +292,25 @@ Future<AcaoDaCapa?> opcoesDaCapa(BuildContext context, String capa) =>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Foto(capa, altura: 150, raio: Raios.lg),
+              const SizedBox(height: 8),
+              Foto(capa, largura: 178, altura: 144, raio: Raios.lg),
               const SizedBox(height: 16),
-              BotaoLargo('Trocar capa', aoTocar: () => vai(AcaoDaCapa.troca)),
-              const SizedBox(height: 8),
-              BotaoLargo(
-                'Ajustar',
-                tom: TomBotao.secundario,
-                aoTocar: () => vai(AcaoDaCapa.ajusta),
+              Text(
+                'Capa da nota',
+                textAlign: TextAlign.center,
+                style: Textos.tituloPainel.copyWith(
+                  color: context.cores.textPrimary,
+                  fontSize: 26,
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 20),
+              GrupoLinhas([
+                (f) => LinhaDupla(f, [
+                  (LucideIcons.image, 'Trocar', () => vai(AcaoDaCapa.troca)),
+                  (LucideIcons.crop, 'Ajustar', () => vai(AcaoDaCapa.ajusta)),
+                ]),
+              ]),
+              const SizedBox(height: 12),
               BotaoLargo(
                 'Remover capa',
                 tom: TomBotao.perigo,

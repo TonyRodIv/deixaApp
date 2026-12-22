@@ -19,7 +19,7 @@ Texto tirado da página Documentação do Figma em 22/12/2026. Se o Figma mudar,
 | Início | Ver o dia e o próximo lembrete | Topo noir com resumo + painel com a agenda |
 | Início/Notas | Ver as fixadas e as recentes | Topo noir com 2 fixadas + painel com grade |
 | Agenda | Ver a semana e marcar lembretes | Tela cheia: semana, busca e lista. O item concluído fica riscado e exibe Desfazer |
-| Calendário | Ver o mês e escolher um dia | Topo noir com o mês e um ponto por lembrete pendente, até 3, na cor do ícone + painel com a lista do dia |
+| Calendário | Ver o mês e escolher um dia | Topo noir com o mês e um ponto por lembrete pendente, até 3, na cor do ícone a 60% + painel com a lista do dia |
 | Notas | Encontrar uma nota | Tela cheia: filtros, busca e grade de 188 |
 | Nota aberta | Ler e escrever | Com ou sem capa. Sincronia no topo, formatação e Me lembrar no rodapé |
 | Busca | Encontrar nota ou lembrete | Campo ativo, resultados por tipo e teclado. Sem resultados, oferece a criação |
@@ -228,7 +228,8 @@ São 73 duotone, em `docs/icones/`. No Figma, ficam na página Documentação, s
 
 ### Capa e corte
 
-- Manter a capa pressionada abre um painel com Trocar capa, Ajustar e Remover capa. A remoção é imediata, e o aviso oferece Desfazer.
+- Manter um card de nota pressionado abre um menu ao lado dele com Fixar ou Desafixar nota e Excluir nota, sem abrir a nota. A exclusão é imediata, e o aviso oferece Desfazer.
+- Manter a capa pressionada abre um painel com Trocar e Ajustar lado a lado e, abaixo, Remover capa. A remoção é imediata, e o aviso oferece Desfazer.
 - O corte permite arrastar, aproximar, girar 90° e escolher o formato. A foto de perfil é quadrada, com guia circular. A capa tem formato fixo. Fotos de nota e de lembrete podem ser horizontais, quadradas ou verticais.
 - O corte abre logo após a escolha da foto de perfil ou de capa. Nas demais fotos, abre em Ajustar.
 - O corte gera um novo arquivo. O original é excluído do celular somente quando não está mais em uso.
@@ -265,7 +266,7 @@ O texto reconhecido aparece como sugestão no botão, com o dia em azul e a hora
 - Consultar e editar são telas separadas. No calendário, os dias passados ficam esmaecidos.
 - Excluir usa as cores de feedback/danger e é sempre a última opção. O painel alto fica sobre preto (bg/atras), com a tela anterior 12 acima, reduzida a 90%, com sua cor ou foto.
 - Dados e vínculos usam duotone em um quadro sem fundo, com borda de 1 em border/subtle. Os campos de edição usam Lucide.
-- As cores têm significado: azul para dia, laranja para hora e amarelo para aviso. A regra vale para o texto reconhecido, o relógio e o sino.
+- As cores têm significado: azul para dia, laranja para hora e amarelo para aviso. A regra vale para o texto reconhecido, o relógio e o sino. O destaque avança 4 de cada lado da palavra, e o espaço vizinho cresce junto para que ela não encoste na outra.
 
 ### Cards e pílulas
 
@@ -286,9 +287,9 @@ O texto reconhecido aparece como sugestão no botão, com o dia em azul e a hora
 - Adicionar foto exibe a câmera e as 6 fotos mais recentes em uma lista horizontal. O acesso às fotos é solicitado ao abrir o painel. Sem acesso, um botão permite concedê-lo, e a galeria do sistema continua disponível.
 - Um ponto de 9 no canto da foto da barra avisa que há versão nova para ver ou instalar: preto no claro, branco no noturno. Some ao abrir ou dispensar as Novidades.
 - A Aparência começa no claro. Escuro e Sistema são escolha da pessoa, no Perfil.
-- O Perfil termina com a seção Sobre (uma linha, Sobre o Deixa, com o número da versão) e um botão largo: Apagar dados ou, com o exemplo ligado, Sair do exemplo. Dentro dela ficam Verificar atualizações e Novidades desta versão.
-- Sem conta, o Perfil oferece Apagar dados: remove notas, lembretes, fotos e ajustes, mediante confirmação, e reinicia o primeiro uso. Com conta, a opção passa a ser Sair. As duas ficam no rodapé do Perfil, ao lado da versão.
-- Dados de exemplo, em Sobre, preenche o app com notas e lembretes fictícios mantidos apenas na memória. Avisos e widgets continuam com os dados reais, e fechar o app encerra o modo.
+- O Perfil termina com a seção Sobre (uma linha, Sobre o Deixa, com o número da versão) e um botão largo: Sair ou, com o exemplo ligado, Sair do exemplo. Dentro dela ficam Verificar atualizações e Novidades desta versão.
+- Sair abre o painel Deseja sair?, com a foto de perfil e os botões Sair e Continuar aqui. Sem conta, sair remove notas, lembretes, fotos e ajustes e reinicia o primeiro uso, por isso o texto informa a quantidade que será perdida e orienta a exportar uma cópia antes.
+- Dados de exemplo fica escondido em Sobre e aparece após quatro toques no número da versão. Preenche o app com notas e lembretes fictícios mantidos apenas na memória. Avisos e widgets continuam com os dados reais, e o modo continua após fechar o app, até a pessoa tocar em Sair do exemplo, no fim do Perfil. Abrir um aviso ou widget só pausa o modo, porque os dois usam os dados reais, e ele volta na próxima abertura.
 - Datas repetidas aparecem uma única vez. O mesmo aniversário em calendários diferentes também, com o nome mais bem escrito e a inicial maiúscula. No mesmo calendário, dois nomes são tratados como duas pessoas. Com os feriados do app ativos, os do celular são ocultados.
 - O título diz "Agenda de sexta" nos dias próximos. Nos demais, exibe apenas a data: "30 de janeiro de 26".
 

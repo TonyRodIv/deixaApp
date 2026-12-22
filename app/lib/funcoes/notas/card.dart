@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../base/cantos/cantos.dart';
 import '../../base/frase/datas.dart';
 import '../../base/icones/icone_duotone.dart';
+import '../../base/movimento.dart';
+import '../../base/pecas/aviso.dart';
 import '../../base/pecas/campo.dart';
 import '../../base/pecas/imagem.dart';
 import '../../base/pecas/noir.dart';
@@ -16,6 +18,7 @@ import '../../dados/bloco.dart';
 import '../../dados/repositorio.dart';
 import '../agenda/linha.dart';
 import '../inicio/estado.dart';
+import 'menu_nota.dart';
 import 'tela_nota.dart';
 import 'tema_nota.dart';
 
@@ -33,6 +36,38 @@ class CardNota extends ConsumerWidget {
   final Nota nota;
   final double altura;
   final bool noir;
+
+  Future<void> _segura(BuildContext context, WidgetRef ref) async {
+    // No tablet, o menu abre dentro do painel da direita.
+    final caixa = context.findRenderObject()! as RenderBox;
+    final de =
+        caixa.localToGlobal(
+          Offset.zero,
+          ancestor: Navigator.of(context).context.findRenderObject(),
+        ) &
+        caixa.size;
+    // Aberta do lado, no tablet, ela já tem os próprios botões.
+    if (ref.read(abertosProvider).contains('nota:${nota.id}')) return;
+    final repo = ref.read(repoProvider);
+    Vibra.leve();
+    final fixa = await menuDoCard(context, de: de, fixada: nota.fixada);
+    if (fixa == null) return;
+    if (fixa) {
+      Vibra.selecao();
+      return repo.fixa(nota, !nota.fixada);
+    }
+    final ligados = await repo.lembretesDaNota(nota.id);
+    Vibra.aviso();
+    if (context.mounted) {
+      Aviso.mostra(
+        context,
+        'Nota excluída',
+        botao: 'Desfazer',
+        aoTocar: () => repo.restauraNota(nota, ligados),
+      );
+    }
+    await repo.excluiNota(nota.id);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,6 +87,7 @@ class CardNota extends ConsumerWidget {
 
     return Toque(
       aoTocar: () => abreNota(context, nota.id, origem: lugarNaTela(context)),
+      aoSegurar: () => _segura(context, ref),
       rotulo: 'Nota $titulo',
       child: Container(
         height: altura,

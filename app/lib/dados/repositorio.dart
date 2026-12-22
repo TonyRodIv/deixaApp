@@ -31,6 +31,22 @@ final bancoProvider = Provider<Banco>(
   (ref) => ref.watch(exemploProvider) ?? ref.watch(bancoRealProvider),
 );
 
+/// Os dados de exemplo ficam até a pessoa sair deles.
+Future<void> ligaExemplo(ProviderContainer c) async {
+  final b = c.read(bancoRealProvider);
+  await Repositorio(b).ajusta({'exemplo': 'sim'});
+  final a = await b.select(b.ajustes).get();
+  await c.read(exemploProvider.notifier).liga({
+    for (final e in a) e.chave: e.valor,
+  });
+}
+
+Future<void> desligaExemplo(ProviderContainer c) async {
+  final b = c.read(bancoRealProvider);
+  c.read(exemploProvider.notifier).desliga();
+  await Repositorio(b).ajusta({'exemplo': 'nao'});
+}
+
 final repoProvider = Provider(
   (ref) => Repositorio(
     ref.watch(bancoProvider),
@@ -123,6 +139,10 @@ class Escolhas {
   final Map<String, String> _m;
 
   bool get comecou => _m['comecou'] == 'sim';
+
+  /// Os dados de exemplo estão na tela. Fica no banco de verdade, pra continuar
+  /// valendo depois de fechar o app.
+  bool get exemplo => _m['exemplo'] == 'sim';
   String get nome => _m['nome'] ?? '';
 
   /// Arquivo da foto. Vazio usa o desenho padrão.
@@ -391,6 +411,13 @@ class Repositorio {
     );
     await (b.delete(b.notas)..where((t) => t.id.equals(id))).go();
   });
+
+  Future<List<String>> lembretesDaNota(String id) async => [
+    for (final l in await (b.select(
+      b.lembretes,
+    )..where((t) => t.notaId.equals(id))).get())
+      l.id,
+  ];
 
   /// Volta atrás de [excluiNota], com os lembretes que apontavam pra ela.
   Future<void> restauraNota(Nota n, List<String> lembretes) =>

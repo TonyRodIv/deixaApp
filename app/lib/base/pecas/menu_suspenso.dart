@@ -5,8 +5,8 @@ import '../cantos/cantos.dart';
 import '../movimento.dart';
 import '../tema/tema.dart';
 
-/// Abre um menu que cresce a partir do botão em [de] e volta pra ele. Tocar
-/// fora ou voltar fecha.
+/// Abre um menu que cresce a partir do botão em [de] e volta pra ele. Sem
+/// espaço embaixo, abre pra cima. Tocar fora ou voltar fecha.
 Future<T?> abreMenu<T>(
   BuildContext context, {
   required Rect de,
@@ -54,22 +54,32 @@ class _RotaMenu<T> extends PopupRoute<T> {
   Widget buildPage(BuildContext c, Animation<double> a, Animation<double> b) {
     final tela = MediaQuery.sizeOf(c), borda = MediaQuery.viewPaddingOf(c);
     final alto = de.bottom + 8;
+    // Pra cima só no fim da tela, e pra direita quando cabe.
+    final sobe = tela.height - alto - borda.bottom < 220 && de.top > 220;
+    final praDireita = de.left + MenuSuspenso.largura <= tela.width - 8;
+    final canto = Alignment(praDireita ? -1 : 1, sobe ? 1 : -1);
     return Stack(
       children: [
         Positioned(
-          top: alto,
-          right: (tela.width - de.right).clamp(8, tela.width),
+          top: sobe ? null : alto,
+          bottom: sobe ? tela.height - de.top + 8 : null,
+          left: praDireita ? de.left.clamp(8, tela.width) : null,
+          right: praDireita
+              ? null
+              : (tela.width - de.right).clamp(8, tela.width),
           width: MenuSuspenso.largura,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxHeight: tela.height - alto - borda.bottom - 16,
+              maxHeight: sobe
+                  ? de.top - borda.top - 16
+                  : tela.height - alto - borda.bottom - 16,
             ),
             child: Semantics(
               scopesRoute: true,
               namesRoute: true,
               explicitChildNodes: true,
               label: nome,
-              child: _anda(a, MenuSuspenso(child: conteudo(c))),
+              child: _anda(a, canto, MenuSuspenso(child: conteudo(c))),
             ),
           ),
         ),
@@ -77,19 +87,22 @@ class _RotaMenu<T> extends PopupRoute<T> {
     );
   }
 
-  Widget _anda(Animation<double> a, Widget menu) => FadeTransition(
-    opacity: _parado ? a : a.drive(CurveTween(curve: const Interval(0, .4))),
-    child: _parado
-        ? menu
-        : ScaleTransition(
-            alignment: Alignment.topRight,
-            // Começa do tamanho do botão.
-            scale: a.drive(
-              Tween(begin: de.width / MenuSuspenso.largura, end: 1),
-            ),
-            child: menu,
-          ),
-  );
+  Widget _anda(Animation<double> a, Alignment canto, Widget menu) =>
+      FadeTransition(
+        opacity: _parado
+            ? a
+            : a.drive(CurveTween(curve: const Interval(0, .4))),
+        child: _parado
+            ? menu
+            : ScaleTransition(
+                alignment: canto,
+                // Começa do tamanho do botão.
+                scale: a.drive(
+                  Tween(begin: de.width / MenuSuspenso.largura, end: 1),
+                ),
+                child: menu,
+              ),
+      );
 }
 
 /// A caixa do menu. Também serve de prévia, fora da rota.

@@ -79,6 +79,7 @@ class _ToqueState extends State<Toque> {
       enabled: toca != null,
       excludeSemantics: widget.rotulo != null,
       onTap: widget.rotulo == null ? null : toca,
+      onLongPress: widget.rotulo == null ? null : widget.aoSegurar,
       child: MouseRegion(
         cursor: toca == null ? MouseCursor.defer : SystemMouseCursors.click,
         child: GestureDetector(

@@ -6,6 +6,7 @@ import '../../base/icones/icone_duotone.dart';
 import '../../base/movimento.dart';
 import '../../base/pecas/aviso.dart';
 import '../../base/pecas/botoes.dart';
+import '../../base/pecas/imagem.dart';
 import '../../base/pecas/linhas.dart';
 import '../../base/pecas/painel.dart';
 import '../../base/rota.dart';
@@ -32,19 +33,15 @@ String contagem(int notas, int lembretes) => notas + lembretes == 0
           lembretes == 1 ? '1 lembrete' : '$lembretes lembretes',
       ].join(' e ');
 
-/// Entra e sai do app com dados inventados, que moram só na memória.
+/// Entra e sai do app com dados inventados. Eles moram só na memória, mas
+/// voltam a cada abertura até a pessoa sair.
 Future<void> trocaExemplo(BuildContext context, WidgetRef ref) async {
   final caixa = ProviderScope.containerOf(context, listen: false);
   final nav = Navigator.of(context);
-  final x = caixa.read(exemploProvider.notifier);
   if (caixa.read(exemploProvider) != null) {
-    x.desliga();
+    await desligaExemplo(caixa);
   } else {
-    final a = await caixa
-        .read(bancoProvider)
-        .select(caixa.read(bancoProvider).ajustes)
-        .get();
-    await x.liga({for (final e in a) e.chave: e.valor});
+    await ligaExemplo(caixa);
   }
   nav.popUntil((r) => r.isFirst);
   caixa
@@ -52,19 +49,24 @@ Future<void> trocaExemplo(BuildContext context, WidgetRef ref) async {
     ..read(casaProvider.notifier).vai(Aba.inicio);
 }
 
-/// Sem conta não há de onde sair: aqui a pessoa apaga tudo e recomeça.
-Future<void> apagaDados(BuildContext context, WidgetRef ref) async {
-  final notas = ref.read(notasProvider).value?.length ?? 0;
-  final lembretes = ref.read(lembretesProvider).value?.length ?? 0;
+/// Sem conta, nada fica guardado fora do celular: sair apaga tudo, e o painel
+/// avisa antes.
+Future<void> sai(BuildContext context, WidgetRef ref) async {
+  // Direto do banco: a lista de notas só carrega quando alguém abre Notas.
+  final b = ref.read(bancoProvider);
+  final notas = (await b.select(b.notas).get()).length;
+  final lembretes = (await b.select(b.lembretes).get()).length;
+  if (!context.mounted) return;
   final sim = await confirma(
     context,
-    titulo: 'Apagar tudo do Deixa?',
-    texto: [
-      if (notas + lembretes > 0) 'Você tem ${contagem(notas, lembretes)}.',
-      'Notas, lembretes, fotos e ajustes saem deste celular, e o app volta pro '
-          'começo. Não dá pra desfazer. Pra guardar uma cópia, exporte antes.',
-    ].join(' '),
-    sim: 'Apagar dados',
+    topo: Avatar(ref.read(ajustesProvider).value?.foto ?? '', tamanho: 64),
+    titulo: 'Deseja sair?',
+    texto: notas + lembretes == 0
+        ? 'Seus ajustes saem deste celular, e o app volta pro começo.'
+        : 'Você vai perder tudo: ${contagem(notas, lembretes)}. Pra não '
+              'perder, exporte uma cópia antes, em Seus dados.',
+    sim: 'Sair',
+    nao: 'Continuar aqui',
   );
   if (!sim || !context.mounted) return;
   final repo = ref.read(repoProvider);

@@ -10,6 +10,9 @@ class Pontinhos extends ConsumerWidget {
   const Pontinhos(this.dia, {super.key, required this.cores, this.cor});
   final DateTime dia;
 
+  /// Meio translúcidos, pra não disputar com o número do dia.
+  static const forca = .6;
+
   /// As cores do fundo onde os pontos estão.
   final Cores cores;
 
@@ -34,7 +37,7 @@ class Pontinhos extends ConsumerWidget {
               height: 5,
               margin: const EdgeInsets.symmetric(horizontal: 1.5),
               decoration: ShapeDecoration(
-                color: cor ?? i.desenho.cor(cores),
+                color: (cor ?? i.desenho.cor(cores)).withValues(alpha: forca),
                 shape: const CircleBorder(),
               ),
             ),

@@ -11,6 +11,7 @@ import 'package:deixa_app/base/pecas/cortar.dart';
 import 'package:deixa_app/base/pecas/menu_suspenso.dart';
 import 'package:deixa_app/base/pecas/painel.dart';
 import 'package:deixa_app/funcoes/calendario/tela_calendario.dart';
+import 'package:deixa_app/funcoes/notas/card.dart';
 import 'package:deixa_app/funcoes/notas/blocos.dart';
 import 'package:deixa_app/funcoes/notas/tema_nota.dart';
 import 'package:deixa_app/funcoes/perfil/calendario.dart';
@@ -44,6 +45,7 @@ import 'package:deixa_app/base/icones/icone_duotone.dart';
 import 'package:deixa_app/base/pecas/aviso.dart';
 import 'package:deixa_app/funcoes/inicio/estado.dart';
 import 'package:deixa_app/base/tema/tema.dart';
+import 'package:deixa_app/base/versao.g.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -102,7 +104,7 @@ void main() {
     addTearDown(b.close);
     await enche(b, DateTime(2026, 12, 22, 12), ajustes: {'nome': 'Tony'});
     final notas = await b.select(b.notas).get();
-    expect(notas, hasLength(10));
+    expect(notas, hasLength(20));
     for (final n in notas) {
       expect(n.tema, n.folha.escreve(), reason: n.titulo);
       expect(n.icone.isEmpty || n.desenho != null, isTrue, reason: n.titulo);
@@ -116,7 +118,7 @@ void main() {
     expect(dia.length, greaterThan(3));
     // Mexer no exemplo não apaga arquivo nem dado de verdade.
     await Repositorio(b, exemplo: true).apagaTudo();
-    expect(await b.select(b.notas).get(), hasLength(10));
+    expect(await b.select(b.notas).get(), hasLength(20));
   });
 
   test('retrato leva 60 dias e mostra o adiado uma vez só', () async {
@@ -237,7 +239,7 @@ void main() {
         });
         await t.pumpWidget(
           ProviderScope(
-            overrides: [bancoProvider.overrideWithValue(b)],
+            overrides: [bancoRealProvider.overrideWithValue(b)],
             child: const DeixaApp(),
           ),
         );
@@ -557,6 +559,42 @@ void main() {
         await fecha(t);
       });
 
+      testWidgets('segurar o card da nota: celular $nome', (t) async {
+        await monta(t, comecou: true);
+        final caixa = ProviderScope.containerOf(
+          t.element(find.byType(TelaCasa)),
+        );
+        final repo = caixa.read(repoProvider);
+        caixa.read(casaProvider.notifier).notas();
+        await anda(t);
+        Future<Nota?> nota() => t.runAsync<Nota?>(() => repo.nota('n'));
+        final card = find.byType(CardNota).hitTestable().last;
+        // A nota do teste já começa fixada.
+        for (final fixa in [false, true]) {
+          final texto = fixa ? 'Fixar nota' : 'Desafixar nota';
+          await t.longPress(card);
+          await anda(t);
+          expect(find.byType(TelaNota), findsNothing);
+          final menu = t.getRect(find.byType(MenuSuspenso));
+          expect((Offset.zero & tamanho).contains(menu.topLeft), isTrue);
+          expect((Offset.zero & tamanho).contains(menu.bottomRight), isTrue);
+          semErro(t);
+          await t.tap(find.text(texto));
+          await anda(t);
+          expect((await nota())!.fixada, fixa);
+        }
+        await t.longPress(card);
+        await anda(t);
+        await t.tap(find.text('Excluir nota'));
+        await anda(t);
+        expect(await nota(), isNull);
+        await t.tap(find.text('Desfazer'));
+        await anda(t);
+        expect(await nota(), isNotNull);
+        semErro(t);
+        await fecha(t);
+      });
+
       testWidgets('tema pelo menu da nota: celular $nome', (t) async {
         await monta(t, comecou: true);
         final casa = t.element(find.byType(TelaCasa));
@@ -636,8 +674,10 @@ void main() {
         await t.longPressAt(Offset(tamanho.width / 2, 100));
         await anda(t);
         semErro(t);
-        expect(find.text('Trocar capa'), findsOneWidget);
-        expect(find.text('Ajustar'), findsOneWidget);
+        expect(
+          t.getCenter(find.text('Trocar')).dy,
+          t.getCenter(find.text('Ajustar')).dy,
+        );
         await t.tap(find.text('Remover capa'));
         await anda(t);
         expect(await capa(), '');
@@ -721,7 +761,58 @@ void main() {
         await fecha(t);
       });
 
-      testWidgets('apagar dados volta pro começo: celular $nome', (t) async {
+      testWidgets('dados de exemplo escondidos: celular $nome', (t) async {
+        await monta(t, comecou: true);
+        ProviderContainer caixa() =>
+            ProviderScope.containerOf(t.element(find.byType(TelaCasa)));
+        final b = caixa().read(bancoRealProvider);
+        abreSobre(t.element(find.byType(TelaCasa)));
+        await anda(t);
+        for (var i = 0; i < 4; i++) {
+          expect(find.text('Dados de exemplo'), findsNothing);
+          await t.tap(find.text('Versão $versao'));
+          await t.pump(const Duration(milliseconds: 100));
+        }
+        await anda(t);
+        await t.ensureVisible(find.text('Dados de exemplo'));
+        await anda(t);
+        await t.tap(find.text('Dados de exemplo'));
+        await anda(t);
+        await anda(t);
+        expect(caixa().read(exemploProvider), isNotNull);
+        // Fechar e abrir o app não tira o exemplo.
+        await fecha(t);
+        await t.pumpWidget(
+          ProviderScope(
+            key: UniqueKey(),
+            overrides: [bancoRealProvider.overrideWithValue(b)],
+            child: const DeixaApp(),
+          ),
+        );
+        await anda(t);
+        await anda(t);
+        expect(caixa().read(exemploProvider), isNotNull);
+        expect(
+          (await t.runAsync(() => b.select(b.notas).get()))!,
+          hasLength(1),
+        );
+        // Só o botão do Perfil tira.
+        await t.tap(find.bySemanticsLabel('Perfil').last);
+        await anda(t);
+        for (var i = 0; i < 3; i++) {
+          await t.drag(find.byType(TelaPerfil), const Offset(0, -500));
+          await anda(t);
+        }
+        await t.tap(find.text('Sair do exemplo'));
+        await anda(t);
+        await anda(t);
+        expect(caixa().read(exemploProvider), isNull);
+        expect(caixa().read(ajustesProvider).value!.exemplo, isFalse);
+        semErro(t);
+        await fecha(t);
+      });
+
+      testWidgets('sair volta pro começo: celular $nome', (t) async {
         await monta(t, comecou: true);
         final ref = ProviderScope.containerOf(t.element(find.byType(TelaCasa)));
         final b = ref.read(bancoProvider);
@@ -732,10 +823,13 @@ void main() {
             await t.drag(find.byType(TelaPerfil), const Offset(0, -500));
             await anda(t);
           }
-          await t.ensureVisible(find.text('Apagar dados'));
+          await t.ensureVisible(find.text('Sair'));
           await anda(t);
-          await t.tap(find.text('Apagar dados'));
+          await t.tap(find.text('Sair'));
           await anda(t);
+          expect(find.text('Deseja sair?'), findsOneWidget);
+          expect(find.textContaining('1 nota e 1 lembrete'), findsOneWidget);
+          semErro(t);
           await t.tap(find.text(botao).last);
           await anda(t);
         }
@@ -744,9 +838,9 @@ void main() {
             (await t.runAsync(() => b.select(b.notas).get()))!.length;
         final antes = await notas();
         expect(antes, greaterThan(0));
-        await pede('Cancelar');
+        await pede('Continuar aqui');
         expect(await notas(), antes);
-        await pede('Apagar dados');
+        await pede('Sair');
         for (var i = 0; i < 4; i++) {
           await t.runAsync(() => Future<void>.delayed(Duration.zero));
           await anda(t);

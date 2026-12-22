@@ -4,6 +4,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../base/movimento.dart';
 import '../../base/pecas/linhas.dart';
 import '../../base/pecas/painel.dart';
 import '../../base/rota.dart';
@@ -31,11 +32,19 @@ class IconeDoApp extends StatelessWidget {
   );
 }
 
-class _Sobre extends ConsumerWidget {
+class _Sobre extends ConsumerStatefulWidget {
   const _Sobre();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Sobre> createState() => _SobreState();
+}
+
+class _SobreState extends ConsumerState<_Sobre> {
+  /// Quatro toques no número da versão mostram os dados de exemplo.
+  int _toques = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final exemplo = ref.watch(exemploProvider) != null;
     final c = context.cores;
     return PainelAlto(
@@ -49,12 +58,25 @@ class _Sobre extends ConsumerWidget {
           textAlign: TextAlign.center,
           style: Textos.destaquePilula.copyWith(color: c.textPrimary),
         ),
-        Text(
-          'Versão $versao',
-          textAlign: TextAlign.center,
-          style: Textos.apoioTexto.copyWith(color: c.textSecondary),
+        Center(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              if (_toques >= 4) return;
+              setState(() => _toques++);
+              if (_toques == 4) Vibra.leve();
+            },
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 14),
+              child: Text(
+                'Versão $versao',
+                textAlign: TextAlign.center,
+                style: Textos.apoioTexto.copyWith(color: c.textSecondary),
+              ),
+            ),
+          ),
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: 18),
         GrupoLinhas([
           if (Atualizador.existe) (f) => LinhaAtualizar(f),
           (f) => LinhaAjuste(
@@ -63,15 +85,15 @@ class _Sobre extends ConsumerWidget {
             titulo: 'Novidades desta versão',
             aoTocar: () => abreNovidades(context),
           ),
-          (f) => LinhaAjuste(
-            forma: f,
-            icone: LucideIcons.flask_conical,
-            titulo: 'Dados de exemplo',
-            apoio: exemplo
-                ? 'Toque pra voltar pros seus'
-                : 'Os seus continuam guardados',
-            aoTocar: () => trocaExemplo(context, ref),
-          ),
+          // Pra sair dele, o botão fica no fim do Perfil.
+          if (!exemplo && _toques >= 4)
+            (f) => LinhaAjuste(
+              forma: f,
+              icone: LucideIcons.flask_conical,
+              titulo: 'Dados de exemplo',
+              apoio: 'Os seus continuam guardados',
+              aoTocar: () => trocaExemplo(context, ref),
+            ),
           (f) => LinhaAjuste(
             forma: f,
             icone: LucideIcons.code,

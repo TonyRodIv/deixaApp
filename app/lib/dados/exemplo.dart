@@ -7,12 +7,13 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../base/frase/datas.dart';
+import '../base/frase/repeticao.dart';
 import 'banco.dart';
 import 'bloco.dart';
 
 /// O app cheio de coisas inventadas, só na memória. O banco de verdade não é
-/// aberto pra escrita, os avisos e os widgets continuam com ele, e fechar o
-/// app já traz tudo de volta. Nulo: dados de verdade.
+/// aberto pra escrita, os avisos e os widgets continuam com ele. Pra ligar e
+/// desligar, use [ligaExemplo] e [desligaExemplo]. Nulo: dados de verdade.
 class Exemplo extends Notifier<Banco?> {
   @override
   Banco? build() => null;
@@ -48,9 +49,22 @@ class Exemplo extends Notifier<Banco?> {
 
 final exemploProvider = NotifierProvider<Exemplo, Banco?>(Exemplo.new);
 
-Bloco _t(String x) => Bloco(TipoBloco.texto, texto: x);
+Bloco _t(String x) => _rico(TipoBloco.texto, x);
 Bloco _h(String x) => Bloco(TipoBloco.titulo, texto: x);
-Bloco _l(String x) => Bloco(TipoBloco.lista, texto: x);
+Bloco _s(String x) => Bloco(TipoBloco.subtitulo, texto: x);
+Bloco _l(String x) => _rico(TipoBloco.lista, x);
+
+/// O trecho entre ** fica em negrito.
+Bloco _rico(TipoBloco tipo, String x) {
+  final texto = StringBuffer();
+  final estilos = <int>[];
+  for (final (i, p) in x.split('**').indexed) {
+    texto.write(p);
+    estilos.addAll(List.filled(p.length, i.isOdd ? Estilo.negrito : 0));
+  }
+  return Bloco(tipo, texto: texto.toString(), estilos: estilos);
+}
+
 Bloco _c(String x, [bool feito = false]) =>
     Bloco(TipoBloco.check, texto: x, feito: feito);
 
@@ -217,6 +231,161 @@ Future<void> enche(
           fixa: false,
           capa: false,
         ),
+        (
+          'Orçamento de janeiro',
+          'pessoal',
+          [
+            _h('Já saiu'),
+            _c('Aluguel: R\$ 1.450', true),
+            _c('Internet: R\$ 99', true),
+            _h('Falta pagar'),
+            _c('Luz'),
+            _c('Cartão, até dia 10'),
+            Bloco(TipoBloco.divisor),
+            _t('Sobrando, **guardar R\$ 300** pra viagem.'),
+          ],
+          tema: 'menta/linhas',
+          icone: 'dinheiro',
+          fixa: false,
+          capa: false,
+        ),
+        (
+          'Treino da semana',
+          'pessoal',
+          [
+            _h('Segunda e quinta'),
+            _l('Esteira, 20 minutos'),
+            _l('Agachamento, 3 de 12'),
+            _l('Remada, 3 de 12'),
+            _h('Terça e sexta'),
+            _l('Supino, 3 de 10'),
+            _l('Abdominal, 3 de 20'),
+          ],
+          tema: 'vermelho/quadriculado',
+          icone: 'treino',
+          fixa: false,
+          capa: false,
+        ),
+        (
+          'Presentes de aniversário',
+          'ideias',
+          [
+            _c('Bia: caneca de cerâmica'),
+            _c('Mãe: vaso de planta', true),
+            _c('Léo: ingresso pro show'),
+          ],
+          tema: 'roxo/pontos',
+          icone: 'presente',
+          fixa: false,
+          capa: false,
+        ),
+        (
+          'Comandos do Git',
+          'referencias',
+          [
+            _s('Voltar o último commit'),
+            Bloco(TipoBloco.codigo, texto: 'git reset --soft HEAD~1'),
+            _s('Guardar sem salvar'),
+            Bloco(TipoBloco.codigo, texto: 'git stash\ngit stash pop'),
+            _t('O **soft** mantém o que você mudou.'),
+          ],
+          tema: '',
+          icone: 'computador',
+          fixa: false,
+          capa: false,
+        ),
+        (
+          'Frases do livro',
+          'leitura',
+          [
+            Bloco(TipoBloco.citacao, texto: 'A gente só cuida do que conhece.'),
+            _t('Anotar a página da próxima vez.'),
+          ],
+          tema: 'amarelo/liso',
+          icone: '',
+          fixa: false,
+          capa: false,
+        ),
+        (
+          'Pesquisa com clientes',
+          'feedback',
+          [
+            _t('Conversei com cinco pessoas na loja.'),
+            _h('O que mais ouvi'),
+            _l('Querem ver o preço **antes** de escolher'),
+            _l('A fila de sábado passa de 20 minutos'),
+            _h('Próximo passo'),
+            _c('Testar o preço na primeira tela'),
+          ],
+          tema: 'laranja/linhas',
+          icone: '',
+          fixa: false,
+          capa: false,
+        ),
+        (
+          'Consulta com a doutora Lúcia',
+          'agenda',
+          [
+            _h('Perguntar'),
+            _l('Posso trocar o horário do remédio?'),
+            _l('Quando repetir o exame'),
+            _h('Levar'),
+            _c('Exame de sangue', true),
+            _c('Carteirinha do plano'),
+          ],
+          tema: 'azul/liso',
+          icone: 'saude',
+          fixa: false,
+          capa: false,
+        ),
+        (
+          'Mudança',
+          'projetos',
+          [
+            _h('Antes'),
+            _c('Medir a sala', true),
+            _c('Pedir caixas no mercado', true),
+            _c('Três orçamentos de caminhão'),
+            _h('No dia'),
+            _c('Desligar a geladeira cedo'),
+            _c('Separar as chaves'),
+          ],
+          tema: 'verde/pontos',
+          icone: 'casa',
+          fixa: false,
+          capa: false,
+        ),
+        (
+          'Filmes pra ver',
+          'ideias',
+          [
+            _c('Bacurau', true),
+            _c('O Auto da Compadecida, de novo'),
+            _c('Central do Brasil'),
+          ],
+          tema: '',
+          icone: 'filme',
+          fixa: false,
+          capa: false,
+        ),
+        (
+          'Foto pra parede',
+          'pessoal',
+          [
+            _t('Imprimir em tamanho A3, com borda branca.'),
+            if (!semCapa)
+              Bloco(
+                TipoBloco.fotos,
+                fotos: [foto],
+                legenda: 'A da praia à noite',
+              ),
+            _c('Orçar a moldura'),
+          ],
+          tema: 'roxo/liso',
+          icone: 'foto',
+          fixa: false,
+          capa: false,
+        ),
       ];
   final lembretes =
       <(String, int, int, {String repetir, String local, int? nota})>[
@@ -249,6 +418,93 @@ Future<void> enche(
         ('Entregar o app da padaria', 6, 1080, repetir: '', local: '', nota: 2),
         ('Viagem pra praia', 12, 360, repetir: '', local: '', nota: 8),
         ('Renovar a CNH', 20, 540, repetir: '', local: '', nota: null),
+        (
+          'Meditar 10 minutos',
+          -20,
+          1290,
+          repetir: 'cada:2:dia',
+          local: '',
+          nota: null,
+        ),
+        ('Tirar o lixo', -12, 1200, repetir: 'semana', local: '', nota: null),
+        (
+          'Trocar a areia dos gatos',
+          -9,
+          1140,
+          repetir: 'cada:3:dia',
+          local: '',
+          nota: 1,
+        ),
+        ('Entregar o relatório', -2, 1020, repetir: '', local: '', nota: null),
+        (
+          'Cortar o cabelo',
+          -3,
+          930,
+          repetir: '',
+          local: 'Barbearia do Zé',
+          nota: null,
+        ),
+        ('Almoço com a mãe', -4, 750, repetir: '', local: '', nota: null),
+        (
+          'Buscar a Bia na escola',
+          0,
+          1050,
+          repetir: '',
+          local: 'Colégio Santa Clara',
+          nota: null,
+        ),
+        (
+          'Consulta com a doutora Lúcia',
+          1,
+          1020,
+          repetir: '',
+          local: 'Hospital São Lucas',
+          nota: 16,
+        ),
+        ('Pagar a conta de luz', 2, 540, repetir: '', local: '', nota: 10),
+        (
+          'Comprar o presente da Bia',
+          2,
+          1080,
+          repetir: '',
+          local: '',
+          nota: 12,
+        ),
+        (
+          'Mandar o orçamento da mudança',
+          5,
+          660,
+          repetir: '',
+          local: '',
+          nota: 17,
+        ),
+        (
+          'Feira do bairro',
+          7,
+          480,
+          repetir: '',
+          local: 'Praça da Matriz',
+          nota: null,
+        ),
+        ('Backup do computador', 8, 1260, repetir: '', local: '', nota: null),
+        ('Reunião de condomínio', 9, 1170, repetir: '', local: '', nota: null),
+        (
+          'Vacina dos gatos',
+          14,
+          900,
+          repetir: '',
+          local: 'Clínica Bicho Bom',
+          nota: null,
+        ),
+        (
+          'Show com o Léo',
+          16,
+          1290,
+          repetir: '',
+          local: 'Arena da cidade',
+          nota: null,
+        ),
+        ('Revisão do carro', 25, 510, repetir: '', local: '', nota: null),
       ];
   await b.batch((x) {
     x.insertAllOnConflictUpdate(b.ajustes, [
@@ -291,14 +547,24 @@ Future<void> enche(
           mudouEm: agora,
         ),
     ]);
-    // Uma semana de remédio tomado, e o de hoje também.
+    // Quase tudo que já passou foi feito. Sobra a encomenda atrasada, e o
+    // remédio de hoje já foi tomado.
     x.insertAll(b.feitos, [
-      for (var d = 0; d < 8; d++)
-        Feito(
-          lembreteId: 'exemplo0',
-          quando: maisDias(hoje, -d).add(const Duration(hours: 8)),
-          pulado: false,
-        ),
+      for (final (i, l) in lembretes.indexed)
+        for (var d = l.$2; d <= 0; d++)
+          for (final h in Repeticao.noDia(
+            l.repetir,
+            maisDias(hoje, l.$2),
+            l.$3,
+            maisDias(hoje, d),
+          ))
+            if (l.$1 != 'Buscar encomenda' &&
+                (d < 0 || i == 0 || d * 1440 + h < agora.hour * 60 - 60))
+              Feito(
+                lembreteId: 'exemplo$i',
+                quando: maisDias(hoje, d).add(Duration(minutes: h)),
+                pulado: false,
+              ),
     ]);
   });
 }

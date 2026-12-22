@@ -42,6 +42,35 @@ class Novidade {
 /// versão nova entra aqui, com atalho e, se der, uma prévia.
 final novidades = <(String, List<Novidade>)>[
   (
+    '2.0.2',
+    [
+      const Novidade(
+        'Dia e hora mais fáceis de ler',
+        'Ao escrever um lembrete, as palavras coloridas não encostam mais nas '
+            'outras.',
+      ),
+      Novidade(
+        'Fixe ou exclua sem abrir a nota',
+        'Segure uma nota na lista pra fixar, desafixar ou excluir.',
+        atalho: 'Ver as notas',
+        icone: LucideIcons.file_text,
+        ir: (_, casa) => casa.notas(),
+      ),
+      Novidade(
+        'Capa da nota mais fácil de mexer',
+        'Segure na capa: Trocar e Ajustar ficam lado a lado.',
+      ),
+      Novidade(
+        'Sair avisa o que você perde',
+        'Antes de sair, o app mostra quantas notas e lembretes somem e '
+            'lembra de exportar uma cópia.',
+        atalho: 'Ver no Perfil',
+        icone: LucideIcons.user,
+        ir: (_, casa) => casa.vai(Aba.perfil),
+      ),
+    ],
+  ),
+  (
     '2.0.1',
     [
       const Novidade(
@@ -99,29 +128,6 @@ final novidades = <(String, List<Novidade>)>[
         atalho: 'Ver as notas',
         icone: LucideIcons.file_text,
         ir: (_, casa) => casa.notas(),
-      ),
-    ],
-  ),
-  (
-    '1.1.2',
-    [
-      const Novidade(
-        'Aniversário uma vez só',
-        'O mesmo aniversário nos contatos e na agenda aparece uma vez, com o '
-            'nome mais bem escrito dos dois.',
-      ),
-      Novidade(
-        'O Início acompanha o dedo',
-        'Puxe a folha e solte: ela continua na força do seu gesto e para '
-            'macio.',
-        atalho: 'Ver no Início',
-        icone: LucideIcons.house,
-        ir: (_, casa) => casa.vai(Aba.inicio),
-      ),
-      const Novidade(
-        'Ajustes',
-        'O sino e o relógio se mexem um pouco mais rápido ao abrir o app, e a '
-            'lista de lembretes pesa menos.',
       ),
     ],
   ),
