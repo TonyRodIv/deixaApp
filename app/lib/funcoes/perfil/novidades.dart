@@ -57,6 +57,31 @@ class Novidade {
 /// versão nova entra aqui, com atalho e, se der, uma prévia.
 final novidades = <(String, List<Novidade>)>[
   (
+    '1.0.4',
+    [
+      Novidade(
+        'Escolha o que o widget mostra',
+        'Segure o widget e toque em Configurações. Dá pra deixar uma nota '
+            'fixa ou acompanhar um lembrete.',
+        previa: (_) => const _Widgets(),
+        atalho: 'Adicionar à tela inicial',
+        icone: LucideIcons.plus,
+        ir: (context, _) async {
+          if (!await Nativo.fixaWidget('NOTAS') && context.mounted) {
+            Aviso.mostra(
+              context,
+              'Segure o dedo na tela inicial do celular e escolha Widgets.',
+            );
+          }
+        },
+      ),
+      const Novidade(
+        'A mesma conta em todo lugar',
+        'O widget agora conta só os lembretes que faltam, igual ao Início.',
+      ),
+    ],
+  ),
+  (
     '1.0.3',
     [
       Novidade(
@@ -145,65 +170,6 @@ final novidades = <(String, List<Novidade>)>[
         atalho: 'Criar um lembrete',
         icone: LucideIcons.bell_plus,
         ir: (context, _) => abreCriarRapido(context),
-      ),
-    ],
-  ),
-  (
-    '1.0.1',
-    [
-      Novidade(
-        'Widgets que mudam de formato',
-        'São 7 tipos. Mude o tamanho na tela inicial e eles mostram '
-            'mais ou menos coisa.',
-        previa: (_) => const _Widgets(),
-        atalho: 'Adicionar à tela inicial',
-        icone: LucideIcons.plus,
-        ir: (context, _) async {
-          if (!await Nativo.fixaWidget('AGENDA') && context.mounted) {
-            Aviso.mostra(
-              context,
-              'Segure o dedo na tela inicial do celular e escolha Widgets.',
-            );
-          }
-        },
-      ),
-      Novidade(
-        'A lista anda junto com o dia',
-        'Os lembretes deslizam pro mesmo lado da data. Toque nas setas pra '
-            'ver.',
-        previa: (_) => const _DiaQueAnda(),
-        atalho: 'Ver na agenda',
-        icone: LucideIcons.list_checks,
-        ir: (_, casa) => casa.agenda(),
-      ),
-      Novidade(
-        'Ícones maiores no topo',
-        'Agora no mesmo estilo do resto do app.',
-        previa: (_) => const _Pilulas(),
-        atalho: 'Ver no Início',
-        icone: LucideIcons.house,
-        ir: (_, casa) => casa
-          ..lado(notas: false)
-          ..vai(Aba.inicio),
-      ),
-      Novidade(
-        'Um X pra sair dos formatos',
-        'O B abre os formatos do texto e o X volta pra barra curta.',
-        previa: (_) => const _BarraQueAbre(),
-        atalho: 'Criar uma nota',
-        icone: LucideIcons.file_plus,
-        ir: (context, _) => abreModelos(context),
-      ),
-      const Novidade(
-        'Melhor com pouca bateria',
-        'Os painéis sobem de baixo mesmo com a economia ligada, e o fundo de '
-            'estrelas não some mais. Ligou ou desligou no celular, o app muda '
-            'na hora.',
-      ),
-      const Novidade(
-        'Abertura nova',
-        'O app abre com o nome, e o Início chega inteiro, sem carregar aos '
-            'pedaços.',
       ),
     ],
   ),

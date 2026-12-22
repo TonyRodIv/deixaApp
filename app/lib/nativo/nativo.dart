@@ -84,6 +84,10 @@ class Lugar {
   final double lon;
 }
 
+/// [atual] é "nota:id", "lembrete:id" ou vazio no padrão. [lista] diz que o
+/// widget está num tamanho que mostra o dia inteiro.
+typedef PedidoDeWidget = ({String tipo, String atual, bool lista});
+
 /// Ponte com o Android: alarmes, widgets, calendário, lugares e arquivos.
 /// No iOS ainda não existe, então tudo aqui responde vazio.
 abstract final class Nativo {
@@ -174,6 +178,28 @@ abstract final class Nativo {
   /// Pede pro celular pôr um widget na tela inicial. Falso se ele não deixa.
   static Future<bool> fixaWidget(String tipo) async =>
       await _chama<bool>('fixaWidget', tipo) ?? false;
+
+  /// "nota:id" e "lembrete:id" que a pessoa escolheu nos widgets.
+  static Future<Set<String>> escolhidos() async => {
+    for (final e in await _chama<List>('escolhidos') ?? const []) '$e',
+  };
+
+  /// O widget que o celular pediu pra configurar. Nulo se não é do Deixa.
+  static Future<PedidoDeWidget?> widget() async {
+    final m = await _chama<Map>('widget');
+    return m == null
+        ? null
+        : (
+            tipo: m['tipo'] as String,
+            atual: m['atual'] as String,
+            lista: m['lista'] as bool,
+          );
+  }
+
+  /// Guarda a escolha, redesenha o widget e fecha a tela. [dados] é o item no
+  /// formato do retrato. Os dois vazios voltam pro padrão.
+  static Future<void> escolheWidget(String escolha, String? dados) =>
+      _chama('escolheWidget', {'escolha': escolha, 'dados': dados});
 
   static Future<bool> poucaBateria() async =>
       await _chama<bool>('economia') ?? false;

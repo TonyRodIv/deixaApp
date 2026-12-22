@@ -32,6 +32,11 @@ class Retrato private constructor(
     val hoje: Calendar get() = Dias.de(agora)
     val itens: List<Item> = j.optJSONArray("itens").objetos().map(::Item)
     val notas: List<JSONObject> = j.optJSONArray("notas").objetos()
+
+    /** O que os widgets pediram e pode não estar nas listas de cima. */
+    private val escolhidos: JSONObject? = j.optJSONObject("escolhidos")
+    private val lembretesEscolhidos = (escolhidos?.optJSONArray("lembretes")).objetos().map(::Item)
+    private val notasEscolhidas = (escolhidos?.optJSONArray("notas")).objetos()
     val avisos: Boolean get() = j.optBoolean("avisos")
     val nome: String get() = j.optString("nome")
     val resumo: JSONObject get() = j.optJSONObject("resumo") ?: JSONObject()
@@ -56,6 +61,12 @@ class Retrato private constructor(
 
     fun acha(id: String, quando: Long) = itens.firstOrNull { it.id == id && it.quando == quando }
 
+    fun nota(id: String): JSONObject? = (notas + notasEscolhidas).firstOrNull { it.getString("id") == id }
+
+    /** Todas as vezes conhecidas de um lembrete, em ordem. */
+    fun vezes(id: String): List<Item> = (lembretesEscolhidos + itens)
+        .filter { it.id == id && !it.evento }.distinctBy { it.chave }.sortedBy { it.quando }
+
     fun atrasados(agora: Long): Int {
         val antes = j.optJSONArray("atrasados").objetos().map(::Item)
         val gerado = j.optLong("gerado")
@@ -66,11 +77,15 @@ class Retrato private constructor(
 
     /** Aplica na cópia o que a pessoa fez fora do app. */
     fun aplica(a: JSONObject) {
-        val i = acha(a.getString("id"), a.getLong("quando")) ?: return
-        when (a.getString("acao")) {
-            "concluir" -> i.j.put("feito", true)
-            "desfazer" -> i.j.put("feito", false)
-            "adiar" -> i.j.put("quando", a.getLong("novo")).put("avisar", 0)
+        val id = a.getString("id")
+        val quando = a.getLong("quando")
+        // O escolhido de um widget pode estar nas duas listas.
+        for (i in (itens + lembretesEscolhidos).filter { it.id == id && it.quando == quando }) {
+            when (a.getString("acao")) {
+                "concluir" -> i.j.put("feito", true)
+                "desfazer" -> i.j.put("feito", false)
+                "adiar" -> i.j.put("quando", a.getLong("novo")).put("avisar", 0)
+            }
         }
     }
 
@@ -130,6 +145,19 @@ class Retrato private constructor(
             grava(arquivo(c), json)
             val f = leFila(c)
             if (f.isNotEmpty()) le(c).apply { f.forEach(::aplica); salva() }
+        }
+
+        /** Põe na cópia o que acabou de ser escolhido, sem esperar o app abrir. */
+        fun poeEscolhido(c: Context, escolha: String, dados: String) {
+            val lista = if (escolha.startsWith("nota:")) "notas" else "lembretes"
+            val dado = JSONObject(dados)
+            synchronized(tranca) {
+                val j = le(c).j
+                val e = j.optJSONObject("escolhidos") ?: JSONObject().also { j.put("escolhidos", it) }
+                val outros = e.optJSONArray(lista).objetos().filter { it.getString("id") != dado.getString("id") }
+                e.put(lista, JSONArray(outros + dado))
+                grava(arquivo(c), j.toString())
+            }
         }
 
         fun anota(c: Context, a: JSONObject) = synchronized(tranca) {

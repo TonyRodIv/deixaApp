@@ -5,4 +5,9 @@
         <item name="android:windowSplashScreenBackground">@color/noir</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/abertura</item>
     </style>
+    <style name="EscolhaTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@color/noir</item>
+        <item name="android:windowSplashScreenBackground">@color/noir</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
 </resources>

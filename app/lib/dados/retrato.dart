@@ -20,6 +20,75 @@ import 'repositorio.dart';
 /// marca os próximos alarmes e desenha os widgets.
 const diasNoRetrato = 60;
 const _limite = 400;
+const _notas = 8;
+
+Map<String, dynamic> itemDoRetrato(ItemAgenda i) => {
+  'id': i.lembrete?.id ?? i.evento!.id,
+  'evento': i.evento != null,
+  'titulo': i.titulo,
+  'quando': i.quando.millisecondsSinceEpoch,
+  'diaInteiro': i.diaInteiro,
+  'feito': i.feito,
+  'icone': i.desenho.name,
+  'local': i.lembrete?.local ?? i.evento!.local,
+  if (i.lembrete case final l?) ...{
+    'avisar': l.avisar,
+    if (l.lat != null) ...{'lat': l.lat, 'lon': l.lon},
+    if (l.notaId != null) 'nota': l.notaId,
+  },
+};
+
+/// O lembrete escolhido num widget. Quem repete segue pra próxima vez, em vez
+/// de acabar quando é concluído.
+Map<String, dynamic> escolhidoDoRetrato(ItemAgenda i) => {
+  ...itemDoRetrato(i),
+  if (i.lembrete!.repetir.isNotEmpty) 'repete': true,
+};
+
+/// A foto que o widget mostra: a capa ou a primeira da nota.
+String? fotoDoWidget(Nota n, [List<Bloco>? blocos]) => n.capa.isNotEmpty
+    ? n.capa
+    : Bloco.todasFotos(blocos ?? n.blocos).firstOrNull;
+
+Map<String, dynamic> notaDoRetrato(
+  Nota n, {
+  required String icone,
+  required String Function(String foto) caminho,
+}) {
+  final blocos = n.blocos;
+  return {
+    'id': n.id,
+    'titulo': n.titulo.isEmpty ? 'Sem título' : n.titulo,
+    'resumo': Bloco.resumo(blocos),
+    'fixada': n.fixada,
+    'icone': icone,
+    'mudouEm': n.mudouEm.millisecondsSinceEpoch,
+    if (fotoDoWidget(n, blocos) case final f?) ...{
+      'foto': caminho(f),
+      'fotos': Bloco.todasFotos(blocos).length + (n.capa.isEmpty ? 0 : 1),
+    },
+  };
+}
+
+/// As fixadas primeiro. A do topo é a que o widget mostra sem escolha.
+List<Nota> notasNaOrdem(List<Nota> l) => [
+  ...l.where((n) => n.fixada),
+  ...l.where((n) => !n.fixada),
+];
+
+/// A vez de um lembrete escolhido num widget, mesmo longe dos dias do retrato.
+/// Sem repetição, vale feito também: o widget mostra até o dia virar.
+ItemAgenda? vezEscolhida(Lembrete l, Map<String, bool> feitos, DateTime agora) {
+  if (l.repetir.isNotEmpty) {
+    final q = proximaVez(l, feitos, agora);
+    return q == null ? null : ItemAgenda(lembrete: l, quando: q);
+  }
+  final q = leDia(l.dia).add(Duration(minutes: l.hora));
+  final pulado = feitos[chaveFeito(l.id, q)];
+  return pulado == true
+      ? null
+      : ItemAgenda(lembrete: l, quando: q, feito: pulado != null);
+}
 
 /// Tudo que o lado nativo precisa saber, num JSON só.
 Map<String, dynamic> montaRetrato({
@@ -30,22 +99,16 @@ Map<String, dynamic> montaRetrato({
   required List<Nota> notas,
   required String Function(String categoria) iconeDaCategoria,
   required String Function(String foto) caminho,
+  Set<String> escolhidos = const {},
+  List<Lembrete> lembretes = const [],
+  Map<String, bool> feitos = const {},
 }) {
-  Map<String, dynamic> item(ItemAgenda i) => {
-    'id': i.lembrete?.id ?? i.evento!.id,
-    'evento': i.evento != null,
-    'titulo': i.titulo,
-    'quando': i.quando.millisecondsSinceEpoch,
-    'diaInteiro': i.diaInteiro,
-    'feito': i.feito,
-    'icone': i.desenho.name,
-    'local': i.lembrete?.local ?? i.evento!.local,
-    if (i.lembrete case final l?) ...{
-      'avisar': l.avisar,
-      if (l.lat != null) ...{'lat': l.lat, 'lon': l.lon},
-      if (l.notaId != null) 'nota': l.notaId,
-    },
-  };
+  Map<String, dynamic> nota(Nota n) => notaDoRetrato(
+    n,
+    icone: n.desenho?.name ?? iconeDaCategoria(n.categoria),
+    caminho: caminho,
+  );
+  final emOrdem = notasNaOrdem(notas);
 
   final hoje = soDia(agora);
   // Volta até o começo do mês e da semana, pros pontos dos widgets.
@@ -55,7 +118,7 @@ Map<String, dynamic> montaRetrato({
   final itens = <Map<String, dynamic>>[];
   final fim = entreDias(comeco, hoje) + diasNoRetrato;
   for (var d = 0; d < fim && itens.length < _limite; d++) {
-    itens.addAll(dia(maisDias(comeco, d)).map(item));
+    itens.addAll(dia(maisDias(comeco, d)).map(itemDoRetrato));
   }
   return {
     'gerado': agora.millisecondsSinceEpoch,
@@ -71,29 +134,21 @@ Map<String, dynamic> montaRetrato({
       'notas': escolhas.resumoNotas,
     },
     'itens': itens.take(_limite).toList(),
-    'atrasados': [for (final i in atrasados.take(20)) item(i)],
-    'notas': [
-      for (final n in [
-        ...notas.where((n) => n.fixada),
-        ...notas.where((n) => !n.fixada),
-      ].take(8))
-        {
-          'id': n.id,
-          'titulo': n.titulo.isEmpty ? 'Sem título' : n.titulo,
-          'resumo': Bloco.resumo(n.blocos),
-          'fixada': n.fixada,
-          'icone': n.desenho?.name ?? iconeDaCategoria(n.categoria),
-          'mudouEm': n.mudouEm.millisecondsSinceEpoch,
-          if ((n.capa.isNotEmpty
-                  ? n.capa
-                  : Bloco.todasFotos(n.blocos).firstOrNull)
-              case final f?) ...{
-            'foto': caminho(f),
-            'fotos':
-                Bloco.todasFotos(n.blocos).length + (n.capa.isEmpty ? 0 : 1),
-          },
-        },
-    ],
+    'atrasados': [for (final i in atrasados.take(20)) itemDoRetrato(i)],
+    'notas': [for (final n in emOrdem.take(_notas)) nota(n)],
+    // Só o que os widgets pediram e não está nas listas de cima.
+    'escolhidos': {
+      'notas': [
+        for (final n in emOrdem.skip(_notas))
+          if (escolhidos.contains('nota:${n.id}')) nota(n),
+      ],
+      'lembretes': [
+        for (final l in lembretes)
+          if (escolhidos.contains('lembrete:${l.id}'))
+            if (vezEscolhida(l, feitos, agora) case final i?)
+              escolhidoDoRetrato(i),
+      ],
+    },
     'totalNotas': notas.length,
   };
 }
@@ -116,6 +171,7 @@ final retratoProvider = Provider<void>((ref) {
   var vale = true;
   final espera = Timer(const Duration(milliseconds: 400), () async {
     final pasta = await _desenhos();
+    final escolhidos = await Nativo.escolhidos();
     if (!vale) return;
     await Nativo.agenda(
       jsonEncode({
@@ -138,6 +194,9 @@ final retratoProvider = Provider<void>((ref) {
           iconeDaCategoria: (id) =>
               categorias.where((c) => c.id == id).firstOrNull?.icone ?? 'nota',
           caminho: (f) => Fotos.arquivo(f).path,
+          escolhidos: escolhidos,
+          lembretes: lembretes,
+          feitos: feitos,
         ),
       }),
     );

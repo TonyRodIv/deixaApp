@@ -5,11 +5,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'dados/repositorio.dart';
+import 'funcoes/widgets/escolha.dart';
 
-Future<void> main() async {
+Future<void> _prepara() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await Fotos.prepara();
+}
+
+/// Quem chama é o Android, na `ConfiguraWidget.kt`.
+@pragma('vm:entry-point')
+Future<void> configuraWidget() async {
+  await _prepara();
+  runApp(const ProviderScope(child: DeixaApp(primeira: EscolhaDoWidget())));
+}
+
+Future<void> main() async {
+  await _prepara();
   // As fontes são OFL: a licença precisa ir junto com o app.
   LicenseRegistry.addLicense(() async* {
     for (final fonte in ['GoogleSansFlex', 'GoogleSansCode']) {

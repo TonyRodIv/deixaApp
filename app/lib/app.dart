@@ -25,13 +25,16 @@ import 'nativo/nativo.dart';
 final _navegador = GlobalKey<NavigatorState>();
 
 class DeixaApp extends ConsumerWidget {
-  const DeixaApp({super.key});
+  const DeixaApp({super.key, this.primeira = const Raiz()});
+
+  /// A escolha do widget usa o mesmo app, sem passar pelo Início.
+  final Widget primeira;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tema = ref.watch(ajustesProvider.select((a) => a.value?.tema));
     Route<void> raiz([RouteSettings? _]) =>
-        RotaDeixa<void>(Chegada.fade, (_) => const Raiz());
+        RotaDeixa<void>(Chegada.fade, (_) => primeira);
     return MaterialApp(
       navigatorKey: _navegador,
       title: 'Deixa',

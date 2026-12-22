@@ -15,4 +15,8 @@
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@color/noir</item>
     </style>
+    <!-- Escolha do widget: o painel sobe sobre preto, sem o nome do app antes. -->
+    <style name="EscolhaTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@color/noir</item>
+    </style>
 </resources>

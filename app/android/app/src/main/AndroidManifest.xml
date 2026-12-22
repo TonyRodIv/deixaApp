@@ -40,6 +40,19 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Escolher o que o widget mostra. Quem abre é a tela inicial do
+             celular, então precisa ser exportada. -->
+        <activity
+            android:name=".ConfiguraWidget"
+            android:exported="true"
+            android:theme="@style/EscolhaTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <receiver
             android:name=".Receptor"
             android:exported="false" />

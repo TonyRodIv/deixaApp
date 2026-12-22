@@ -13,6 +13,7 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
 import android.widget.RemoteViews
+import org.json.JSONObject
 import java.util.Calendar
 import kotlin.math.min
 
@@ -103,6 +104,9 @@ abstract class Peca : AppWidgetProvider() {
     override fun onAppWidgetOptionsChanged(c: Context, m: AppWidgetManager, id: Int, o: Bundle) =
         Widgets.desenha(c, m, tipo(), intArrayOf(id))
 
+    override fun onDeleted(c: Context, ids: IntArray) = Escolha.apaga(c, ids)
+    override fun onRestored(c: Context, antes: IntArray, depois: IntArray) = Escolha.troca(c, antes, depois)
+
     /** O primeiro widget liga o relógio que troca o próximo e vira o dia. */
     override fun onEnabled(c: Context) = Alarmes.marca(c)
     private fun tipo() = Tipo.entries.first { javaClass in it.classes }
@@ -144,12 +148,31 @@ object Widgets {
     fun desenha(c: Context, m: AppWidgetManager, t: Tipo, ids: IntArray) {
         val r = Retrato.le(c)
         for (id in ids) {
-            // Em pé, o Android usa a menor largura e a maior altura.
-            val o = m.getAppWidgetOptions(id)
-            val l = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: t.padrao.l.toInt()
-            val a = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: t.padrao.a.toInt()
-            m.updateAppWidget(id, monta(c, t, r, l, a))
+            val (l, a) = medida(m, t, id)
+            m.updateAppWidget(id, monta(c, t, r, l, a, escolhido = Escolha.de(c, r, id)))
         }
+    }
+
+    private fun medida(m: AppWidgetManager, t: Tipo, id: Int): Pair<Int, Int> {
+        // Em pé, o Android usa a menor largura e a maior altura.
+        val o = m.getAppWidgetOptions(id)
+        val l = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: t.padrao.l.toInt()
+        val a = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: t.padrao.a.toInt()
+        return l to a
+    }
+
+    /** De que família é este widget. Nulo se não é do Deixa. */
+    fun tipo(c: Context, id: Int): Tipo? {
+        val p = AppWidgetManager.getInstance(c)?.getAppWidgetInfo(id)?.provider ?: return null
+        if (p.packageName != c.packageName) return null
+        return Tipo.entries.firstOrNull { t -> t.classes.any { it.name == p.className } }
+    }
+
+    /** Na Agenda grande aparece o dia todo, e o lembrete escolhido não tem lugar. */
+    fun mostraLista(c: Context, t: Tipo, id: Int): Boolean {
+        val m = AppWidgetManager.getInstance(c) ?: return false
+        val (l, a) = medida(m, t, id)
+        return t == Tipo.AGENDA && Forma.de(l, a).let { it == Forma.F2X4 || it == Forma.F4X4 }
     }
 
     /**
@@ -180,22 +203,26 @@ object Widgets {
         Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     /** O desenho pronto, sem os toques. */
-    fun pinta(c: Context, t: Tipo, r: Retrato, l: Int, a: Int, escuro: Boolean): Tela {
+    fun pinta(
+        c: Context, t: Tipo, r: Retrato, l: Int, a: Int, escuro: Boolean, escolhido: Escolhido = Escolhido(),
+    ): Tela {
         val k = min(c.resources.displayMetrics.density, 1200f / maxOf(l, a))
         val f = Forma.de(l, a)
-        val tela = Tela(c, l * k, a * k, f.l, f.a, r, escuro)
+        val tela = Tela(c, l * k, a * k, f.l, f.a, r, escuro, escolhido)
         if (r.j.has("cores")) t.desenha(tela, f) else tela.vazio()
         return tela
     }
 
-    private fun monta(c: Context, t: Tipo, r: Retrato, l: Int, a: Int, toque: Boolean = true): RemoteViews {
+    private fun monta(
+        c: Context, t: Tipo, r: Retrato, l: Int, a: Int, toque: Boolean = true, escolhido: Escolhido = Escolhido(),
+    ): RemoteViews {
         val d = c.resources.displayMetrics.density
         val escuro = r.escuro(noite(c))
-        val tela = pinta(c, t, r, l, a, escuro)
+        val tela = pinta(c, t, r, l, a, escuro, escolhido)
         val v = RemoteViews(c.packageName, R.layout.widget)
         if (Build.VERSION.SDK_INT >= 31 && r.segueCelular) {
             // Vão os dois desenhos: o celular escurece e o widget troca junto, sem esperar o app.
-            val outro = Icon.createWithBitmap(pinta(c, t, r, l, a, !escuro).bitmap)
+            val outro = Icon.createWithBitmap(pinta(c, t, r, l, a, !escuro, escolhido).bitmap)
             val este = Icon.createWithBitmap(tela.bitmap)
             v.setIcon(R.id.imagem, "setImageIcon", if (escuro) outro else este, if (escuro) este else outro)
         } else {
@@ -232,13 +259,27 @@ private fun Tela.hoje() = retrato.doDia(retrato.hoje).filter { !it.diaInteiro }
 /** O próximo de hoje, se ainda houver. */
 private fun Tela.proximoHoje() = hoje().firstOrNull { !it.feito && it.quando > agora }
 
+/** O lembrete escolhido pra este widget, ou o próximo. */
+private fun Tela.vez() = escolhido.vez ?: retrato.proximo(agora)
+
+/** As notas na ordem do app, com a escolhida pra este widget na frente. */
+private fun Tela.notas(): List<JSONObject> {
+    val e = escolhido.nota ?: return retrato.notas
+    return listOf(e) + retrato.notas.filter { it.getString("id") != e.getString("id") }
+}
+
+private fun Tela.titulo(i: Item, x: Float, y: Float, tam: Float, peso: Int, max: Float) =
+    texto(i.titulo, x, y, letra(tam, peso, if (i.feito) c.apoio else c.texto), max, riscado = i.feito)
+
 private fun quantos(n: Int) = if (n == 1) "1 lembrete" else "$n lembretes"
 
 private fun Tela.alvo(i: Item) = if (i.evento) "agenda" else "lembrete:${i.chave}"
 
 private fun Tela.quando(i: Item): String {
     val falta = i.quando - agora
-    return if (Dias.mesmo(Dias.de(i.quando), retrato.hoje)) "falta ${Dias.falta(falta)}"
+    return if (i.feito) "feito"
+    else if (falta <= 0) "atrasado"
+    else if (Dias.mesmo(Dias.de(i.quando), retrato.hoje)) "falta ${Dias.falta(falta)}"
     else Dias.falado(i.quando, retrato.hoje).lowercase()
 }
 
@@ -267,8 +308,8 @@ private fun Tela.cabecalhoP() {
 
 private fun Tela.proximoP() {
     fundo()
-    val p = retrato.proximo(agora)
-    duotone(p?.icone ?: "agenda", 16f, h / 2 - 15, 30f)
+    val p = vez()
+    duotone(p?.icone ?: "agenda", 16f, h / 2 - 15, 30f, semCor = p?.feito == true)
     val hoje = p != null && Dias.mesmo(Dias.de(p.quando), retrato.hoje)
     val t = when {
         p == null -> "Dia livre"
@@ -276,7 +317,9 @@ private fun Tela.proximoP() {
         else -> "${Dias.falado(p.quando, retrato.hoje)} ${Dias.hora(p.quando)}"
     }
     texto(t, 58f, h / 2 - 22, letra(if (hoje) 20f else 16f, 700, c.texto), w - 70)
-    texto(p?.titulo ?: "Nada marcado", 58f, h / 2 + 4, letra(14f, 500, c.apoio), w - 70)
+    texto(
+        p?.titulo ?: "Nada marcado", 58f, h / 2 + 4, letra(14f, 500, c.apoio), w - 70, riscado = p?.feito == true,
+    )
     if (p != null) zonas += Zona(RectF(0f, 0f, w, h), p.titulo, alvo(p))
 }
 
@@ -333,7 +376,7 @@ private fun Tela.data() {
 /** A nota do topo numa linha. */
 private fun Tela.notaLonga(longa: Boolean) {
     fundo()
-    val n = retrato.notas.firstOrNull()
+    val n = notas().firstOrNull()
     val m = h / 2
     duotone(n?.getString("icone") ?: "nota", 16f, m - 15, 30f)
     val fixa = longa && n?.optBoolean("fixada") == true
@@ -361,11 +404,12 @@ private fun Tela.cabecalhoLongo() {
 
 private fun Tela.proximoLongo() {
     fundo()
-    val p = retrato.proximo(agora)
+    val p = vez()
     val m = h / 2
-    duotone(p?.icone ?: "agenda", 18f, m - 17, 34f)
+    duotone(p?.icone ?: "agenda", 18f, m - 17, 34f, semCor = p?.feito == true)
     val max = w - 68 - (if (p == null || p.evento) 18 else 62)
-    texto(p?.titulo ?: "Dia livre", 68f, m - 22, letra(18f, 700, c.texto), max)
+    if (p != null) titulo(p, 68f, m - 22, 18f, 700, max)
+    else texto("Dia livre", 68f, m - 22, letra(18f, 700, c.texto), max)
     texto(
         p?.let { "${Dias.hora(it.quando)} · ${quando(it)}" } ?: "Nada marcado", 68f, m + 4, letra(14f, 500, c.apoio), max,
     )
@@ -409,7 +453,7 @@ private fun Tela.cabecalhoM() {
 
 private fun Tela.proximoM() {
     fundo()
-    val p = retrato.proximo(agora)
+    val p = vez()
     val l = letra(15f, 600, c.apoio)
     if (p == null) {
         duotone("agenda", 18f, 18f, 34f)
@@ -417,11 +461,11 @@ private fun Tela.proximoM() {
         texto("Nada marcado", 18f, h - 34, letra(13f, 500, c.apoio))
         return
     }
-    val hoje = Dias.mesmo(Dias.de(p.quando), retrato.hoje)
-    texto(if (hoje) "O próximo é às" else "${Dias.falado(p.quando, retrato.hoje)} às", 18f, 18f, l)
+    val oProximo = escolhido.vez == null && Dias.mesmo(Dias.de(p.quando), retrato.hoje)
+    texto(if (oProximo) "O próximo é às" else "${Dias.falado(p.quando, retrato.hoje)} às", 18f, 18f, l)
     frase("", Dias.hora(p.quando), 18f, 44f, 40f, 23f, w - 36, "hora", hora = true)
     val max = w - 36 - (if (p.evento) 0 else 36)
-    texto(p.titulo, 18f, h - 57, letra(17f, 700, c.texto), max)
+    titulo(p, 18f, h - 57, 17f, 700, max)
     texto(quando(p).replaceFirstChar(Char::uppercase), 18f, h - 34, letra(13f, 500, c.apoio), max)
     zonas += Zona(RectF(0f, 0f, w, h), p.titulo, alvo(p))
     concluir(p, w - 46, h - 46, 28f, 14f)
@@ -487,7 +531,7 @@ private fun Tela.mesPequeno() {
 
 private fun Tela.notaFixada() {
     fundo()
-    val n = retrato.notas.firstOrNull()
+    val n = notas().firstOrNull()
     if (n == null) {
         duotone("nota", 18f, 18f, 30f)
         texto("Nenhuma nota", 18f, h - 80, letra(17f, 700, c.texto), w - 36)
@@ -503,7 +547,7 @@ private fun Tela.notaFixada() {
 }
 
 private fun Tela.notaComFoto() {
-    val n = retrato.notas.firstOrNull { it.has("foto") }
+    val n = notas().firstOrNull { it.has("foto") }
     val b = n?.let { abreFoto(it.getString("foto")) }
     if (n == null || b == null) {
         fundo()
@@ -605,7 +649,7 @@ private fun Tela.proximos(n: Int): List<Item> {
 /** Duas lado a lado, ou quatro em grade. */
 private fun Tela.notasFixadas(max: Int) {
     fundo()
-    val l = retrato.notas.take(max)
+    val l = notas().take(max)
     if (l.isEmpty()) {
         duotone("nota", w / 2 - 15, h / 2 - 34, 30f)
         centro("Nenhuma nota ainda", w / 2, h / 2 + 4, letra(15f, 600, c.texto))

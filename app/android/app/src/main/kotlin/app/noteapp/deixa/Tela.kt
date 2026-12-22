@@ -73,7 +73,7 @@ class Zona(val r: RectF, val fala: String, val vai: String? = null, val acao: St
  */
 class Tela(
     val ctx: Context, largura: Float, altura: Float, baseL: Float, baseA: Float,
-    val retrato: Retrato, val escuro: Boolean,
+    val retrato: Retrato, val escuro: Boolean, val escolhido: Escolhido = Escolhido(),
 ) {
     private val e = min(largura / baseL, altura / baseA)
     val w = largura / e

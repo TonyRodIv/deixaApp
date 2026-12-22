@@ -119,6 +119,7 @@ class MainActivity : FlutterActivity() {
                     null
                 }
             }
+            "escolhidos" -> r.success(Escolha.todas(this))
             "pendentes" -> r.success(Retrato.tiraFila(this))
             "para" -> {
                 Avisos.para(this, m.arguments as String)
