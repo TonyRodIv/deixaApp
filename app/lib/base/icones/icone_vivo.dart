@@ -427,7 +427,7 @@ class IconeVivo extends StatefulWidget {
     this.calmo = false,
   });
 
-  /// Gesto menor e mais lento, pro que se mexe sem ninguém tocar.
+  /// Gesto menor e um pouco mais lento, pro que se mexe sem ninguém tocar.
   final bool calmo;
 
   /// Uma cor só nas duas camadas, como no [IconeDuotone].
@@ -454,7 +454,7 @@ class _IconeVivoState extends State<IconeVivo>
   static const _entrada = .3;
   late final _a = AnimationController(
     vsync: this,
-    duration: Duration(milliseconds: widget.calmo ? 2000 : 1400),
+    duration: Duration(milliseconds: widget.calmo ? 1570 : 1400),
   );
   bool _comecou = false;
 

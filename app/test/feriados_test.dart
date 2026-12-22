@@ -142,7 +142,67 @@ void main() {
       ev('Dentista', q.add(const Duration(days: 7)), dia: false),
       ev('Mercado', q, dia: false),
     ], doApp: true);
-    expect(nomes(l), ['dentista ', 'Dentista', 'Mercado']);
+    expect(nomes(l), ['Dentista', 'Dentista', 'Mercado']);
+    expect(l.first.link, isNotEmpty);
+  });
+
+  test('o mesmo aniversário em dois calendários vira um', () {
+    var d = 0;
+    String um(String contatos, String agenda, {bool dia = true}) {
+      final q = DateTime(2027, 3, ++d, dia ? 0 : 10);
+      final l = semRepetidos([
+        ev(contatos, soDia(q), dono: 'local.samsungbirthday'),
+        ev(agenda, q, dono: 'eu@exemplo.com', dia: dia),
+      ], doApp: true);
+      return l.map((e) => e.titulo).join(' + ');
+    }
+
+    expect(
+      um('Aniversário de Bella', 'aniversário da Bella'),
+      'Aniversário de Bella',
+    );
+    expect(
+      um('Aniversário de Luiza 𖹭', 'Aniversário de Ana Luiza'),
+      'Aniversário de Ana Luiza',
+    );
+    expect(
+      um('Aniversário de Mia Clara', 'Aniversário da Mia'),
+      'Aniversário de Mia Clara',
+    );
+    expect(
+      um('Aniversário de Julinha ⋆', 'Aniversário da Júlia'),
+      'Aniversário da Júlia',
+    );
+    expect(
+      um('Aniversário de Naluz', 'aniversário da Luz'),
+      'Aniversário de Naluz',
+    );
+    expect(
+      um('Aniversário de Mãe ❤️', 'Aniversário da minha mãe'),
+      'Aniversário da minha mãe',
+    );
+    expect(
+      um('Aniversário de Vovó ❤️', 'aniversário da minha avó ', dia: false),
+      'Aniversário da minha avó',
+    );
+    expect(um('Meu aniversário', 'Parabéns!'), 'Meu aniversário');
+    // Pessoas diferentes, ou outra coisa no mesmo dia, ficam.
+    expect(
+      um('Aniversário de Arthur', 'Aniversário da julianna'),
+      'Aniversário de Arthur + Aniversário da Julianna',
+    );
+    expect(
+      um('Aniversário de Bia', 'Festa de aniversário da Bia', dia: false),
+      'Aniversário de Bia + Festa de aniversário da Bia',
+    );
+    final q = DateTime(2027, 4);
+    expect(
+      semRepetidos([
+        ev('Aniversário de João', q, dono: 'eu@exemplo.com'),
+        ev('Aniversário de João Gabriel', q, dono: 'eu@exemplo.com'),
+      ], doApp: true),
+      hasLength(2),
+    );
   });
 
   test('não mexe no que só parece feriado', () {

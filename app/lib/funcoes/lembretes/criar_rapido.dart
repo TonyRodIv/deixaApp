@@ -459,15 +459,22 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
                       aoTocar: () => _expande(Campo.repetir),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Flexible(
+                    // Vazio é curto e cabe inteiro: o resto fica pra Repetir.
+                    // Com a letra grande não cabe, e os dois dividem.
+                    flex:
+                        r.local.isEmpty &&
+                            MediaQuery.textScalerOf(context).scale(10) < 11
+                        ? 0
+                        : 1,
                     child: Pilula(
                       icone: LucideIcons.map_pin,
                       texto: r.local.isEmpty ? 'Local' : r.local,
                       aoTocar: () => _expande(Campo.local),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Pilula(
                     icone: LucideIcons.image,
                     rotulo: 'Adicionar foto',

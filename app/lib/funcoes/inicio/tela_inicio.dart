@@ -59,6 +59,8 @@ class TelaInicioState extends ConsumerState<TelaInicio>
   double _min = .5, _max = .92;
   double? _alvoDoBotao;
 
+  final _folha = GlobalKey<FolhaDeMolaState>();
+
   /// 0 é o Início, 1 é a tela cheia.
   double get _t => !_painel.isAttached
       ? 0
@@ -74,14 +76,7 @@ class TelaInicioState extends ConsumerState<TelaInicio>
     super.dispose();
   }
 
-  void _leva(double alvo) {
-    if (!_painel.isAttached) return;
-    if (Movimento.parado(context)) {
-      _painel.jumpTo(alvo);
-    } else {
-      _painel.animateTo(alvo, duration: Tempos.passo, curve: Curvas.entra);
-    }
-  }
+  void _leva(double alvo) => _folha.currentState?.leva(alvo);
 
   void recolhe() => _leva(_min);
 
@@ -146,6 +141,30 @@ class TelaInicioState extends ConsumerState<TelaInicio>
       }
     });
 
+    // Fora do arraste: subir a folha não remonta o cabeçalho a cada quadro.
+    final cabecalho = RepaintBoundary(
+      child: AoAbrir(
+        chegada: widget.chegada,
+        child: Onda(
+          anima: widget.chegada,
+          de: const Offset(0, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const NaOnda(0, child: CabecalhoData()),
+              const SizedBox(height: 36),
+              TrocaNoLugar(
+                alinha: Alignment.topLeft,
+                child: e.notas
+                    ? const NaOnda(2, key: ValueKey(1), child: CabecalhoNotas())
+                    : const CabecalhoFrase(key: ValueKey(0)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
     return AnimatedBuilder(
       animation: _andou,
       builder: (context, painel) {
@@ -167,32 +186,7 @@ class TelaInicioState extends ConsumerState<TelaInicio>
                       opacity: (1 - t * 1.6).clamp(0, 1),
                       // Subindo a folha, o cabeçalho só anda e some: o texto
                       // não é desenhado de novo a cada quadro.
-                      child: RepaintBoundary(
-                        child: AoAbrir(
-                          chegada: widget.chegada,
-                          child: Onda(
-                            anima: widget.chegada,
-                            de: const Offset(0, 28),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const NaOnda(0, child: CabecalhoData()),
-                                const SizedBox(height: 36),
-                                TrocaNoLugar(
-                                  alinha: Alignment.topLeft,
-                                  child: e.notas
-                                      ? const NaOnda(
-                                          2,
-                                          key: ValueKey(1),
-                                          child: CabecalhoNotas(),
-                                        )
-                                      : const CabecalhoFrase(key: ValueKey(0)),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                      child: cabecalho,
                     ),
                   ),
                 ),
@@ -226,46 +220,57 @@ class TelaInicioState extends ConsumerState<TelaInicio>
           ),
         );
       },
-      child: DraggableScrollableSheet(
-        controller: _painel,
-        initialChildSize: _min,
-        minChildSize: _min,
-        maxChildSize: _max,
-        snap: true,
-        snapAnimationDuration: Tempos.troca,
-        builder: (context, rolagem) => PassaFolha(
-          cor: c.surfaceCard,
-          child: Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: ShapeDecoration(
-              color: c.surfaceCard,
-              shape: Cantos.painel,
-            ),
-            child: PassaConteudo(
-              child: CustomScrollView(
-                controller: rolagem,
-                physics: const ClampingScrollPhysics(),
-                slivers: [
-                  PinnedHeaderSliver(
-                    child: ColoredBox(
-                      color: c.surfaceCard,
-                      child: AnimatedBuilder(
-                        animation: _andou,
-                        builder: (_, _) => _cabeca(e, _t, agora),
+      child: FolhaDeMola(
+        key: _folha,
+        painel: _painel,
+        min: _min,
+        max: _max,
+        child: DraggableScrollableSheet(
+          controller: _painel,
+          initialChildSize: _min,
+          minChildSize: _min,
+          maxChildSize: _max,
+          snap: true,
+          snapAnimationDuration: Tempos.troca,
+          builder: (context, rolagem) => PassaFolha(
+            cor: c.surfaceCard,
+            child: Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: ShapeDecoration(
+                color: c.surfaceCard,
+                shape: Cantos.painel,
+              ),
+              child: PassaConteudo(
+                child: CustomScrollView(
+                  controller: rolagem,
+                  physics: const ClampingScrollPhysics(),
+                  slivers: [
+                    PinnedHeaderSliver(
+                      child: ColoredBox(
+                        color: c.surfaceCard,
+                        child: AnimatedBuilder(
+                          animation: _andou,
+                          builder: (_, _) => _cabeca(e, _t, agora),
+                        ),
                       ),
                     ),
-                  ),
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(26, 8, 26, borda.bottom + 116),
-                    sliver: TrocaLista(
-                      grupo: e.notas,
-                      sentido: e.notas ? 1 : -1,
-                      sliver: e.notas
-                          ? const _ListaNotas()
-                          : _ListaAgenda(_andou, () => _t, _sentido),
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(
+                        26,
+                        8,
+                        26,
+                        borda.bottom + 116,
+                      ),
+                      sliver: TrocaLista(
+                        grupo: e.notas,
+                        sentido: e.notas ? 1 : -1,
+                        sliver: e.notas
+                            ? const _ListaNotas()
+                            : _ListaAgenda(_andou, () => _t, _sentido),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

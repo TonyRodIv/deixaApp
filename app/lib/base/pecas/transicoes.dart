@@ -298,11 +298,12 @@ class TrocaLinha extends StatelessWidget {
     ),
     transitionBuilder: (filho, a) {
       final entra = filho.key == ValueKey(chave);
-      final v = CurvedAnimation(
-        parent: a,
-        curve: entra
-            ? Interval(.25 + .1 * ordem, 1, curve: Curvas.entra)
-            : Interval(.65 - .1 * ordem, 1 - .1 * ordem, curve: Curvas.sai),
+      final v = a.drive(
+        CurveTween(
+          curve: entra
+              ? Interval(.25 + .1 * ordem, 1, curve: Curvas.entra)
+              : Interval(.65 - .1 * ordem, 1 - .1 * ordem, curve: Curvas.sai),
+        ),
       );
       return FadeTransition(
         opacity: v,
@@ -337,8 +338,10 @@ class SemCor extends StatelessWidget {
     curve: Curvas.entra,
     builder: (_, t, filho) {
       final c = 1 - t, r = .2126 * t, g = .7152 * t, b = .0722 * t;
-      return ColorFiltered(
-        colorFilter: ColorFilter.matrix([
+      // Com cor, não filtra nada: a lista tem um destes por lembrete.
+      return ImageFiltered(
+        enabled: t > 0,
+        imageFilter: ColorFilter.matrix([
           r + c, g, b, 0, 0, //
           r, g + c, b, 0, 0,
           r, g, b + c, 0, 0,

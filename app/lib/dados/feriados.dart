@@ -259,6 +259,7 @@ DataBrasileira? _qual(EventoCelular e) {
 /// Tira do calendário do celular o que vem repetido:
 ///
 /// - mesmo nome, no mesmo começo e fim, vindo de contas diferentes;
+/// - o mesmo aniversário escrito de outro jeito, vindo de outro calendário;
 /// - o mesmo feriado em outra língua. Fica o português, se tiver;
 /// - com [doApp], os feriados que o app já mostra com o ícone dele.
 List<EventoCelular> semRepetidos(
@@ -295,17 +296,137 @@ List<EventoCelular> semRepetidos(
         : '${_limpo(e.titulo)} ${e.inicio.millisecondsSinceEpoch} '
               '${e.fim.millisecondsSinceEpoch}';
     final outro = ficam[chave];
-    if (outro == null || _vale(e, data) > _vale(outro, data)) ficam[chave] = e;
+    ficam[chave] = outro == null ? e : _junta(outro, e, data);
   }
   return [
-    for (final e in ficam.values)
+    for (final e in _semAniversarioRepetido(ficam.values))
       // Compromisso sem pista fica com o ícone do calendário.
       switch (iconePeloTexto(e.titulo)) {
-        Duotone.geral when e.pais.isEmpty => e,
-        final icone => e.com(icone),
+        Duotone.geral when e.pais.isEmpty => e.com(titulo: _arruma(e.titulo)),
+        final icone => e.com(titulo: _arruma(e.titulo), icone: icone),
       },
   ];
 }
+
+/// Fica o que tem mais o que mostrar, com o nome mais bem escrito dos dois.
+EventoCelular _junta(EventoCelular a, EventoCelular b, DataBrasileira? data) {
+  final fica = _vale(b, data) > _vale(a, data) ? b : a;
+  if (data != null) return fica;
+  return fica.com(
+    titulo: _escrita(b.titulo) > _escrita(a.titulo) ? b.titulo : a.titulo,
+  );
+}
+
+/// Nome com maiúscula ganha do todo minúsculo, e sem enfeite ganha do enfeitado.
+int _escrita(String s) =>
+    (_enfeite.hasMatch(s) ? 0 : 100) +
+    RegExp(r'(^|\s)\p{Lu}', unicode: true).allMatches(s).length;
+
+final _enfeite = RegExp(
+  r'''[^\p{L}\p{N}\s.,;:!?'’"()/|&+@#%ºª<>\[\]–—-]''',
+  unicode: true,
+);
+
+/// Sem espaço sobrando e com a primeira letra maiúscula.
+String _arruma(String s) => maiuscula(s.trim());
+
+/// De quem é o aniversário, nas palavras que contam. Vazio é o da própria
+/// pessoa, e nulo é outra coisa: "Festa de aniversário da Bia" tem hora e lugar.
+List<String>? _aniversariante(EventoCelular e) {
+  final t = _limpo(e.titulo);
+  if (e.diaInteiro && (t == 'parabens' || t == 'feliz aniversario')) return [];
+  final nome =
+      RegExp(r'^(?:feliz )?(?:aniversario|niver)\b(.*)$').firstMatch(t)?[1] ??
+      RegExp(r'^(.+) s birthday$').firstMatch(t)?[1] ??
+      (t == 'meu aniversario' ? '' : null);
+  if (nome == null) return null;
+  final l = [
+    for (final p in nome.split(' '))
+      if (p.isNotEmpty && !_ligacoes.contains(p)) _parentes[p] ?? p,
+  ];
+  return l.length > 4 ? null : l;
+}
+
+const _ligacoes = {'de', 'da', 'do', 'das', 'dos', 'e', 'minha', 'meu'};
+const _parentes = {'vovo': 'avo', 'vo': 'avo', 'mamae': 'mae', 'papai': 'pai'};
+
+/// "Luiza" e "Ana Luiza", "Luz" e "Naluz", "Júlia" e "Julinha".
+bool _mesmaPessoa(List<String> a, List<String> b) {
+  if (a.isEmpty || b.isEmpty) return a.isEmpty && b.isEmpty;
+  bool dentro(String x, String y) {
+    if (x == y) return true;
+    if (x.length >= 3 && (y.startsWith(x) || y.endsWith(x))) return true;
+    final d = RegExp(r'^(\w{3,})inh[ao]$').firstMatch(y)?[1];
+    return d != null && x.startsWith(d);
+  }
+
+  final (menor, maior) = a.length <= b.length ? (a, b) : (b, a);
+  return menor.every((x) => maior.any((y) => dentro(x, y) || dentro(y, x)));
+}
+
+/// O mesmo aniversário costuma vir dos contatos e da agenda, cada um escrito
+/// de um jeito. No mesmo calendário, dois nomes são duas pessoas.
+List<EventoCelular> _semAniversarioRepetido(Iterable<EventoCelular> eventos) {
+  final ficam = <EventoCelular>[];
+  final quem = <String, List<(int, List<String>)>>{};
+  for (final e in eventos) {
+    final nome = _aniversariante(e);
+    if (nome == null) {
+      ficam.add(e);
+      continue;
+    }
+    final doDia = quem[chaveDia(e.inicio)] ??= [];
+    final k = doDia.indexWhere(
+      (x) =>
+          (e.dono.isEmpty || ficam[x.$1].dono != e.dono) &&
+          _mesmaPessoa(x.$2, nome),
+    );
+    if (k < 0) {
+      doDia.add((ficam.length, nome));
+      ficam.add(e);
+      continue;
+    }
+    final (i, outro) = doDia[k];
+    final a = ficam[i];
+    // Quem marcou hora fica com ela.
+    final fica = a.diaInteiro && !e.diaInteiro ? e : a;
+    final letras = nome.join().length - outro.join().length;
+    final melhor = nome.isEmpty
+        ? _limpo(e.titulo).contains('meu') && !_limpo(a.titulo).contains('meu')
+        : _enfeite.hasMatch(e.titulo) != _enfeite.hasMatch(a.titulo)
+        ? _enfeite.hasMatch(a.titulo)
+        : letras != 0
+        ? letras > 0
+        : _escrita(e.titulo) > _escrita(a.titulo);
+    ficam[i] = fica.com(titulo: melhor ? e.titulo : a.titulo);
+    if (melhor) doDia[k] = (i, nome);
+  }
+  for (final l in quem.values) {
+    for (final (i, _) in l) {
+      ficam[i] = ficam[i].com(titulo: _nomeProprio(ficam[i].titulo));
+    }
+  }
+  return ficam;
+}
+
+/// "aniversário da bia" vira "Aniversário da Bia". "Minha mãe" fica como está.
+String _nomeProprio(String s) => [
+  for (final p in s.trim().split(RegExp(r'\s+')))
+    _ligacoes.contains(_limpo(p)) ||
+            _parentes.containsKey(_limpo(p)) ||
+            const {
+              'aniversario',
+              'avo',
+              'mae',
+              'pai',
+              'tia',
+              'tio',
+              'irma',
+              'irmao',
+            }.contains(_limpo(p))
+        ? p
+        : maiuscula(p),
+].join(' ');
 
 /// Entre dois iguais, fica o que tem mais o que mostrar.
 int _vale(EventoCelular e, DataBrasileira? data) =>

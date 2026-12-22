@@ -28,13 +28,13 @@ Texto tirado da página Documentação do Figma em 22/12/2026. Se o Figma mudar,
 | Nova nota | Começar em branco ou por modelo | 10 modelos que abrem uma nota com seções prontas. Lista de compras e Mala de viagem já vêm com itens |
 | Perfil | Ajustes e conta | Topo noir com a pessoa + painel de ajustes. O texto da versão abre Sobre |
 | Ajustes do Perfil | Editar, resumo, categorias, Drive | Painel alto por item. Sair é um painel curto que pede confirmação |
-| Widgets | Ver e criar sem abrir o app | 7 famílias, e cada uma troca de formato quando a pessoa redimensiona. |
+| Widgets | Ver e criar sem abrir o app | 6 famílias, e cada uma troca de formato quando a pessoa redimensiona. |
 
 ### Widgets
 
 Linhas × colunas: 1×2, 1×4, 2×2, 2×4 e 4×4. Raio 28. O container interno fica a 10 da borda, com raio 18. O tamanho define o formato: a partir de três colunas, vale o formato de quatro. Claro e escuro seguem a Aparência do app. Em Sistema, o widget acompanha o tema do celular.
 
-Notas, Nota com foto e Agenda têm configuração opcional. Sem escolha, exibem a primeira nota da lista ou o próximo lembrete. A escolha vale para cada widget separadamente. A nota escolhida vem primeiro nos tamanhos com mais de uma. O lembrete escolhido aparece em 1×2, 1×4 e 2×2: depois de concluído, permanece riscado até o fim do dia e dá lugar ao próximo. Lembretes que se repetem avançam para a data seguinte. Se o item for excluído, o widget volta ao padrão. A escolha abre em um painel alto sobre preto, com busca, a opção padrão no início e a atual marcada.
+Notas e Agenda têm configuração opcional. No tamanho 2×2, Notas exibe a foto quando a nota tem uma, e o texto quando não tem. Em 2×4 e 4×4, a foto ocupa o widget apenas quando a nota foi escolhida. Sem escolha, exibem a primeira nota da lista ou o próximo lembrete. A escolha vale para cada widget separadamente. A nota escolhida vem primeiro nos tamanhos com mais de uma. O lembrete escolhido aparece em 1×2, 1×4 e 2×2: depois de concluído, permanece riscado até o fim do dia e dá lugar ao próximo. Lembretes que se repetem avançam para a data seguinte. Se o item for excluído, o widget volta ao padrão. A escolha abre em um painel alto sobre preto, com busca, a opção padrão no início e a atual marcada.
 
 A contagem é a mesma do Início: apenas os lembretes pendentes de hoje.
 
@@ -285,7 +285,7 @@ O texto reconhecido aparece como sugestão no botão, com o dia em azul e a hora
 - Adicionar foto exibe a câmera e as 6 fotos mais recentes em uma lista horizontal. O acesso às fotos é solicitado ao abrir o painel. Sem acesso, um botão permite concedê-lo, e a galeria do sistema continua disponível.
 - Sem conta, o Perfil oferece Apagar dados: remove notas, lembretes, fotos e ajustes, mediante confirmação, e reinicia o primeiro uso. Com conta, a opção passa a ser Sair. As duas ficam no rodapé do Perfil, ao lado da versão.
 - Dados de exemplo, em Sobre, preenche o app com notas e lembretes fictícios mantidos apenas na memória. Avisos e widgets continuam com os dados reais, e fechar o app encerra o modo.
-- Datas repetidas aparecem uma única vez. Com os feriados do app ativos, os do celular são ocultados.
+- Datas repetidas aparecem uma única vez. O mesmo aniversário em calendários diferentes também, com o nome mais bem escrito e a inicial maiúscula. No mesmo calendário, dois nomes são tratados como duas pessoas. Com os feriados do app ativos, os do celular são ocultados.
 - O título diz "Agenda de sexta" nos dias próximos. Nos demais, exibe apenas a data: "30 de janeiro de 26".
 
 ### Ainda falta definir
@@ -346,7 +346,7 @@ A tabela descreve cada animação. Os valores de mola indicam rigidez / amorteci
 | --- | --- | --- | --- |
 | Abrir painel | Lembrete, editar e telas do Perfil sobem a partir da base. A tela anterior é reduzida a 90% e aparece 12 acima. | 260 / 32 | Sem |
 | Fechar painel | O painel acompanha o gesto. Fecha ao passar de um terço da altura ou com um gesto rápido. | 260 / 32, na velocidade do gesto | Sem |
-| Expandir a agenda | Arrastar o painel do Início leva à tela cheia. O cabeçalho preto é ocultado, e o título passa a ser Sáb, 19 dez. | 300 / 34 | Sem |
+| Expandir a agenda | Arrastar o painel do Início leva à tela cheia. Ao soltar, ele segue em mola, na velocidade do gesto. O cabeçalho preto é ocultado, e o título passa a ser Sáb, 19 dez. | 300 / 34 | Sem |
 | Alternar agenda e notas | O fundo preto desliza de um ícone ao outro. Os filtros substituem a semana, e a busca se ajusta à nova altura. A lista anterior sai para um lado, e a nova entra item por item. | 300 / 34 | Sem |
 | Criar lembrete rápido | O painel sobe junto com o teclado, no mesmo tempo. | Tempo do teclado do iOS | Sem |
 | Reconhecer dia e hora | O trecho recebe a cor durante a digitação: dia azul, hora laranja. | Fade de 0,15 s | Sem |

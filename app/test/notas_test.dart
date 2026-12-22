@@ -251,7 +251,7 @@ void main() {
   });
 
   testWidgets('o ícone perde a cor e ela volta', (t) async {
-    Future<ColorFilter> mostra(bool feito) async {
+    Future<bool> mostra(bool feito) async {
       await t.pumpWidget(
         MaterialApp(
           theme: temaClaro,
@@ -259,15 +259,13 @@ void main() {
         ),
       );
       await _anda(t);
-      return t
-          .widget<ColorFiltered>(find.byType(ColorFiltered).first)
-          .colorFilter;
+      return t.widget<ImageFiltered>(find.byType(ImageFiltered).first).enabled;
     }
 
-    final cor = await mostra(false);
-    final cinza = await mostra(true);
-    expect(cinza, isNot(cor));
-    expect(await mostra(false), cor);
+    // Com cor não há filtro nenhum pra pesar na lista.
+    expect(await mostra(false), isFalse);
+    expect(await mostra(true), isTrue);
+    expect(await mostra(false), isFalse);
     final branco = IconeDuotone.pinta(
       Duotone.natal,
       Cores.noturno,

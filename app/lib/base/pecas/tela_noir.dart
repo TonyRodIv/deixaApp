@@ -1,5 +1,9 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart' show VelocityTracker;
 import 'package:flutter/material.dart'
     show DraggableScrollableController, DraggableScrollableSheet;
+import 'package:flutter/physics.dart' show SpringSimulation;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/services.dart';
@@ -63,6 +67,109 @@ class SegueFolha extends ChangeNotifier {
     _vivo = false;
     super.dispose();
   }
+}
+
+/// Leva a folha até o lugar numa mola, na força do dedo. O encaixe do Flutter
+/// anda em velocidade constante e para de repente.
+class FolhaDeMola extends StatefulWidget {
+  const FolhaDeMola({
+    super.key,
+    required this.painel,
+    required this.min,
+    required this.max,
+    required this.child,
+  });
+  final DraggableScrollableController painel;
+  final double min, max;
+  final Widget child;
+
+  @override
+  State<FolhaDeMola> createState() => FolhaDeMolaState();
+}
+
+class FolhaDeMolaState extends State<FolhaDeMola>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _mola;
+  VelocityTracker? _dedo;
+  bool _subindo = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _mola = AnimationController.unbounded(vsync: this)..addListener(_anda);
+  }
+
+  void _anda() {
+    if (!widget.painel.isAttached) return;
+    widget.painel.jumpTo(_mola.value.clamp(widget.min, widget.max));
+  }
+
+  @override
+  void didUpdateWidget(FolhaDeMola velha) {
+    super.didUpdateWidget(velha);
+    // O lugar mudou no meio do caminho: segue pro novo, na mesma força.
+    if (_mola.isAnimating &&
+        (velha.min != widget.min || velha.max != widget.max)) {
+      _vai(_subindo ? widget.max : widget.min, _mola.velocity);
+    }
+  }
+
+  @override
+  void dispose() {
+    _mola.dispose();
+    super.dispose();
+  }
+
+  void leva(double alvo) {
+    if (!widget.painel.isAttached) return;
+    if (Movimento.parado(context)) {
+      widget.painel.jumpTo(alvo);
+    } else {
+      _vai(alvo, 0);
+    }
+  }
+
+  void _vai(double alvo, double forca) {
+    _subindo = alvo > (widget.min + widget.max) / 2;
+    _mola.animateWith(
+      SpringSimulation(
+        Molas.expandir,
+        widget.painel.size,
+        alvo,
+        forca,
+        snapToEnd: true,
+      ),
+    );
+  }
+
+  void _soltou(PointerEvent _) {
+    final v = _dedo?.getVelocity().pixelsPerSecond.dy ?? 0;
+    _dedo = null;
+    // Depois do gesto, que também tenta encaixar a folha.
+    scheduleMicrotask(() {
+      if (!mounted || !widget.painel.isAttached) return;
+      if (Movimento.parado(context)) return;
+      final onde = widget.painel.size;
+      if (onde <= widget.min + .001 || onde >= widget.max - .001) return;
+      final sobe = v.abs() > 300 ? v < 0 : onde > (widget.min + widget.max) / 2;
+      _vai(
+        sobe ? widget.max : widget.min,
+        -v / MediaQuery.sizeOf(context).height,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (e) {
+      _mola.stop();
+      _dedo = VelocityTracker.withKind(e.kind);
+    },
+    onPointerMove: (e) => _dedo?.addPosition(e.timeStamp, e.position),
+    onPointerUp: _soltou,
+    onPointerCancel: _soltou,
+    child: widget.child,
+  );
 }
 
 /// Topo preto e folha que sobe até a tela cheia, com o fundo virando a cor
@@ -203,38 +310,46 @@ class _TelaNoirQueSobeState extends State<TelaNoirQueSobe> {
       },
       child: topo == null
           ? null
-          : DraggableScrollableSheet(
-              controller: _painel,
-              initialChildSize: _min,
-              minChildSize: _min,
-              maxChildSize: _max,
-              snap: true,
-              snapAnimationDuration: Tempos.troca,
-              builder: (context, rolagem) => PassaFolha(
-                cor: cor,
-                child: Container(
-                  clipBehavior: Clip.antiAlias,
-                  decoration: ShapeDecoration(color: cor, shape: Cantos.painel),
-                  child: PassaConteudo(
-                    child: CustomScrollView(
-                      controller: rolagem,
-                      physics: const ClampingScrollPhysics(),
-                      slivers: [
-                        PinnedHeaderSliver(
-                          child: ColoredBox(
-                            color: cor,
-                            child: Column(
-                              children: [
-                                const SizedBox(height: 14),
-                                const Alca(),
-                                const SizedBox(height: 12),
-                                ?widget.titulo,
-                              ],
+          : FolhaDeMola(
+              painel: _painel,
+              min: _min,
+              max: _max,
+              child: DraggableScrollableSheet(
+                controller: _painel,
+                initialChildSize: _min,
+                minChildSize: _min,
+                maxChildSize: _max,
+                snap: true,
+                snapAnimationDuration: Tempos.troca,
+                builder: (context, rolagem) => PassaFolha(
+                  cor: cor,
+                  child: Container(
+                    clipBehavior: Clip.antiAlias,
+                    decoration: ShapeDecoration(
+                      color: cor,
+                      shape: Cantos.painel,
+                    ),
+                    child: PassaConteudo(
+                      child: CustomScrollView(
+                        controller: rolagem,
+                        physics: const ClampingScrollPhysics(),
+                        slivers: [
+                          PinnedHeaderSliver(
+                            child: ColoredBox(
+                              color: cor,
+                              child: Column(
+                                children: [
+                                  const SizedBox(height: 14),
+                                  const Alca(),
+                                  const SizedBox(height: 12),
+                                  ?widget.titulo,
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        ...widget.slivers,
-                      ],
+                          ...widget.slivers,
+                        ],
+                      ),
                     ),
                   ),
                 ),

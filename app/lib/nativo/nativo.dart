@@ -37,9 +37,8 @@ class EventoCelular {
        dono = '',
        feriado = true;
 
-  EventoCelular._comIcone(EventoCelular e, Duotone this.icone)
+  EventoCelular._outro(EventoCelular e, this.titulo, this.icone)
     : id = e.id,
-      titulo = e.titulo,
       inicio = e.inicio,
       fim = e.fim,
       diaInteiro = e.diaInteiro,
@@ -50,7 +49,8 @@ class EventoCelular {
       feriado = e.feriado,
       nacional = e.nacional;
 
-  EventoCelular com(Duotone icone) => EventoCelular._comIcone(this, icone);
+  EventoCelular com({String? titulo, Duotone? icone}) =>
+      EventoCelular._outro(this, titulo ?? this.titulo, icone ?? this.icone);
 
   final String id;
   final String titulo;

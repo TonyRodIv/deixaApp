@@ -284,6 +284,39 @@ void main() {
         await fecha(t);
       });
 
+      testWidgets('a folha do Início para numa ponta: celular $nome', (
+        t,
+      ) async {
+        await monta(t, comecou: true);
+        final alca = find
+            .descendant(
+              of: find.byType(TelaInicio),
+              matching: find.byType(Alca),
+            )
+            .first;
+        double y() => t.getTopLeft(alca).dy;
+        await anda(t);
+        await anda(t);
+        final embaixo = y();
+        // Devagar e pouco, volta. Rápido e pouco, sobe.
+        await t.timedDrag(
+          alca,
+          Offset(0, -embaixo * .15),
+          const Duration(seconds: 1),
+        );
+        await anda(t);
+        expect(y(), closeTo(embaixo, 1));
+        await t.fling(alca, Offset(0, -embaixo * .2), 1500);
+        await anda(t);
+        final emCima = y();
+        expect(emCima, lessThan(embaixo * .4));
+        await t.fling(alca, Offset(0, embaixo * .2), 1500);
+        await anda(t);
+        expect(y(), closeTo(embaixo, 1));
+        semErro(t);
+        await fecha(t);
+      });
+
       testWidgets('novidades levam até as coisas: celular $nome', (t) async {
         await monta(t, comecou: true);
         for (final (v, n) in [

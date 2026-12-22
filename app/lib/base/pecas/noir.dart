@@ -190,9 +190,8 @@ class TextoQueTroca extends StatelessWidget {
       transitionBuilder: (filho, a) {
         final entra = filho.key == ValueKey(texto);
         // Quem sai termina antes de quem entra aparecer.
-        final v = CurvedAnimation(
-          parent: a,
-          curve: Interval(entra ? .35 : .6, 1, curve: Curvas.entra),
+        final v = a.drive(
+          CurveTween(curve: Interval(entra ? .35 : .6, 1, curve: Curvas.entra)),
         );
         // Pro lado anda mais: é o que diz se o dia foi ou voltou.
         final longe =
