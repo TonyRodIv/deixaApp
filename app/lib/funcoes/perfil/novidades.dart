@@ -5,7 +5,6 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../base/cantos/cantos.dart';
-import '../../base/icones/icone_do_texto.dart';
 import '../../base/icones/icone_duotone.dart';
 import '../../base/icones/icone_vivo.dart';
 import '../../base/movimento.dart';
@@ -15,9 +14,9 @@ import '../../base/pecas/painel.dart';
 import '../../base/pecas/transicoes.dart';
 import '../../base/rota.dart';
 import '../../base/tema/tema.dart';
+import '../../dados/atualiza.dart';
 import '../../dados/repositorio.dart';
 import '../inicio/estado.dart';
-import '../notas/tela_nota.dart';
 
 /// Uma coisa nova. [previa] usa as peças de verdade do app sempre que dá:
 /// assim ela nunca fica diferente do que a pessoa vai encontrar.
@@ -42,6 +41,44 @@ class Novidade {
 /// As 3 últimas versões. A primeira é a atual. Um teste cobra os dois. Toda
 /// versão nova entra aqui, com atalho e, se der, uma prévia.
 final novidades = <(String, List<Novidade>)>[
+  (
+    '2.0.1',
+    [
+      const Novidade(
+        'O Deixa se atualiza sozinho',
+        'A versão nova baixa no Wi-Fi e aparece no Perfil. Você só toca pra '
+            'instalar.',
+      ),
+      Novidade(
+        'Sobre no fim do Perfil',
+        'Veja a versão do app e procure atualizações quando quiser.',
+        atalho: 'Ver no Perfil',
+        icone: LucideIcons.user,
+        ir: (_, casa) => casa.vai(Aba.perfil),
+      ),
+      Novidade(
+        'Categorias com cor e ícone',
+        'O nome da categoria na nota ganhou a cor dela. Na hora de trocar, '
+            'cada uma mostra o próprio ícone.',
+        atalho: 'Ver as notas',
+        icone: LucideIcons.file_text,
+        ir: (_, casa) => casa.notas(),
+      ),
+      const Novidade(
+        'Mais espaço no tablet em pé',
+        'O que você abre usa a tela toda, com os botões na lateral. Deitado, '
+            'continuam as duas colunas.',
+      ),
+      const Novidade(
+        'Tela firme no celular',
+        'O app fica em pé mesmo com o celular virado. No tablet, ele gira.',
+      ),
+      const Novidade(
+        'Linhas e quadriculado mais leves',
+        'O desenho do fundo da nota aparece menos, e o texto fica na frente.',
+      ),
+    ],
+  ),
   (
     '2.0.0',
     [
@@ -88,55 +125,6 @@ final novidades = <(String, List<Novidade>)>[
       ),
     ],
   ),
-  (
-    '1.1.1',
-    [
-      Novidade(
-        'Suas fotos recentes na nota',
-        'Em Adicionar foto, as 6 últimas já aparecem. O Deixa pede acesso às '
-            'fotos na primeira vez.',
-        atalho: 'Escrever uma nota',
-        icone: LucideIcons.image_plus,
-        ir: (context, _) => criaNota(context),
-      ),
-      const Novidade(
-        'Um widget de nota só',
-        'O Notas mostra a foto quando a nota tem, e o texto quando não tem. No '
-            'tamanho quadrado, aparece uma nota só.',
-      ),
-      const Novidade(
-        'Formatos saindo do botão',
-        'Toque no B da nota e as opções abrem pro lado, a partir dele. No X, '
-            'elas voltam.',
-      ),
-      Novidade(
-        'Ícone nos eventos do celular',
-        'O Deixa lê o nome do evento e escolhe um ícone que combina.',
-        previa: (_) => const _Eventos(),
-        atalho: 'Ver no Calendário',
-        icone: LucideIcons.calendar_days,
-        ir: (_, casa) => casa.vai(Aba.calendario),
-      ),
-      Novidade(
-        'Apagar dados',
-        'Quer começar de novo? No fim do Perfil, dá pra apagar tudo do app.',
-        atalho: 'Ver no Perfil',
-        icone: LucideIcons.user,
-        ir: (_, casa) => casa.vai(Aba.perfil),
-      ),
-      const Novidade(
-        'Dados de exemplo',
-        'Veja o app cheio sem mexer no que é seu. Fica no Perfil, em Deixa, e '
-            'some ao fechar o app.',
-      ),
-      const Novidade(
-        'Mais leve',
-        'Notas com foto, painéis e a abertura do app pesam menos. Do calendário '
-            'do celular, o Deixa lê só os meses próximos, e os outros quando '
-            'você chega neles.',
-      ),
-    ],
-  ),
 ];
 
 Future<void> abreNovidades(BuildContext context) {
@@ -145,6 +133,18 @@ Future<void> abreNovidades(BuildContext context) {
 }
 
 Future<void> _viu(Repositorio r) => r.ajusta({'novidades': novidades.first.$1});
+
+/// Tem versão nova pra ver ou pra instalar. É o pontinho na foto da barra.
+final temNovidadeProvider = Provider<bool>((ref) {
+  final fase = ref.watch(atualizaProvider.select((a) => a.fase));
+  if (fase == Fase.pronta) return true;
+  return ref.watch(
+    ajustesProvider.select((a) {
+      final v = a.value;
+      return v != null && v.comecou && v.novidades != novidades.first.$1;
+    }),
+  );
+});
 
 /// Por quanto tempo o convite já ficou à vista, em segundos. Vale até o app
 /// fechar, então o X que apareceu continua lá.
@@ -398,42 +398,6 @@ class _Item extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// A Agenda em dois tamanhos, desenhada pelo próprio widget.
-class _Eventos extends StatelessWidget {
-  const _Eventos();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.cores;
-    return Container(
-      color: c.surfaceContainer,
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        spacing: 16,
-        children: [
-          for (final t in const [
-            'Dentista',
-            'Aniversário da Bia',
-            'Voo pra Recife',
-          ])
-            Row(
-              spacing: 14,
-              children: [
-                IconeDuotone(iconePeloTexto(t), tamanho: 28),
-                Expanded(
-                  child: Text(
-                    t,
-                    style: Textos.itemTitulo.copyWith(color: c.textPrimary),
-                  ),
-                ),
-              ],
-            ),
-        ],
-      ),
     );
   }
 }

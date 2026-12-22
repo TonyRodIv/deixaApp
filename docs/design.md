@@ -197,7 +197,8 @@ São 73 duotone, em `docs/icones/`. No Figma, ficam na página Documentação, s
 - À esquerda do título fica um quadrado tracejado de 28, com um + no centro, que abre Ícone ou capa. Ele é ocultado quando há capa e volta a aparecer quando a capa é removida e não há ícone nem categoria.
 - A nota em branco é criada sem categoria. Se houver um filtro ativo, recebe a categoria do filtro. Cada modelo tem uma categoria definida.
 - A etiqueta "Categoria" fica abaixo do título, em cinza e com a largura do próprio texto. Se nada for escolhido, é ocultada após 20 segundos, em 700 ms, e o texto da nota sobe. A contagem é adiada enquanto a pessoa digita ou mantém um painel aberto. Depois disso, a categoria fica disponível em Mais opções.
-- Quando escolhida, a etiqueta permanece visível, com ícone, nome e fundo na família da cor do ícone, tom 50 no claro e 900 a 60% no noturno. Se a nota não tem ícone, o da categoria aparece ao lado do título.
+- Quando escolhida, a etiqueta permanece visível, com ícone, nome e fundo na família da cor do ícone, tom 50 no claro e 900 a 60% no noturno. O texto é da mesma família: 200 no noturno e 700 no claro, onde um tom mais claro não teria contraste. Se a nota não tem ícone, o da categoria aparece ao lado do título.
+- No painel, cada categoria mostra o próprio ícone à esquerda do nome.
 - O painel termina com Sem categoria e Nova categoria. O termo usado é sempre "categoria", nunca pasta ou filtro.
 
 ### Tema da nota
@@ -214,7 +215,7 @@ São 73 duotone, em `docs/icones/`. No Figma, ficam na página Documentação, s
 | Apoio dentro da caixa | neutral/700 em vermelho, azul e roxo | neutral/400 em amarelo, laranja, verde e menta |
 
 - Todo texto tem contraste de 4,5 ou mais, e o pino tem 3. Dia, hora, link e pino são ajustados na folha colorida até atingir esse valor. Um teste automático verifica todas as cores.
-- Fundos: liso, pontos, linhas e quadriculado. text/primary a 7% no claro e 9% no noturno, intervalo de 28 e ponto de 2,5. O fundo cobre a folha inteira, acompanha a rolagem e fica atrás de título, foto e caixa. Próximo ao topo da tela, desaparece gradualmente atrás dos botões. Apenas a área visível é desenhada.
+- Fundos: liso, pontos, linhas e quadriculado. Em text/primary: pontos a 7% no claro e 9% no noturno, linhas a 4,5% e 5,5%, quadriculado a 3,5% e 4,5%. Intervalo de 28 e ponto de 2,5. O fundo cobre a folha inteira, acompanha a rolagem e fica atrás de título, foto e caixa. Próximo ao topo da tela, desaparece gradualmente atrás dos botões. Apenas a área visível é desenhada.
 - Com desenho no fundo, a linha do corpo passa a ter 28 e os blocos fecham em múltiplos de 28. Assim, o texto fica sempre alinhado às linhas. Com fonte ampliada, o intervalo aumenta na mesma proporção.
 - O card da nota usa a cor, sem o desenho. No banco de dados e no arquivo exportado, é gravado como um único texto, por exemplo `azul/pontos`.
 
@@ -283,6 +284,9 @@ O texto reconhecido aparece como sugestão no botão, com o dia em azul e a hora
 - São lidos apenas o mês atual, os dois seguintes e o anterior. A partir do dia 25, o anterior deixa de ser lido. Os demais meses são carregados quando a pessoa os abre no calendário. A busca considera somente os meses carregados.
 - O ícone de cada evento do celular é definido por palavras do título. Sem correspondência, usa-se o ícone de agenda.
 - Adicionar foto exibe a câmera e as 6 fotos mais recentes em uma lista horizontal. O acesso às fotos é solicitado ao abrir o painel. Sem acesso, um botão permite concedê-lo, e a galeria do sistema continua disponível.
+- Um ponto de 9 no canto da foto da barra avisa que há versão nova para ver ou instalar: preto no claro, branco no noturno. Some ao abrir ou dispensar as Novidades.
+- A Aparência começa no claro. Escuro e Sistema são escolha da pessoa, no Perfil.
+- O Perfil termina com a seção Sobre (uma linha, Sobre o Deixa, com o número da versão) e um botão largo: Apagar dados ou, com o exemplo ligado, Sair do exemplo. Dentro dela ficam Verificar atualizações e Novidades desta versão.
 - Sem conta, o Perfil oferece Apagar dados: remove notas, lembretes, fotos e ajustes, mediante confirmação, e reinicia o primeiro uso. Com conta, a opção passa a ser Sair. As duas ficam no rodapé do Perfil, ao lado da versão.
 - Dados de exemplo, em Sobre, preenche o app com notas e lembretes fictícios mantidos apenas na memória. Avisos e widgets continuam com os dados reais, e fechar o app encerra o modo.
 - Datas repetidas aparecem uma única vez. O mesmo aniversário em calendários diferentes também, com o nome mais bem escrito e a inicial maiúscula. No mesmo calendário, dois nomes são tratados como duas pessoas. Com os feriados do app ativos, os do celular são ocultados.
@@ -324,15 +328,17 @@ São três padrões: estrelas, geométrico e pontos. Aparecem no fundo preto do 
 
 ## Telas grandes
 
+No celular, com o menor lado abaixo de 600, a tela fica sempre em pé. O tablet gira.
+
 O layout depende do tamanho da janela, nunca do aparelho. Os limites estão em `lib/base/janela.dart` e seguem as classes de largura do Android.
 
 | Janela | Layout |
 | --- | --- |
 | Até 719 de largura, ou celular deitado | Uma coluna, igual ao celular |
-| A partir de 720 × 600 | Contexto em cima, dois painéis embaixo e navegação vertical na esquerda |
-| A partir de 840 × 480 | Contexto na esquerda, conteúdo na direita e navegação vertical |
+| Em pé, a partir de 720 × 600 | Uma coluna: contexto em cima, conteúdo embaixo e navegação vertical na esquerda. O item aberto cobre os dois e só a navegação continua à vista |
+| Deitado, a partir de 840 × 480 | Contexto na esquerda, conteúdo na direita e navegação vertical |
 
-**Divisão das colunas**
+**Divisão das colunas, só deitado**
 
 - A área preta apresenta o contexto: saudação, semana, mês ou perfil. O painel da direita apresenta o conteúdo.
 - Ao abrir um item, a lista passa para a esquerda e o item ocupa a direita. O item aberto fica marcado na lista.

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' show PointerDeviceKind;
 
@@ -10,6 +11,7 @@ import 'base/movimento.dart';
 import 'base/pecas/painel.dart';
 import 'base/rota.dart';
 import 'base/tema/tema.dart';
+import 'dados/atualiza.dart';
 import 'dados/exemplo.dart';
 import 'dados/repositorio.dart';
 import 'dados/retrato.dart';
@@ -128,6 +130,7 @@ class _RaizState extends ConsumerState<Raiz> {
     Movimento.economia = await Nativo.poucaBateria();
     await _aplica();
     if (!mounted) return;
+    unawaited(ref.read(atualizaProvider.notifier).sozinho());
     ref
       ..invalidate(agoraProvider)
       ..invalidate(eventosProvider)

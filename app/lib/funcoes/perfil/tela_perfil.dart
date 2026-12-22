@@ -9,12 +9,12 @@ import '../../base/pecas/imagem.dart';
 import '../../base/pecas/linhas.dart';
 import '../../base/pecas/noir.dart';
 import '../../base/pecas/tela_noir.dart';
-import '../../base/pecas/toque.dart';
 import '../../base/tema/tema.dart';
 import '../../base/versao.g.dart';
 import '../../dados/exemplo.dart';
 import '../../dados/repositorio.dart';
 import '../lembretes/confirmar.dart';
+import 'atualizar.dart';
 import 'categorias.dart';
 import 'conta.dart';
 import 'editar_perfil.dart';
@@ -133,6 +133,7 @@ class AjustesDoPerfil extends ConsumerWidget {
       padding: EdgeInsets.fromLTRB(24, 0, 24, base),
       sliver: SliverList.list(
         children: [
+          const ConviteAtualizar(),
           const ConviteNovidades(),
           Secao(
             'O app abre em',
@@ -209,63 +210,35 @@ class AjustesDoPerfil extends ConsumerWidget {
               ]),
             ]),
           ),
-          const SizedBox(height: 8),
-          // Com a letra grande, um fica embaixo do outro.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            children: [
-              _Rodape(
-                'Deixa · versão $versao',
-                rotulo: 'Sobre o Deixa',
+          const SizedBox(height: 16),
+          Secao(
+            'Sobre',
+            child: GrupoLinhas([
+              (f) => LinhaAjuste(
+                forma: f,
+                icone: LucideIcons.info,
+                titulo: 'Sobre o Deixa',
+                apoio: 'Novidades e atualizações',
+                valor: versao,
                 aoTocar: () => abreSobre(context),
               ),
-              if (exemplo)
-                _Rodape(
-                  'Sair do exemplo',
-                  forte: true,
-                  aoTocar: () => trocaExemplo(context, ref),
-                )
-              else
-                _Rodape(
-                  'Apagar dados',
-                  forte: true,
-                  aoTocar: () => apagaDados(context, ref),
-                ),
-            ],
+            ]),
           ),
+          const SizedBox(height: 24),
+          if (exemplo)
+            BotaoLargo(
+              'Sair do exemplo',
+              tom: TomBotao.secundario,
+              aoTocar: () => trocaExemplo(context, ref),
+            )
+          else
+            BotaoLargo(
+              'Apagar dados',
+              tom: TomBotao.perigo,
+              aoTocar: () => apagaDados(context, ref),
+            ),
         ],
       ),
     );
   }
-}
-
-/// Texto pequeno do fim do Perfil, com área de toque de botão.
-class _Rodape extends StatelessWidget {
-  const _Rodape(
-    this.texto, {
-    required this.aoTocar,
-    this.rotulo,
-    this.forte = false,
-  });
-  final String texto;
-  final String? rotulo;
-  final bool forte;
-  final VoidCallback aoTocar;
-
-  @override
-  Widget build(BuildContext context) => Toque(
-    aoTocar: aoTocar,
-    rotulo: rotulo ?? texto,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      child: Text(
-        texto,
-        style: Textos.apoioTexto.copyWith(
-          color: forte
-              ? context.cores.textPrimary
-              : context.cores.textSecondary,
-        ),
-      ),
-    ),
-  );
 }

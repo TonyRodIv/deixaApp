@@ -458,11 +458,14 @@ class EstadoVazio extends StatelessWidget {
 }
 
 class Opcao<T> {
-  const Opcao(this.valor, this.texto, {this.apoio, this.icone});
+  const Opcao(this.valor, this.texto, {this.apoio, this.icone, this.duotone});
   final T valor;
   final String texto;
   final String? apoio;
   final IconData? icone;
+
+  /// Na lista solta, antes do texto.
+  final Duotone? duotone;
 }
 
 /// Lista de escolha única com bolinha. Solta dentro de um campo, ou em grupo
@@ -499,6 +502,8 @@ class ListaOpcoes<T> extends StatelessWidget {
           ),
       ]);
     }
+    // Quem não tem ícone deixa o lugar vazio, e os textos ficam alinhados.
+    final temIcone = opcoes.any((o) => o.duotone != null);
     return Column(
       children: [
         for (final o in opcoes)
@@ -512,6 +517,15 @@ class ListaOpcoes<T> extends StatelessWidget {
               child: Row(
                 children: [
                   const SizedBox(width: 4),
+                  if (temIcone) ...[
+                    SizedBox.square(
+                      dimension: 26,
+                      child: o.duotone == null
+                          ? null
+                          : IconeDuotone(o.duotone!, tamanho: 26),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
                   Expanded(
                     child: Text(
                       o.texto,

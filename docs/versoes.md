@@ -66,8 +66,18 @@ flutter build apk --build-name=$(dart run tool/versao.dart)
 2. Não testou ou é experiência? Rode `teste`, uma vez por instalação que muda alguma coisa.
 3. Commit comum não muda o número. Só entrega muda.
 4. Escreva as Novidades antes de instalar. Veja abaixo.
-5. O commit da versão estável leva a tag, como `v1.0.1`. Toda versão entregue sobe pro GitHub junto com a tag.
+5. O commit da versão estável leva a tag, como `v1.0.1`. Depois rode `dart run tool/entrega.dart sobe`: ele gera, assina, envia o commit com a tag e publica o APK. A partir da 2.0.1, é assim que a versão chega no celular.
 6. Conte pra ele o número novo e o que entrou.
+
+## Atualização pelo GitHub
+
+- O app consulta a última publicação de `TonyRodIv/deixaApp` ao abrir, no máximo a cada 6 horas. No Wi-Fi já baixa. Instalar é sempre com o toque da pessoa.
+- Antes de instalar, o resumo SHA-256 do arquivo é comparado com o que o GitHub informa, e o Android confere a assinatura.
+- Beta sobe como prévia e não chega em quem usa a estável.
+- A chave definitiva mora fora do projeto, na pasta que `app/android/key.properties` indica. **Perdeu a chave, ninguém mais atualiza.** Nem a pasta nem o `key.properties` sobem pro GitHub.
+- A pasta também guarda a chave de debug antiga e a linhagem, que prova pro Android que uma sucede a outra. Todo APK sai com a linhagem, então quem tem a 2.0.0 atualiza sem desinstalar. Num celular com Android 8 ou anterior vale a chave antiga.
+- `flutter run` em debug usa a chave de debug, e não instala por cima da versão assinada.
+- **Play Store:** a loja proíbe o app de se atualizar. Gere com `--dart-define=LOJA=true` e tire do manifesto `REQUEST_INSTALL_PACKAGES` e `UPDATE_PACKAGES_WITHOUT_USER_ACTION`.
 
 ## Novidades
 

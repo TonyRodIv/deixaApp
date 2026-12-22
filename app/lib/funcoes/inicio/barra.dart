@@ -12,6 +12,7 @@ import '../../base/tema/tema.dart';
 import '../../dados/repositorio.dart';
 import '../lembretes/criar_rapido.dart';
 import '../notas/modelos.dart';
+import '../perfil/novidades.dart';
 import 'estado.dart';
 
 /// Três lugares: ir e voltar, criar e perfil.
@@ -149,12 +150,44 @@ class BarraDesenho extends ConsumerWidget {
         child: Icon(LucideIcons.plus, size: 24, color: c.accentOnPrimary),
       ),
     );
+    final novidade = ref.watch(temNovidadeProvider);
     final foto = botao(
       aoPerfil,
-      noPerfil ? 'Voltar' : 'Perfil',
-      SizedBox.square(
-        dimension: 48,
-        child: Avatar(ref.watch(ajustesProvider).value?.foto ?? ''),
+      noPerfil
+          ? 'Voltar'
+          : novidade
+          ? 'Perfil, com novidade'
+          : 'Perfil',
+      Stack(
+        clipBehavior: Clip.none,
+        children: [
+          SizedBox.square(
+            dimension: 48,
+            child: Avatar(ref.watch(ajustesProvider).value?.foto ?? ''),
+          ),
+          Positioned(
+            top: 0,
+            right: 0,
+            child: AnimatedScale(
+              scale: novidade && !noPerfil ? 1 : 0,
+              duration: Movimento.tempo(context, Tempos.concluir),
+              curve: Curvas.entra,
+              // Preto no claro e branco no noturno, solto da foto por um anel.
+              child: Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: c.textPrimary,
+                  border: Border.all(
+                    width: 2.5,
+                    color: vertical ? Paleta.neutral950 : c.surfaceCard,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
     return vertical

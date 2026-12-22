@@ -10,10 +10,18 @@ import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/campo.dart';
 import '../../base/pecas/toque.dart';
 import '../../base/tema/tema.dart';
+import 'tema_nota.dart';
 
-/// Os tons que os ícones usam, com o clarinho e o escuro da mesma família.
+/// Os tons que os ícones usam, com o fundo e o texto da mesma família,
+/// no claro e no noturno.
 final _familias = [
-  (const [Paleta.red400, Paleta.red500], Paleta.red50, Paleta.red900),
+  (
+    const [Paleta.red400, Paleta.red500],
+    Paleta.red50,
+    Paleta.red900,
+    Paleta.red700,
+    Paleta.red200,
+  ),
   (
     const [
       Paleta.orange400,
@@ -23,39 +31,99 @@ final _familias = [
     ],
     Paleta.orange50,
     Paleta.orange900,
+    Paleta.orange700,
+    Paleta.orange200,
   ),
   (
     const [Paleta.yellow500, Paleta.yellow600, Paleta.yellow650],
     Paleta.yellow50,
     Paleta.yellow900,
+    Paleta.yellow700,
+    Paleta.yellow200,
   ),
-  (const [Paleta.green500, Paleta.green600], Paleta.green50, Paleta.green900),
-  (const [Paleta.mint500, Paleta.mint600], Paleta.mint50, Paleta.mint900),
-  (const [Paleta.teal500, Paleta.teal600], Paleta.teal50, Paleta.teal900),
-  (const [Paleta.cyan500, Paleta.cyan600], Paleta.cyan50, Paleta.cyan900),
-  (const [Paleta.blue400, Paleta.blue500], Paleta.blue50, Paleta.blue900),
+  (
+    const [Paleta.green500, Paleta.green600],
+    Paleta.green50,
+    Paleta.green900,
+    Paleta.green700,
+    Paleta.green200,
+  ),
+  (
+    const [Paleta.mint500, Paleta.mint600],
+    Paleta.mint50,
+    Paleta.mint900,
+    Paleta.mint700,
+    Paleta.mint200,
+  ),
+  (
+    const [Paleta.teal500, Paleta.teal600],
+    Paleta.teal50,
+    Paleta.teal900,
+    Paleta.teal700,
+    Paleta.teal200,
+  ),
+  (
+    const [Paleta.cyan500, Paleta.cyan600],
+    Paleta.cyan50,
+    Paleta.cyan900,
+    Paleta.cyan700,
+    Paleta.cyan200,
+  ),
+  (
+    const [Paleta.blue400, Paleta.blue500],
+    Paleta.blue50,
+    Paleta.blue900,
+    Paleta.blue700,
+    Paleta.blue200,
+  ),
   (
     const [Paleta.indigo400, Paleta.indigo500],
     Paleta.indigo50,
     Paleta.indigo900,
+    Paleta.indigo700,
+    Paleta.indigo200,
   ),
   (
     const [Paleta.purple400, Paleta.purple500],
     Paleta.purple50,
     Paleta.purple900,
+    Paleta.purple700,
+    Paleta.purple200,
   ),
 ];
 
 /// Fundo da categoria escolhida: 50 no claro, 900 a 60% no noturno.
 Color fundoDaCategoria(Cores c, Duotone icone) {
   final cor = icone.cor(c);
-  for (final (tons, claro, escuro) in _familias) {
+  for (final (tons, claro, escuro, _, _) in _familias) {
     if (!tons.contains(cor)) continue;
     return c.textPrimary.computeLuminance() < .5
         ? claro
         : escuro.withValues(alpha: .6);
   }
   return c.fundoSuave;
+}
+
+/// Nome da categoria: 200 no noturno, bem clarinho. No claro é 700, porque um
+/// tom claro some no fundo 50.
+Color textoDaCategoria(Cores c, Duotone icone) {
+  final cor = icone.cor(c);
+  final claro = c.textPrimary.computeLuminance() < .5;
+  for (final (tons, _, _, noClaro, noEscuro) in _familias) {
+    if (!tons.contains(cor)) continue;
+    return claro
+        ? legivel(noClaro, [fundoDaCategoria(c, icone)], c.textPrimary)
+        : noEscuro;
+  }
+  return c.textPrimary;
+}
+
+/// Na nota colorida, o texto é da família dela.
+Color _textoNaNota(Cores c, Color icone) {
+  final claro = c.textPrimary.computeLuminance() < .5;
+  return legivel(claro ? icone : Color.lerp(icone, Paleta.neutral0, .55)!, [
+    c.surfaceContainer,
+  ], c.textPrimary);
 }
 
 /// A categoria, embaixo do título. Vazia, fica apagada e some sozinha depois
@@ -194,7 +262,11 @@ class _EtiquetaCategoriaState extends State<EtiquetaCategoria>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Textos.apoioTexto.copyWith(
-                        color: nome == null ? widget.cinza : c.textPrimary,
+                        color: nome == null
+                            ? widget.cinza
+                            : widget.corDoIcone != null
+                            ? _textoNaNota(c, widget.corDoIcone!)
+                            : textoDaCategoria(c, widget.icone),
                       ),
                     ),
                   ),

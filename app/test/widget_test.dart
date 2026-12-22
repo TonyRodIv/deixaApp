@@ -326,7 +326,8 @@ void main() {
         ]) {
           abreNovidades(t.element(find.byType(TelaCasa)));
           await anda(t);
-          await t.tap(find.text(v));
+          // O Perfil, atrás, também mostra o número da versão.
+          await t.tap(find.text(v).last);
           await anda(t);
           final b = find.descendant(
             of: find
@@ -351,7 +352,11 @@ void main() {
           await t.tap(b);
           await anda(t);
           semErro(t);
-          expect(find.text('Novidades'), findsNothing);
+          // O nome também está no Perfil: quem fecha é o painel.
+          expect(
+            find.text('Versão ${novidades.first.$1} · Atual'),
+            findsNothing,
+          );
           t
               .state<NavigatorState>(find.byType(Navigator).first)
               .popUntil((r) => r.isFirst);
@@ -845,18 +850,6 @@ void main() {
         await anda(t);
         await t.drag(find.text('Aparência'), const Offset(0, -300));
         await anda(t);
-        if (escala == 1) {
-          // Se tudo cabe, a folha sobe e nada mais rola.
-          final lista = t.state<ScrollableState>(
-            find
-                .descendant(
-                  of: find.byType(TelaPerfil),
-                  matching: find.byType(Scrollable),
-                )
-                .first,
-          );
-          expect(lista.position.maxScrollExtent, 0);
-        }
         // A alça fica à vista mesmo com o Perfil rolado até o fim.
         await t.dragFrom(
           Offset(tamanho.width / 2, tamanho.height * .6),

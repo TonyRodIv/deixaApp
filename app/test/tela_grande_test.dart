@@ -126,6 +126,7 @@ void main() {
     expect(formatoDoTamanho(const Size(384, 832)), Formato.celular);
     expect(formatoDoTamanho(const Size(915, 412)), Formato.celular);
     expect(formatoDoTamanho(_tabletEmPe), Formato.emPe);
+    expect(formatoDoTamanho(const Size(924, 1480)), Formato.emPe);
     expect(formatoDoTamanho(const Size(640, 960)), Formato.celular);
     expect(formatoDoTamanho(const Size(960, 600)), Formato.deitado);
     expect(formatoDoTamanho(_tabletDeitado), Formato.deitado);
@@ -150,7 +151,13 @@ void main() {
       await _anda(t);
       await _foto(t, '$nome-2-lembrete');
       expect(_naDireita(LembreteAberto), findsOneWidget);
-      {
+      // Em pé é uma coluna só: o item cobre a lista.
+      final duas = nome != 'empe';
+      expect(
+        find.byWidgetPredicate((w) => w is PainelDoInicio && w.compacto),
+        duas ? findsOneWidget : findsNothing,
+      );
+      if (duas) {
         expect(find.byType(PainelDoInicio), findsOneWidget);
         // De novo no mesmo: não abre outro por cima.
         await t.tap(find.byType(Tocavel).first);

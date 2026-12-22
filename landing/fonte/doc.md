@@ -213,7 +213,7 @@ Tablet e computador.
 
 ## Layouts <- Telas grandes
 
-### Divisão das colunas <- Telas grandes/Divisão das colunas
+### Divisão das colunas, só deitado <- Telas grandes/Divisão das colunas, só deitado
 
 ### Nota aberta <- Telas grandes/Nota aberta
 

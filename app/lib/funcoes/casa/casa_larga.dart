@@ -35,8 +35,8 @@ typedef _Lugares = ({
 });
 
 /// Tablet e PC. O preto é o contexto (saudação, semana, mês, perfil) e o painel
-/// é o conteúdo. Abriu um item, a lista passa pra esquerda e ele fica no lugar
-/// dela.
+/// é o conteúdo. Deitado, abriu um item, a lista passa pra esquerda e ele fica
+/// no lugar dela. Em pé é uma coluna só: o item cobre tudo, menos a barra.
 class CasaLarga extends ConsumerStatefulWidget {
   const CasaLarga({super.key, required this.chegada});
   final Animation<double> chegada;
@@ -113,8 +113,7 @@ class CasaLargaState extends ConsumerState<CasaLarga> {
     required EdgeInsets borda,
     required bool deitado,
     required double alto,
-    required bool comLista,
-    required bool perfil,
+    required bool coberto,
   }) {
     final topo = _topo(borda, deitado);
     // A navegação fica em pé, na beira esquerda.
@@ -131,14 +130,11 @@ class CasaLargaState extends ConsumerState<CasaLarga> {
     }
     final cima = topo + alto + 16;
     final todo = Rect.fromLTRB(x, cima, s.width - 12, fim);
-    final corte = x + (todo.width - 12) * (perfil ? .47 : .42);
     return (
       contextoX: x + 16,
       contextoL: todo.width - 32,
-      lista: Rect.fromLTRB(x, cima, corte, fim),
-      conteudo: comLista
-          ? Rect.fromLTRB(corte + 12, cima, todo.right, fim)
-          : todo,
+      lista: todo,
+      conteudo: coberto ? Rect.fromLTRB(x, topo, todo.right, fim) : todo,
     );
   }
 
@@ -157,6 +153,13 @@ class CasaLargaState extends ConsumerState<CasaLarga> {
     final s = MediaQuery.sizeOf(context);
     final borda = MediaQuery.viewPaddingOf(context);
     final deitado = formatoDoTamanho(s) == Formato.deitado;
+    // Numa coluna só, ir pra outro lugar fecha o que estava aberto.
+    ref.listen(casaProvider.select((e) => (e.aba, e.notas, e.expandir)), (
+      _,
+      _,
+    ) {
+      if (!deitado) painelDireito.currentState?.popUntil((r) => r.isFirst);
+    });
     final (aba, notas) = ref.watch(
       casaProvider.select((e) => (e.aba, e.notas)),
     );
@@ -164,12 +167,13 @@ class CasaLargaState extends ConsumerState<CasaLarga> {
     final cheia = ref.watch(notaCheiaProvider);
     final perfil = aba == Aba.perfil;
     final temItem = abertos.any(AbertosAoLado.eItem);
-    final comLista = perfil || temItem;
+    final comLista = deitado && (perfil || temItem);
+    final coberto = !deitado && abertos.isNotEmpty;
     // A frase dá lugar pra lista. No calendário, o mês é o que importa.
     final caso = (
       aba,
       aba == Aba.inicio && notas,
-      aba == Aba.inicio && temItem,
+      deitado && aba == Aba.inicio && temItem,
     );
     final alto = _altos[caso] ?? _altos.values.lastOrNull ?? 220;
     final l = _lugares(
@@ -177,8 +181,7 @@ class CasaLargaState extends ConsumerState<CasaLarga> {
       borda: borda,
       deitado: deitado,
       alto: alto,
-      comLista: comLista,
-      perfil: perfil,
+      coberto: coberto,
     );
     final topo = _topo(borda, deitado);
 
@@ -194,21 +197,24 @@ class CasaLargaState extends ConsumerState<CasaLarga> {
             bottom: deitado ? 0 : null,
             child: NoPainel(
               Size(l.contextoL + 32, s.height),
-              child: TrocaNoLugar(
-                alinha: Alignment.topLeft,
-                child: _Contexto(
-                  key: ValueKey(caso),
-                  aba: aba,
-                  notas: notas,
-                  curto: caso.$3,
-                  recheio: deitado && !comLista,
-                  baixo: s.height < 760,
-                  chegada: widget.chegada,
-                  aoMedir: (h) {
-                    if (mounted && _altos[caso] != h) {
-                      setState(() => _altos[caso] = h);
-                    }
-                  },
+              child: _Apaga(
+                se: coberto,
+                child: TrocaNoLugar(
+                  alinha: Alignment.topLeft,
+                  child: _Contexto(
+                    key: ValueKey(caso),
+                    aba: aba,
+                    notas: notas,
+                    curto: caso.$3,
+                    recheio: deitado && !comLista,
+                    baixo: s.height < 760,
+                    chegada: widget.chegada,
+                    aoMedir: (h) {
+                      if (mounted && _altos[caso] != h) {
+                        setState(() => _altos[caso] = h);
+                      }
+                    },
+                  ),
                 ),
               ),
             ),
@@ -267,7 +273,28 @@ class CasaLargaState extends ConsumerState<CasaLarga> {
   );
 }
 
-/// O que a direita mostra sem nada aberto. No Perfil continua o que já estava.
+/// O cabeçalho atrás do item aberto, em pé: não aparece, não toca e não é lido.
+class _Apaga extends StatelessWidget {
+  const _Apaga({required this.se, required this.child});
+  final bool se;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    excluding: se,
+    child: IgnorePointer(
+      ignoring: se,
+      child: AnimatedOpacity(
+        opacity: se ? 0 : 1,
+        duration: Movimento.tempo(context, Tempos.concluir),
+        child: child,
+      ),
+    ),
+  );
+}
+
+/// O que o painel mostra sem nada aberto. No Perfil, deitado continua o que já
+/// estava; em pé, são os ajustes.
 class _BaseDaDireita extends ConsumerWidget {
   const _BaseDaDireita();
 
@@ -279,10 +306,15 @@ class _BaseDaDireita extends ConsumerWidget {
             (e.aba == Aba.perfil ? e.antesDoPerfil : e.aba) == Aba.calendario,
       ),
     );
+    final ajustes =
+        ref.watch(casaProvider.select((e) => e.aba == Aba.perfil)) &&
+        formatoDe(context) != Formato.deitado;
     return ColoredBox(
       color: context.cores.surfaceCard,
       child: TrocaNoLugar(
-        child: mes
+        child: ajustes
+            ? const PainelDoPerfil(key: ValueKey(2))
+            : mes
             ? const PainelDoDia(key: ValueKey(1))
             : const PainelDoInicio(key: ValueKey(0)),
       ),

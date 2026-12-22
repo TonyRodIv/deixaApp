@@ -9,6 +9,8 @@ import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.location.Geocoder
 import android.net.Uri
 import android.os.Build
@@ -29,6 +31,13 @@ import java.util.Locale
 import java.util.TimeZone
 import java.util.concurrent.Executors
 
+/** No celular a tela fica em pé. Tablet e dobrável aberto giram à vontade. */
+fun Activity.travaNoCelular() {
+    val quer = if (resources.configuration.smallestScreenWidthDp < 600) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    if (requestedOrientation != quer) requestedOrientation = quer
+}
+
 class MainActivity : FlutterActivity() {
     private var canal: MethodChannel? = null
     private var destino: String? = null
@@ -46,9 +55,23 @@ class MainActivity : FlutterActivity() {
         fun avisaPendentes() {
             viva?.get()?.let { a -> a.tela.post { a.canal?.invokeMethod("pendentes", null) } }
         }
+
+        fun instalacao(como: String) {
+            viva?.get()?.let { a -> a.tela.post { a.canal?.invokeMethod("instalacao", como) } }
+        }
+
+        /** A pergunta do Android antes de instalar. Só abre com o app na tela. */
+        fun mostra(i: Intent): Boolean =
+            viva?.get()?.let { a -> runCatching { a.startActivity(i) }.isSuccess } ?: false
+    }
+
+    override fun onConfigurationChanged(c: Configuration) {
+        super.onConfigurationChanged(c)
+        travaNoCelular()
     }
 
     override fun onCreate(b: Bundle?) {
+        travaNoCelular()
         super.onCreate(b)
         viva = WeakReference(this)
         // Ao girar ou voltar da lista de recentes o Android repete o intent antigo.
@@ -157,6 +180,15 @@ class MainActivity : FlutterActivity() {
                 )
             }
             "fixaWidget" -> r.success(Widgets.fixa(this, Tipo.valueOf(m.arguments as String)))
+            "semLimite" -> r.success(Atualiza.semLimite(this))
+            "instala" -> {
+                val caminho = m.argument<String>("caminho")!!
+                val sha = m.argument<String>("sha")!!
+                emFundo(r) {
+                    Atualiza.instala(this, caminho, sha)
+                    true
+                }
+            }
             "economia" -> r.success(getSystemService(PowerManager::class.java).isPowerSaveMode)
             else -> r.notImplemented()
         }
@@ -178,6 +210,7 @@ class MainActivity : FlutterActivity() {
         "calendario" -> temPermissao(this, Manifest.permission.READ_CALENDAR)
         "chegada" -> Chegadas.pode(this)
         "exato" -> Alarmes.exato(this)
+        "instalar" -> Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls()
         "telaCheia" -> Build.VERSION.SDK_INT < 34 ||
             getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
         else -> false
@@ -203,6 +236,7 @@ class MainActivity : FlutterActivity() {
             "exato" ->
                 if (Build.VERSION.SDK_INT >= 31) ajuste(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, p, fim)
                 else fim(true)
+            "instalar" -> ajuste(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, p, fim)
             "telaCheia" ->
                 if (Build.VERSION.SDK_INT >= 34) ajuste(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, p, fim)
                 else fim(true)

@@ -129,8 +129,9 @@ class Escolhas {
   String get foto => _m['foto'] ?? '';
   bool get abreEmNotas => _m['abreEm'] == 'notas';
 
-  /// claro, escuro ou sistema
-  String get tema => _m['tema'] ?? 'sistema';
+  /// claro, escuro ou sistema. O app novo começa no claro. Quem já usava e
+  /// nunca escolheu continua no do sistema.
+  String get tema => _m['tema'] ?? (comecou ? 'sistema' : 'claro');
   bool get avisos => (_m['avisos'] ?? 'nao') == 'sim';
   bool get resumo => (_m['resumo'] ?? 'nao') == 'sim';
   int get resumoHora => int.parse(_m['resumoHora'] ?? '540');

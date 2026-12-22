@@ -7,7 +7,8 @@ enum Formato {
   /// Uma coluna. Inclui o tablet pequeno em pé.
   celular,
 
-  /// Contexto em cima e dois painéis embaixo, a partir de 720.
+  /// Contexto em cima e um painel embaixo, a partir de 720. O que abre toma a
+  /// coluna toda.
   emPe,
 
   /// Contexto na esquerda e conteúdo na direita, a partir de 840.
@@ -16,7 +17,7 @@ enum Formato {
 
 Formato formatoDoTamanho(Size s) =>
     // Celular deitado é largo, mas baixo demais pra duas colunas.
-    s.width >= 840 && s.height >= 480
+    s.width >= 840 && s.height >= 480 && s.width >= s.height
     ? Formato.deitado
     : s.width >= 720 && s.height >= 600
     ? Formato.emPe

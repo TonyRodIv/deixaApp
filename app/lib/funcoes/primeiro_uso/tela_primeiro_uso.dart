@@ -93,8 +93,11 @@ class _TelaPrimeiroUsoState extends ConsumerState<TelaPrimeiroUso>
   void _segue() => _vai(_passo + 1);
 
   /// Quem acabou de chegar não tem novidade pra ver.
-  Future<void> _termina() =>
-      _repo.ajusta({'comecou': 'sim', 'novidades': novidades.first.$1});
+  Future<void> _termina() => _repo.ajusta({
+    'comecou': 'sim',
+    'novidades': novidades.first.$1,
+    'tema': ref.read(ajustesProvider).value?.tema ?? 'claro',
+  });
 
   Future<void> _seguiNome([bool pula = false]) async {
     await _repo.ajusta({'nome': pula ? '' : _nome.text.trim()});

@@ -1,8 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// A chave definitiva mora fora do projeto. Sem o arquivo, vai a de debug.
+val chave = Properties().apply {
+    rootProject.file("key.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
 android {
@@ -29,11 +36,18 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (chave.isNotEmpty()) create("deixa") {
+            storeFile = file(chave.getProperty("storeFile"))
+            storePassword = chave.getProperty("storePassword")
+            keyAlias = chave.getProperty("keyAlias")
+            keyPassword = chave.getProperty("storePassword")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("deixa") ?: signingConfigs.getByName("debug")
         }
     }
 }

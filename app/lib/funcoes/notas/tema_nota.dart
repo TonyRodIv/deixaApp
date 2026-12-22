@@ -293,6 +293,16 @@ extension NotaComTema on Nota {
 /// Altura da linha do corpo no papel desenhado.
 const passoDoPapel = 28.0;
 
+/// O quanto o desenho aparece. Risco contínuo pesa mais que ponto, e o
+/// quadriculado tem o dobro de riscos: cada um entra mais fraco.
+extension ForcaDoFundo on FundoDaNota {
+  double forca({required bool claro}) => switch (this) {
+    FundoDaNota.linhas => claro ? .045 : .055,
+    FundoDaNota.quadriculado => claro ? .035 : .045,
+    _ => claro ? .07 : .09,
+  };
+}
+
 /// O desenho do papel: pontos, linhas ou quadriculado. Serve na nota inteira e
 /// nas amostras do menu.
 class PintaPapel extends CustomPainter {

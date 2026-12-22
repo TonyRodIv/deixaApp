@@ -110,10 +110,21 @@ abstract final class Nativo {
       _canal.setMethodCallHandler((c) async {
         if (c.method == 'abrir') aoAbrir(c.arguments as String);
         if (c.method == 'pendentes') aoAbrir('pendentes');
+        if (c.method == 'instalacao') aoInstalar?.call(c.arguments as String);
         if (c.method == 'economia') {
           Movimento.economia = c.arguments as bool;
         }
       });
+
+  /// "desistiu" ou "falhou". Dando certo, o app já fechou.
+  static void Function(String como)? aoInstalar;
+
+  /// Wi-Fi ou outra rede sem cobrança por uso.
+  static Future<bool> semLimite() async =>
+      await _chama<bool>('semLimite') ?? false;
+
+  static Future<bool> instala(String caminho, String sha) async =>
+      await _chama<bool>('instala', {'caminho': caminho, 'sha': sha}) ?? false;
 
   static Future<String?> destinoInicial() => _chama('destino');
 
@@ -129,7 +140,7 @@ abstract final class Nativo {
   static Future<bool> tem(String permissao) async =>
       await _chama<bool>('tem', permissao) ?? false;
 
-  /// avisos, calendario, local, chegada, exato, telaCheia
+  /// avisos, calendario, local, chegada, exato, telaCheia, instalar
   static Future<bool> pede(String permissao) async =>
       await _chama<bool>('pede', permissao) ?? false;
 

@@ -9,7 +9,9 @@ import '../../base/pecas/painel.dart';
 import '../../base/rota.dart';
 import '../../base/tema/tema.dart';
 import '../../base/versao.g.dart';
+import '../../dados/atualiza.dart';
 import '../../dados/exemplo.dart';
+import 'atualizar.dart';
 import 'conta.dart';
 import 'novidades.dart';
 
@@ -54,6 +56,7 @@ class _Sobre extends ConsumerWidget {
         ),
         const SizedBox(height: 32),
         GrupoLinhas([
+          if (Atualizador.existe) (f) => LinhaAtualizar(f),
           (f) => LinhaAjuste(
             forma: f,
             icone: LucideIcons.sparkles,

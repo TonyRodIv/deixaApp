@@ -1084,7 +1084,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     return PapelDaNota(
       PintaPapel(
         _tema.fundo,
-        c.textPrimary.withValues(alpha: claro ? .07 : .09),
+        c.textPrimary.withValues(alpha: _tema.fundo.forca(claro: claro)),
         passo: passo,
         // A linha passa logo abaixo da letra, e a coluna na margem do texto.
         inicio: Offset(

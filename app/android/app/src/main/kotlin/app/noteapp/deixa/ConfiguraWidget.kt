@@ -20,6 +20,7 @@ class ConfiguraWidget : FlutterActivity() {
     private var tipo: Tipo? = null
 
     override fun onCreate(b: Bundle?) {
+        travaNoCelular()
         widget = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         // A tela é aberta de fora: só vale pra um widget que é mesmo do Deixa.
         tipo = Widgets.tipo(this, widget)

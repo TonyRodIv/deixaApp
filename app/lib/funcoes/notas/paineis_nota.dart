@@ -251,7 +251,13 @@ Future<String?> escolheCategoria(
           child: SingleChildScrollView(
             child: ListaOpcoes<String>(
               opcoes: [
-                for (final c in l) Opcao(c.id, c.nome),
+                for (final c in l)
+                  Opcao(
+                    c.id,
+                    c.nome,
+                    duotone:
+                        Duotone.values.asNameMap()[c.icone] ?? Duotone.nota,
+                  ),
                 if (semNenhuma) const Opcao('', 'Sem categoria'),
               ],
               atual: atual,
