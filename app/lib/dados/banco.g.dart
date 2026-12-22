@@ -1378,6 +1378,16 @@ class $NotasTable extends Notas with TableInfo<$NotasTable, Nota> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _temaMeta = const VerificationMeta('tema');
+  @override
+  late final GeneratedColumn<String> tema = GeneratedColumn<String>(
+    'tema',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _criadaEmMeta = const VerificationMeta(
     'criadaEm',
   );
@@ -1409,6 +1419,7 @@ class $NotasTable extends Notas with TableInfo<$NotasTable, Nota> {
     fixada,
     capa,
     icone,
+    tema,
     criadaEm,
     mudouEm,
   ];
@@ -1469,6 +1480,12 @@ class $NotasTable extends Notas with TableInfo<$NotasTable, Nota> {
         icone.isAcceptableOrUnknown(data['icone']!, _iconeMeta),
       );
     }
+    if (data.containsKey('tema')) {
+      context.handle(
+        _temaMeta,
+        tema.isAcceptableOrUnknown(data['tema']!, _temaMeta),
+      );
+    }
     if (data.containsKey('criada_em')) {
       context.handle(
         _criadaEmMeta,
@@ -1522,6 +1539,10 @@ class $NotasTable extends Notas with TableInfo<$NotasTable, Nota> {
         DriftSqlType.string,
         data['${effectivePrefix}icone'],
       )!,
+      tema: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tema'],
+      )!,
       criadaEm: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}criada_em'],
@@ -1552,6 +1573,10 @@ class Nota extends DataClass implements Insertable<Nota> {
   /// Desenho escolhido pra nota. Vazio usa o da categoria. Nota tem ícone ou
   /// capa: escolher um tira o outro.
   final String icone;
+
+  /// Cor e fundo da folha, como `azul/pontos`. Vazio é sem cor e liso. Ver
+  /// `TemaDaNota`.
+  final String tema;
   final DateTime criadaEm;
   final DateTime mudouEm;
   const Nota({
@@ -1562,6 +1587,7 @@ class Nota extends DataClass implements Insertable<Nota> {
     required this.fixada,
     required this.capa,
     required this.icone,
+    required this.tema,
     required this.criadaEm,
     required this.mudouEm,
   });
@@ -1575,6 +1601,7 @@ class Nota extends DataClass implements Insertable<Nota> {
     map['fixada'] = Variable<bool>(fixada);
     map['capa'] = Variable<String>(capa);
     map['icone'] = Variable<String>(icone);
+    map['tema'] = Variable<String>(tema);
     map['criada_em'] = Variable<DateTime>(criadaEm);
     map['mudou_em'] = Variable<DateTime>(mudouEm);
     return map;
@@ -1589,6 +1616,7 @@ class Nota extends DataClass implements Insertable<Nota> {
       fixada: Value(fixada),
       capa: Value(capa),
       icone: Value(icone),
+      tema: Value(tema),
       criadaEm: Value(criadaEm),
       mudouEm: Value(mudouEm),
     );
@@ -1607,6 +1635,7 @@ class Nota extends DataClass implements Insertable<Nota> {
       fixada: serializer.fromJson<bool>(json['fixada']),
       capa: serializer.fromJson<String>(json['capa']),
       icone: serializer.fromJson<String>(json['icone']),
+      tema: serializer.fromJson<String>(json['tema']),
       criadaEm: serializer.fromJson<DateTime>(json['criadaEm']),
       mudouEm: serializer.fromJson<DateTime>(json['mudouEm']),
     );
@@ -1622,6 +1651,7 @@ class Nota extends DataClass implements Insertable<Nota> {
       'fixada': serializer.toJson<bool>(fixada),
       'capa': serializer.toJson<String>(capa),
       'icone': serializer.toJson<String>(icone),
+      'tema': serializer.toJson<String>(tema),
       'criadaEm': serializer.toJson<DateTime>(criadaEm),
       'mudouEm': serializer.toJson<DateTime>(mudouEm),
     };
@@ -1635,6 +1665,7 @@ class Nota extends DataClass implements Insertable<Nota> {
     bool? fixada,
     String? capa,
     String? icone,
+    String? tema,
     DateTime? criadaEm,
     DateTime? mudouEm,
   }) => Nota(
@@ -1645,6 +1676,7 @@ class Nota extends DataClass implements Insertable<Nota> {
     fixada: fixada ?? this.fixada,
     capa: capa ?? this.capa,
     icone: icone ?? this.icone,
+    tema: tema ?? this.tema,
     criadaEm: criadaEm ?? this.criadaEm,
     mudouEm: mudouEm ?? this.mudouEm,
   );
@@ -1657,6 +1689,7 @@ class Nota extends DataClass implements Insertable<Nota> {
       fixada: data.fixada.present ? data.fixada.value : this.fixada,
       capa: data.capa.present ? data.capa.value : this.capa,
       icone: data.icone.present ? data.icone.value : this.icone,
+      tema: data.tema.present ? data.tema.value : this.tema,
       criadaEm: data.criadaEm.present ? data.criadaEm.value : this.criadaEm,
       mudouEm: data.mudouEm.present ? data.mudouEm.value : this.mudouEm,
     );
@@ -1672,6 +1705,7 @@ class Nota extends DataClass implements Insertable<Nota> {
           ..write('fixada: $fixada, ')
           ..write('capa: $capa, ')
           ..write('icone: $icone, ')
+          ..write('tema: $tema, ')
           ..write('criadaEm: $criadaEm, ')
           ..write('mudouEm: $mudouEm')
           ..write(')'))
@@ -1687,6 +1721,7 @@ class Nota extends DataClass implements Insertable<Nota> {
     fixada,
     capa,
     icone,
+    tema,
     criadaEm,
     mudouEm,
   );
@@ -1701,6 +1736,7 @@ class Nota extends DataClass implements Insertable<Nota> {
           other.fixada == this.fixada &&
           other.capa == this.capa &&
           other.icone == this.icone &&
+          other.tema == this.tema &&
           other.criadaEm == this.criadaEm &&
           other.mudouEm == this.mudouEm);
 }
@@ -1713,6 +1749,7 @@ class NotasCompanion extends UpdateCompanion<Nota> {
   final Value<bool> fixada;
   final Value<String> capa;
   final Value<String> icone;
+  final Value<String> tema;
   final Value<DateTime> criadaEm;
   final Value<DateTime> mudouEm;
   final Value<int> rowid;
@@ -1724,6 +1761,7 @@ class NotasCompanion extends UpdateCompanion<Nota> {
     this.fixada = const Value.absent(),
     this.capa = const Value.absent(),
     this.icone = const Value.absent(),
+    this.tema = const Value.absent(),
     this.criadaEm = const Value.absent(),
     this.mudouEm = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1736,6 +1774,7 @@ class NotasCompanion extends UpdateCompanion<Nota> {
     this.fixada = const Value.absent(),
     this.capa = const Value.absent(),
     this.icone = const Value.absent(),
+    this.tema = const Value.absent(),
     required DateTime criadaEm,
     required DateTime mudouEm,
     this.rowid = const Value.absent(),
@@ -1752,6 +1791,7 @@ class NotasCompanion extends UpdateCompanion<Nota> {
     Expression<bool>? fixada,
     Expression<String>? capa,
     Expression<String>? icone,
+    Expression<String>? tema,
     Expression<DateTime>? criadaEm,
     Expression<DateTime>? mudouEm,
     Expression<int>? rowid,
@@ -1764,6 +1804,7 @@ class NotasCompanion extends UpdateCompanion<Nota> {
       if (fixada != null) 'fixada': fixada,
       if (capa != null) 'capa': capa,
       if (icone != null) 'icone': icone,
+      if (tema != null) 'tema': tema,
       if (criadaEm != null) 'criada_em': criadaEm,
       if (mudouEm != null) 'mudou_em': mudouEm,
       if (rowid != null) 'rowid': rowid,
@@ -1778,6 +1819,7 @@ class NotasCompanion extends UpdateCompanion<Nota> {
     Value<bool>? fixada,
     Value<String>? capa,
     Value<String>? icone,
+    Value<String>? tema,
     Value<DateTime>? criadaEm,
     Value<DateTime>? mudouEm,
     Value<int>? rowid,
@@ -1790,6 +1832,7 @@ class NotasCompanion extends UpdateCompanion<Nota> {
       fixada: fixada ?? this.fixada,
       capa: capa ?? this.capa,
       icone: icone ?? this.icone,
+      tema: tema ?? this.tema,
       criadaEm: criadaEm ?? this.criadaEm,
       mudouEm: mudouEm ?? this.mudouEm,
       rowid: rowid ?? this.rowid,
@@ -1820,6 +1863,9 @@ class NotasCompanion extends UpdateCompanion<Nota> {
     if (icone.present) {
       map['icone'] = Variable<String>(icone.value);
     }
+    if (tema.present) {
+      map['tema'] = Variable<String>(tema.value);
+    }
     if (criadaEm.present) {
       map['criada_em'] = Variable<DateTime>(criadaEm.value);
     }
@@ -1842,6 +1888,7 @@ class NotasCompanion extends UpdateCompanion<Nota> {
           ..write('fixada: $fixada, ')
           ..write('capa: $capa, ')
           ..write('icone: $icone, ')
+          ..write('tema: $tema, ')
           ..write('criadaEm: $criadaEm, ')
           ..write('mudouEm: $mudouEm, ')
           ..write('rowid: $rowid')
@@ -2763,6 +2810,7 @@ typedef $$NotasTableCreateCompanionBuilder =
       Value<bool> fixada,
       Value<String> capa,
       Value<String> icone,
+      Value<String> tema,
       required DateTime criadaEm,
       required DateTime mudouEm,
       Value<int> rowid,
@@ -2776,6 +2824,7 @@ typedef $$NotasTableUpdateCompanionBuilder =
       Value<bool> fixada,
       Value<String> capa,
       Value<String> icone,
+      Value<String> tema,
       Value<DateTime> criadaEm,
       Value<DateTime> mudouEm,
       Value<int> rowid,
@@ -2821,6 +2870,11 @@ class $$NotasTableFilterComposer extends Composer<_$Banco, $NotasTable> {
 
   ColumnFilters<String> get icone => $composableBuilder(
     column: $table.icone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tema => $composableBuilder(
+    column: $table.tema,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2878,6 +2932,11 @@ class $$NotasTableOrderingComposer extends Composer<_$Banco, $NotasTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get tema => $composableBuilder(
+    column: $table.tema,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get criadaEm => $composableBuilder(
     column: $table.criadaEm,
     builder: (column) => ColumnOrderings(column),
@@ -2917,6 +2976,9 @@ class $$NotasTableAnnotationComposer extends Composer<_$Banco, $NotasTable> {
 
   GeneratedColumn<String> get icone =>
       $composableBuilder(column: $table.icone, builder: (column) => column);
+
+  GeneratedColumn<String> get tema =>
+      $composableBuilder(column: $table.tema, builder: (column) => column);
 
   GeneratedColumn<DateTime> get criadaEm =>
       $composableBuilder(column: $table.criadaEm, builder: (column) => column);
@@ -2960,6 +3022,7 @@ class $$NotasTableTableManager
                 Value<bool> fixada = const Value.absent(),
                 Value<String> capa = const Value.absent(),
                 Value<String> icone = const Value.absent(),
+                Value<String> tema = const Value.absent(),
                 Value<DateTime> criadaEm = const Value.absent(),
                 Value<DateTime> mudouEm = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -2971,6 +3034,7 @@ class $$NotasTableTableManager
                 fixada: fixada,
                 capa: capa,
                 icone: icone,
+                tema: tema,
                 criadaEm: criadaEm,
                 mudouEm: mudouEm,
                 rowid: rowid,
@@ -2984,6 +3048,7 @@ class $$NotasTableTableManager
                 Value<bool> fixada = const Value.absent(),
                 Value<String> capa = const Value.absent(),
                 Value<String> icone = const Value.absent(),
+                Value<String> tema = const Value.absent(),
                 required DateTime criadaEm,
                 required DateTime mudouEm,
                 Value<int> rowid = const Value.absent(),
@@ -2995,6 +3060,7 @@ class $$NotasTableTableManager
                 fixada: fixada,
                 capa: capa,
                 icone: icone,
+                tema: tema,
                 criadaEm: criadaEm,
                 mudouEm: mudouEm,
                 rowid: rowid,

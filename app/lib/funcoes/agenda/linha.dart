@@ -21,6 +21,7 @@ Duotone iconeDaNota(WidgetRef ref, Nota n) =>
 
 /// Fora do build, passe [le] pra só ler, sem ficar ouvindo.
 Duotone iconeDaCategoria(WidgetRef ref, String id, {bool le = false}) {
+  if (id.isEmpty) return Duotone.nota;
   final c = (le ? ref.read(categoriasProvider) : ref.watch(categoriasProvider))
       .value
       ?.where((c) => c.id == id)

@@ -42,12 +42,12 @@ class _Calendario extends ConsumerWidget {
             (f) => LinhaAjuste(
               forma: f,
               icone: LucideIcons.smartphone,
-              titulo: 'Datas do celular',
+              titulo: 'Calendário do celular',
               apoio: 'O Deixa só lê, nunca muda nada',
               aoTocar: () => celular(!a.calendario),
               fim: Interruptor(
                 ligado: a.calendario,
-                rotulo: 'Datas do celular',
+                rotulo: 'Calendário do celular',
                 aoMudar: celular,
               ),
             ),

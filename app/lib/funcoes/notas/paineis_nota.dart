@@ -9,6 +9,7 @@ import '../../base/icones/nomes.dart';
 import '../../base/movimento.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/campo.dart';
+import '../../base/pecas/cortar.dart';
 import '../../base/pecas/escolhas.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/imagem.dart';
@@ -31,7 +32,7 @@ const nomesDosBlocos = [
   (TipoBloco.check, 'Checklist', LucideIcons.list_checks),
   (TipoBloco.citacao, 'Citação', LucideIcons.quote),
   (TipoBloco.codigo, 'Código', LucideIcons.code),
-  (TipoBloco.fotos, 'Imagem', LucideIcons.image),
+  (TipoBloco.fotos, 'Foto', LucideIcons.image),
   (TipoBloco.divisor, 'Divisor', LucideIcons.minus),
 ];
 
@@ -140,7 +141,7 @@ class _QuandoState extends State<_Quando> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _titulo(context, 'Me lembrar quando?'),
+            _titulo(context, 'Quando eu te lembro?'),
             const SizedBox(height: 14),
             EscolheDia(dia: _dia, aoEscolher: (d) => setState(() => _dia = d)),
             const SizedBox(height: 14),
@@ -207,13 +208,13 @@ Future<String?> pedeLink(BuildContext context, String atual) async {
           ),
           const SizedBox(height: 16),
           BotaoLargo(
-            atual.isEmpty ? 'Colocar link' : 'Trocar link',
+            atual.isEmpty ? 'Adicionar link' : 'Trocar link',
             aoTocar: pronto,
           ),
           if (atual.isNotEmpty) ...[
             const SizedBox(height: 8),
             BotaoLargo(
-              'Tirar link',
+              'Remover link',
               tom: TomBotao.secundario,
               aoTocar: () => Navigator.pop(context, ''),
             ),
@@ -232,6 +233,8 @@ Future<String?> escolheCategoria(
   List<Categoria> l,
   String atual, {
   String titulo = 'Categoria',
+  Future<String?> Function(BuildContext)? nova,
+  bool semNenhuma = false,
 }) => abre(
   context,
   Chegada.painelBaixo,
@@ -247,58 +250,62 @@ Future<String?> escolheCategoria(
         Flexible(
           child: SingleChildScrollView(
             child: ListaOpcoes<String>(
-              opcoes: [for (final c in l) Opcao(c.id, c.nome)],
+              opcoes: [
+                for (final c in l) Opcao(c.id, c.nome),
+                if (semNenhuma) const Opcao('', 'Sem categoria'),
+              ],
               atual: atual,
               aoEscolher: (v) => Navigator.pop(context, v),
             ),
           ),
         ),
+        if (nova != null) ...[
+          const SizedBox(height: 12),
+          BotaoLargo(
+            'Nova categoria',
+            tom: TomBotao.secundario,
+            aoTocar: () async {
+              final id = await nova(context);
+              if (id != null && context.mounted) Navigator.pop(context, id);
+            },
+          ),
+        ],
       ],
     ),
   ),
 );
 
-enum AcaoDaNota { categoria, visual, excluir }
+enum AcaoDaCapa { troca, ajusta, remove }
 
-Future<AcaoDaNota?> menuDaNota(
-  BuildContext context, {
-  required String categoria,
-  required String visual,
-}) => abre(context, Chegada.painelBaixo, (context) {
-  void vai(AcaoDaNota a) => Navigator.pop(context, a);
-  return PainelBaixo(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        GrupoLinhas([
-          (f) => LinhaAjuste(
-            forma: f,
-            icone: LucideIcons.tag,
-            titulo: 'Categoria',
-            valor: categoria,
-            seta: true,
-            aoTocar: () => vai(AcaoDaNota.categoria),
+/// Segurou na capa.
+Future<AcaoDaCapa?> opcoesDaCapa(BuildContext context, String capa) =>
+    abre(context, Chegada.painelBaixo, (context) {
+      void vai(AcaoDaCapa a) => Navigator.pop(context, a);
+      return PainelBaixo(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Foto(capa, altura: 150, raio: Raios.lg),
+              const SizedBox(height: 16),
+              BotaoLargo('Trocar capa', aoTocar: () => vai(AcaoDaCapa.troca)),
+              const SizedBox(height: 8),
+              BotaoLargo(
+                'Ajustar',
+                tom: TomBotao.secundario,
+                aoTocar: () => vai(AcaoDaCapa.ajusta),
+              ),
+              const SizedBox(height: 8),
+              BotaoLargo(
+                'Remover capa',
+                tom: TomBotao.perigo,
+                aoTocar: () => vai(AcaoDaCapa.remove),
+              ),
+            ],
           ),
-          (f) => LinhaAjuste(
-            forma: f,
-            icone: LucideIcons.panel_top,
-            titulo: 'Ícone ou capa',
-            valor: visual,
-            seta: true,
-            aoTocar: () => vai(AcaoDaNota.visual),
-          ),
-          (f) => LinhaAjuste(
-            forma: f,
-            icone: LucideIcons.trash,
-            titulo: 'Excluir nota',
-            cor: context.cores.feedbackOnDanger,
-            aoTocar: () => vai(AcaoDaNota.excluir),
-          ),
-        ]),
-      ],
-    ),
-  );
-});
+        ),
+      );
+    });
 
 /// Como a nota aparece: um ícone ou uma foto de capa. Escolher um tira o
 /// outro. Os dois vazios usam o ícone da categoria.
@@ -332,7 +339,11 @@ class _EscolheVisualState extends State<_EscolheVisual> {
 
   Future<void> _foto(bool galeria) async {
     final f = await tiraFoto(galeria: galeria);
-    if (f != null && mounted) _vai(capa: f);
+    if (f == null || !mounted) return;
+    final capa = await ajustaFoto(context, f, Corte.capa);
+    // A inteira era só o rascunho do corte.
+    await Fotos.apaga(f);
+    if (capa != null && mounted) _vai(capa: capa);
   }
 
   @override
@@ -392,7 +403,7 @@ class _EscolheVisualState extends State<_EscolheVisual> {
                               (f) => LinhaAjuste(
                                 forma: f,
                                 icone: LucideIcons.x,
-                                titulo: 'Tirar capa',
+                                titulo: 'Remover capa',
                                 aoTocar: _vai,
                               ),
                           ]),

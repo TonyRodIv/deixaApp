@@ -63,7 +63,11 @@ class LinhaAjuste extends StatelessWidget {
     this.altura = 56,
     this.cor,
     this.seta = true,
+    this.desenho,
   });
+
+  /// No lugar do [icone], quando ele não é do Lucide.
+  final Widget? desenho;
 
   final Quatro forma;
   final IconData icone;
@@ -86,7 +90,7 @@ class LinhaAjuste extends StatelessWidget {
       cantos: forma,
       child: Row(
         children: [
-          Icon(icone, size: 20, color: cor ?? c.textPrimary),
+          desenho ?? Icon(icone, size: 20, color: cor ?? c.textPrimary),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

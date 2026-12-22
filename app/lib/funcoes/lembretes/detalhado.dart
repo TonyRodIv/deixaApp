@@ -163,6 +163,10 @@ class CorpoLembrete extends StatelessWidget {
           r.fotos = f;
           aoMudar();
         },
+        aoTrocar: (antiga, nova) {
+          r.trocaFoto(antiga, nova);
+          aoMudar();
+        },
       ),
     ],
   );

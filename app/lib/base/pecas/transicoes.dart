@@ -63,10 +63,14 @@ class AndaPraLado extends StatelessWidget {
     required this.sentido,
     required this.child,
     this.distancia = 1,
+    this.seguraAltura = true,
   });
   final Object passo;
   final int sentido;
   final double distancia;
+
+  /// Falso deixa o tamanho ser só o de quem entra, desde o começo.
+  final bool seguraAltura;
   final Widget child;
 
   @override
@@ -76,7 +80,13 @@ class AndaPraLado extends StatelessWidget {
     switchOutCurve: Curvas.sai,
     layoutBuilder: (atual, antes) => Stack(
       alignment: Alignment.topCenter,
-      children: [...semRepetir(antes, atual), ?atual],
+      children: [
+        for (final a in semRepetir(antes, atual))
+          seguraAltura
+              ? a
+              : Positioned(key: a.key, top: 0, left: 0, right: 0, child: a),
+        ?atual,
+      ],
     ),
     transitionBuilder: (f, a) => FadeTransition(
       opacity: a,

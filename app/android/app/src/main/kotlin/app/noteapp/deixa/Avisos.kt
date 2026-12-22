@@ -110,7 +110,7 @@ object Avisos {
         )
         m.createNotificationChannel(
             NotificationChannel(RESUMO, "Resumo do dia", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "O que tem pra hoje, de manhã"
+                description = "O que tem pra hoje, na hora que você escolheu"
             },
         )
     }
@@ -140,7 +140,7 @@ object Avisos {
         val falta = i.quando - System.currentTimeMillis()
         val titulo = if (!chegou && falta > 60_000) "${i.titulo} em ${Dias.falta(falta)}" else i.titulo
         val texto = when {
-            chegou -> "Você chegou em ${i.local}"
+            chegou -> "Você chegou · ${i.local}"
             i.local.isNotEmpty() -> "${Dias.hora(i.quando)} · ${i.local}"
             else -> Dias.hora(i.quando)
         }
@@ -176,7 +176,7 @@ object Avisos {
         }
         if (s.optBoolean("atrasados", true)) {
             val n = r.atrasados(Dias.zera(Dias.hoje()).timeInMillis)
-            if (n > 0) linhas += if (n == 1) "Ficou 1 atrasado." else "Ficaram $n atrasados."
+            if (n > 0) linhas += if (n == 1) "Tem 1 atrasado." else "Tem $n atrasados."
         }
         if (s.optBoolean("notas")) {
             val f = r.notas.filter { it.optBoolean("fixada") }.map { it.getString("titulo") }

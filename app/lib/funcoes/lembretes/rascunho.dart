@@ -44,6 +44,15 @@ class Rascunho {
   double? lon;
   String? notaId;
   List<String> fotos = [];
+
+  /// Fotos que viraram outra no Ajustar. Saem do celular depois de salvar.
+  final trocadas = <String>[];
+
+  void trocaFoto(String antiga, String nova) {
+    fotos = [for (final f in fotos) f == antiga ? nova : f];
+    trocadas.add(antiga);
+  }
+
   Leitura leitura = leFrase('');
 
   DateTime? _dia;
@@ -90,7 +99,8 @@ class Rascunho {
   String get repetirNome =>
       repetir.isEmpty ? 'Não repete' : Repeticao.nome(repetir, dia);
   String get resumo =>
-      '${repetir.isEmpty ? diaNome : repetirNome} às ${horaTexto(hora)}'
+      '${repetir.isEmpty ? diaNome : repetirNome}'
+      '${Repeticao.porHora(repetir) ? '' : ' ${crase(hora ~/ 60)} ${horaTexto(hora)}'}'
       '${local.isEmpty ? '' : ' · $local'}';
 
   /// Escolhido na mão ou pelo texto.

@@ -45,7 +45,7 @@ class _ImportarState extends ConsumerState<_Importar> {
     try {
       final t = leArquivos(l);
       if (t.vazio) {
-        fala = 'Não achei nenhuma nota nesse arquivo';
+        fala = 'Não achei nada pra importar. Confira de onde veio o arquivo.';
       } else {
         final (n, m) = await guardaTrazido(
           ref.read(repoProvider),
@@ -56,13 +56,11 @@ class _ImportarState extends ConsumerState<_Importar> {
         );
         fala = n + m == 0
             ? 'Você já tinha tudo que está nesse arquivo'
-            : m == 0
-            ? (n == 1 ? 'Entrou 1 nota' : 'Entraram $n notas')
-            : 'Entraram ${contagem(n, m)}';
+            : 'Importado: ${contagem(n, m)}';
         if (n + m > 0) Vibra.sucesso();
       }
     } on Exception {
-      fala = 'Não consegui ler esse arquivo';
+      fala = 'Não consegui ler o arquivo. Confira de onde ele veio.';
     }
     if (!mounted) return;
     setState(() => _lendo = false);
@@ -71,18 +69,18 @@ class _ImportarState extends ConsumerState<_Importar> {
 
   @override
   Widget build(BuildContext context) => PainelAlto(
-    titulo: 'Importar notas',
+    titulo: 'Importar',
     rodape: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'Nada é apagado. As notas entram junto das suas',
+          'Nada do que você já tem é apagado',
           textAlign: TextAlign.center,
           style: Textos.apoioTexto.copyWith(color: context.cores.textSecondary),
         ),
         const SizedBox(height: 10),
         BotaoLargo(
-          _lendo ? 'Trazendo…' : 'Escolher arquivo',
+          _lendo ? 'Importando…' : 'Escolher arquivo',
           aoTocar: _lendo ? null : _escolhe,
         ),
       ],
@@ -121,11 +119,11 @@ class _ImportarState extends ConsumerState<_Importar> {
         (f) => LinhaAjuste(
           forma: f,
           icone: LucideIcons.image,
-          titulo: 'Trazer as fotos também',
+          titulo: 'Incluir fotos',
           aoTocar: () => setState(() => _fotos = !_fotos),
           fim: Interruptor(
             ligado: _fotos,
-            rotulo: 'Trazer as fotos também',
+            rotulo: 'Incluir fotos',
             aoMudar: (v) => setState(() => _fotos = v),
           ),
         ),
@@ -170,7 +168,7 @@ class _ExportarState extends ConsumerState<_Exportar> {
         );
         ok = await Nativo.guarda(f.nome, f.tipo, f.bytes);
       } on Exception {
-        erro = 'Não consegui montar o arquivo';
+        erro = 'Não consegui exportar. Tente de novo.';
       }
       if (!context.mounted) return;
       setState(() => _fazendo = false);
@@ -179,7 +177,7 @@ class _ExportarState extends ConsumerState<_Exportar> {
     }
 
     return PainelAlto(
-      titulo: 'Exportar notas',
+      titulo: 'Exportar',
       rodape: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -193,7 +191,7 @@ class _ExportarState extends ConsumerState<_Exportar> {
           ),
           const SizedBox(height: 10),
           BotaoLargo(
-            _fazendo ? 'Montando…' : 'Exportar',
+            _fazendo ? 'Exportando…' : 'Exportar',
             aoTocar: _fazendo || vazio ? null : vai,
           ),
         ],
@@ -226,7 +224,7 @@ class _ExportarState extends ConsumerState<_Exportar> {
               Opcao(
                 Formato.markdown,
                 'Markdown',
-                apoio: 'Pra outro app, ou pra trazer de volta',
+                apoio: 'Pra outro app ou pra importar depois',
                 icone: LucideIcons.code,
               ),
               Opcao(

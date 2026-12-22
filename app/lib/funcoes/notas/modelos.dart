@@ -17,43 +17,90 @@ class Modelo {
   final String apoio;
   final Duotone icone;
   final String categoria;
-  final List<(String, TipoBloco)> secoes;
+  final List<Trecho> secoes;
+
+  bool get temItens => secoes.any((s) => s.itens.isNotEmpty);
 
   List<Bloco> blocos() => [
-    for (final (titulo, tipo) in secoes) ...[
-      Bloco(TipoBloco.subtitulo, texto: titulo),
-      Bloco(tipo),
+    for (final s in secoes) ...[
+      Bloco(TipoBloco.subtitulo, texto: s.titulo),
+      if (s.itens.isEmpty) Bloco(s.tipo),
+      for (final i in s.itens) Bloco(s.tipo, texto: i),
     ],
   ];
 }
 
+/// Um subtítulo do modelo e o que vem embaixo dele. Sem itens, uma linha vazia.
+class Trecho {
+  const Trecho(this.titulo, this.tipo, [this.itens = const []]);
+  final String titulo;
+  final TipoBloco tipo;
+  final List<String> itens;
+}
+
 const modelos = [
-  Modelo('Ideia', 'Anote antes que fuja', Duotone.ideias, 'ideias', [
-    ('Em uma frase', TipoBloco.texto),
-    ('Por que agora', TipoBloco.texto),
-    ('Próximo passo', TipoBloco.check),
+  Modelo('Lista de compras', 'Já com o básico', Duotone.compras, 'pessoal', [
+    Trecho('Hortifrúti', TipoBloco.check, ['Banana', 'Tomate', 'Alface']),
+    Trecho('Mercearia', TipoBloco.check, ['Arroz', 'Feijão', 'Café']),
+    Trecho('Geladeira', TipoBloco.check, ['Leite', 'Ovos', 'Queijo']),
+    Trecho('Limpeza', TipoBloco.check, ['Detergente', 'Sabão em pó']),
+  ]),
+  Modelo('Mala de viagem', 'O que levar', Duotone.viagem, 'pessoal', [
+    Trecho('Documentos', TipoBloco.check, [
+      'Identidade',
+      'Passagens',
+      'Reserva',
+    ]),
+    Trecho('Roupas', TipoBloco.check),
+    Trecho('Higiene', TipoBloco.check, ['Escova de dentes', 'Protetor solar']),
+    Trecho('Eletrônicos', TipoBloco.check, ['Carregador', 'Fone']),
+  ]),
+  Modelo('Receita', 'Ingredientes e preparo', Duotone.comida, 'pessoal', [
+    Trecho('Ingredientes', TipoBloco.check),
+    Trecho('Modo de preparo', TipoBloco.lista),
+    Trecho('Rendimento', TipoBloco.texto),
+  ]),
+  Modelo(
+    'Rotina da semana',
+    'De segunda a domingo',
+    Duotone.repetir,
+    'agenda',
+    [
+      Trecho('Segunda', TipoBloco.check),
+      Trecho('Terça', TipoBloco.check),
+      Trecho('Quarta', TipoBloco.check),
+      Trecho('Quinta', TipoBloco.check),
+      Trecho('Sexta', TipoBloco.check),
+      Trecho('Sábado', TipoBloco.check),
+      Trecho('Domingo', TipoBloco.check),
+    ],
+  ),
+  Modelo('Ideia', 'Anote antes de esquecer', Duotone.ideias, 'ideias', [
+    Trecho('Em uma frase', TipoBloco.texto),
+    Trecho('Por que agora', TipoBloco.texto),
+    Trecho('Próximo passo', TipoBloco.check),
   ]),
   Modelo('Projeto', 'Briefing e entregas', Duotone.projetos, 'projetos', [
-    ('Objetivo', TipoBloco.texto),
-    ('Entregas', TipoBloco.check),
-    ('Fora do escopo', TipoBloco.texto),
+    Trecho('Objetivo', TipoBloco.texto),
+    Trecho('Entregas', TipoBloco.check),
+    Trecho('Fora do escopo', TipoBloco.texto),
   ]),
-  Modelo('Reunião', 'Pauta e próximos passos', Duotone.agenda, 'agenda', [
-    ('Quem e quando', TipoBloco.texto),
-    ('Pauta', TipoBloco.lista),
-    ('Decisão', TipoBloco.citacao),
-    ('Quem faz o quê', TipoBloco.check),
+  Modelo('Reunião', 'Pauta e próximos passos', Duotone.reuniao, 'agenda', [
+    Trecho('Quem e quando', TipoBloco.texto),
+    Trecho('Pauta', TipoBloco.lista),
+    Trecho('Decisão', TipoBloco.citacao),
+    Trecho('Quem faz o quê', TipoBloco.check),
   ]),
   Modelo('Feedback', 'O que mudar e por quê', Duotone.feedback, 'feedback', [
-    ('Funciona bem', TipoBloco.lista),
-    ('Pode melhorar', TipoBloco.lista),
-    ('Sugestão', TipoBloco.citacao),
-    ('Combinado', TipoBloco.check),
+    Trecho('Funciona bem', TipoBloco.lista),
+    Trecho('Pode melhorar', TipoBloco.lista),
+    Trecho('Sugestão', TipoBloco.citacao),
+    Trecho('Combinado', TipoBloco.check),
   ]),
   Modelo('Leitura', 'Trechos e resumo', Duotone.leitura, 'leitura', [
-    ('Onde parei', TipoBloco.texto),
-    ('Trecho que marcou', TipoBloco.citacao),
-    ('O que levo daqui', TipoBloco.texto),
+    Trecho('Onde parei', TipoBloco.texto),
+    Trecho('Trecho que marcou', TipoBloco.citacao),
+    Trecho('O que aprendi', TipoBloco.texto),
   ]),
   Modelo(
     'Referência',
@@ -61,10 +108,10 @@ const modelos = [
     Duotone.referencias,
     'referencias',
     [
-      ('De onde veio', TipoBloco.texto),
-      ('Por que salvei', TipoBloco.texto),
-      ('Onde usar', TipoBloco.lista),
-      ('Pra fazer', TipoBloco.check),
+      Trecho('De onde veio', TipoBloco.texto),
+      Trecho('Por que salvei', TipoBloco.texto),
+      Trecho('Onde usar', TipoBloco.lista),
+      Trecho('Pra fazer', TipoBloco.check),
     ],
   ),
 ];

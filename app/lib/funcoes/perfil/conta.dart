@@ -21,9 +21,13 @@ void entraComGoogle(BuildContext context) => Aviso.mostra(
 );
 
 /// "25 notas e 7 lembretes"
-String contagem(int notas, int lembretes) =>
-    '${notas == 1 ? '1 nota' : '$notas notas'} e '
-    '${lembretes == 1 ? '1 lembrete' : '$lembretes lembretes'}';
+String contagem(int notas, int lembretes) => notas + lembretes == 0
+    ? 'Nada ainda'
+    : [
+        if (notas > 0) notas == 1 ? '1 nota' : '$notas notas',
+        if (lembretes > 0)
+          lembretes == 1 ? '1 lembrete' : '$lembretes lembretes',
+      ].join(' e ');
 
 /// O que se ganha com a conta. Usado aqui e no primeiro uso.
 class VantagensDoDrive extends StatelessWidget {
@@ -35,13 +39,13 @@ class VantagensDoDrive extends StatelessWidget {
       LinhaDado(
         icone: Duotone.nota,
         titulo: 'Numa pasta privada',
-        apoio: 'O app só acessa ela, nada mais do Drive',
+        apoio: 'O app não vê mais nada do seu Drive',
       ),
       Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Tracejado()),
       LinhaDado(
         icone: Duotone.agenda,
         titulo: 'Em qualquer aparelho',
-        apoio: 'Trocou de telefone, é só entrar',
+        apoio: 'Trocou de celular, é só entrar',
       ),
       Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Tracejado()),
       LinhaDado(

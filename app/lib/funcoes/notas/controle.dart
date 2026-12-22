@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../base/frase/leitor.dart';
 import '../../base/tema/tema.dart';
 import '../../dados/bloco.dart';
+import 'tema_nota.dart';
 
 /// Letra invisível no começo do bloco. Sem ela o teclado do Android não avisa
 /// que a pessoa apagou com o cursor no início.
@@ -137,7 +138,7 @@ class ControleBloco extends TextEditingController {
     return n == 0 || n > bloco.links.length ? null : bloco.links[n - 1];
   }
 
-  static TextStyle? _de(int e, bool claro) {
+  static TextStyle? _de(int e, Color azul) {
     if (e == 0) return null;
     final link = Estilo.link(e) > 0;
     final n = e & Estilo.negrito != 0;
@@ -145,7 +146,7 @@ class ControleBloco extends TextEditingController {
       fontWeight: n ? FontWeight.w700 : null,
       fontVariations: n ? const [FontVariation('wght', 700)] : null,
       fontStyle: e & Estilo.italico != 0 ? FontStyle.italic : null,
-      color: link ? (claro ? Paleta.blue700 : Paleta.blue300) : null,
+      color: link ? azul : null,
       decoration: !link && e & (Estilo.sublinhado | Estilo.riscado) == 0
           ? null
           : TextDecoration.combine([
@@ -161,13 +162,14 @@ class ControleBloco extends TextEditingController {
     TextStyle? style,
     required bool withComposing,
   }) {
-    final claro = context.cores.surfaceCard.computeLuminance() > .5;
+    final c = context.cores;
+    final claro = c.surfaceCard.computeLuminance() > .5;
+    final azul = corNaFolha(c, claro ? Paleta.blue700 : Paleta.blue300);
+    final laranja = corNaFolha(c, claro ? Paleta.orange700 : Paleta.orange300);
     Color? corEm(int i) {
       for (final m in marcas) {
         if (i >= m.inicio && i < m.fim) {
-          return m.tipo == TipoMarca.hora
-              ? (claro ? Paleta.orange700 : Paleta.orange300)
-              : (claro ? Paleta.blue700 : Paleta.blue300);
+          return m.tipo == TipoMarca.hora ? laranja : azul;
         }
       }
       return null;
@@ -182,7 +184,7 @@ class ControleBloco extends TextEditingController {
         continue;
       }
       final cor = corEm(ini);
-      final e = _de(_estilos[ini], claro);
+      final e = _de(_estilos[ini], azul);
       filhos.add(
         TextSpan(
           text: text.substring(ini, i),

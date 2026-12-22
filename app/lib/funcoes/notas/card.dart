@@ -16,6 +16,7 @@ import '../../dados/bloco.dart';
 import '../../dados/repositorio.dart';
 import '../agenda/linha.dart';
 import 'tela_nota.dart';
+import 'tema_nota.dart';
 
 /// A foto que representa a nota: a capa ou a primeira do texto. Quem escolheu
 /// um ícone quer ver o ícone, então volta vazio.
@@ -34,7 +35,8 @@ class CardNota extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = noir ? Cores.noturno : context.cores;
+    final tema = nota.folha;
+    final c = tema.cores(noir ? Cores.noturno : context.cores);
     final blocos = nota.blocos;
     final fotos = Bloco.todasFotos(blocos);
     final temCapa = nota.capa.isNotEmpty;
@@ -51,7 +53,11 @@ class CardNota extends ConsumerWidget {
         height: altura,
         clipBehavior: Clip.antiAlias,
         decoration: ShapeDecoration(
-          color: noir ? Paleta.neutral800 : c.fundoCard,
+          color: tema.cor != CorDaNota.nenhuma
+              ? c.surfaceCard
+              : noir
+              ? Paleta.neutral800
+              : c.fundoCard,
           shape: Cantos.todos(Raios.xl),
         ),
         child: Stack(
@@ -95,8 +101,16 @@ class CardNota extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
                     child: noir
-                        ? SobreNoir(child: IconeDuotone(iconeDaNota(ref, nota)))
-                        : IconeDuotone(iconeDaNota(ref, nota)),
+                        ? SobreNoir(
+                            child: IconeDuotone(
+                              iconeDaNota(ref, nota),
+                              cor: tema.corDoIcone(c),
+                            ),
+                          )
+                        : IconeDuotone(
+                            iconeDaNota(ref, nota),
+                            cor: tema.corDoIcone(c),
+                          ),
                   ),
                 Expanded(
                   child: Padding(

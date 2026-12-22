@@ -2,9 +2,12 @@ import 'package:deixa_app/base/icones/icone_duotone.dart';
 import 'package:deixa_app/base/pecas/transicoes.dart';
 import 'package:deixa_app/base/tema/tema.dart';
 import 'package:deixa_app/dados/banco.dart' show Banco;
+import 'package:deixa_app/dados/bloco.dart';
 import 'package:deixa_app/dados/repositorio.dart';
+import 'package:deixa_app/funcoes/notas/tema_nota.dart';
 import 'package:deixa_app/funcoes/notas/blocos.dart';
 import 'package:deixa_app/funcoes/notas/controle.dart';
+import 'package:deixa_app/funcoes/notas/etiqueta_categoria.dart';
 import 'package:deixa_app/funcoes/notas/tela_nota.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -80,6 +83,27 @@ Future<void> _fecha(WidgetTester t) async {
 }
 
 void main() {
+  testWidgets('categoria some sozinha, e fica quando escolhida', (t) async {
+    await _abre(t);
+    expect(find.text('Categoria'), findsOneWidget);
+    expect(find.byType(LugarDoIcone), findsOneWidget);
+    await t.pump(const Duration(seconds: 21));
+    await _anda(t);
+    expect(find.text('Categoria'), findsNothing);
+
+    await _fecha(t);
+    await _abre(t);
+    await t.tap(find.text('Categoria'));
+    await _anda(t);
+    await t.tap(find.text('Projetos'));
+    await _anda(t);
+    await t.pump(const Duration(seconds: 25));
+    await _anda(t);
+    expect(find.text('Projetos'), findsOneWidget);
+    expect(find.byType(LugarDoIcone), findsNothing);
+    await _fecha(t);
+  });
+
   testWidgets('Enter desce de linha, até com o cursor atrasado', (t) async {
     await _abre(t);
     expect(_ativa(t), _linhas(t).first);
@@ -134,6 +158,37 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await _teclado(t, 'Mais $i\n');
       expect(_cursor(t).bottom, lessThan(_tela.height - 320 - 70));
+    }
+    expect(t.takeException(), isNull);
+    await _fecha(t);
+  });
+
+  testWidgets('com linhas no fundo, o texto cai em cima delas', (t) async {
+    await _abre(t);
+    await t.tap(find.bySemanticsLabel('Mais opções'));
+    await _anda(t);
+    await t.tap(find.text('Tema'));
+    await _anda(t);
+    await t.tap(find.bySemanticsLabel('Fundo de linhas'));
+    await _anda(t);
+    await t.binding.handlePopRoute();
+    await _anda(t);
+    // Um título no meio não tira o parágrafo de baixo do lugar.
+    _linhas(t).first.bloco.tipo = TipoBloco.titulo;
+    await t.tap(find.byType(BlocoDeTexto).first);
+    await _anda(t);
+    await _teclado(t, 'Um\nDois\n${'texto comprido ' * 8}\nFim');
+    final topos = [
+      for (final e in find.byType(BlocoDeTexto).evaluate())
+        t.getRect(find.byWidget(e.widget)),
+    ];
+    expect(topos, hasLength(4));
+    expect(topos[1].height, closeTo(28, .01));
+    expect(topos[2].height, greaterThan(50));
+    final papel = t.getTopLeft(find.byType(NaPauta).first).dy;
+    for (final r in topos.skip(1)) {
+      final linhas = (r.top - papel) / 28;
+      expect(linhas, closeTo(linhas.roundToDouble(), .01));
     }
     expect(t.takeException(), isNull);
     await _fecha(t);

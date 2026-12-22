@@ -66,8 +66,14 @@ class _RemarcarState extends ConsumerState<_Remarcar> {
         ? 7
         : (8 - diaDaSemana(agora)) % 7;
     final opcoes = [
-      ('Mais 10 min', de.add(const Duration(minutes: 10))),
-      ('Mais 1 hora', de.add(const Duration(hours: 1))),
+      (
+        passou ? 'Daqui a 10 min' : 'Mais 10 min',
+        de.add(const Duration(minutes: 10)),
+      ),
+      (
+        passou ? 'Daqui a 1 hora' : 'Mais 1 hora',
+        de.add(const Duration(hours: 1)),
+      ),
       if (agora.hour < 18) ('Hoje à noite', as(0, 20)),
       (
         'Amanhã',
@@ -150,7 +156,7 @@ class _RemarcarState extends ConsumerState<_Remarcar> {
               ),
               const SizedBox(height: 16),
               BotaoLargo(
-                'Deixar pra ${diaFalado(_r.dia, agora)}, ${horaTexto(_r.hora)}',
+                '${passou ? 'Remarcar' : 'Adiar'} pra ${diaFalado(_r.dia, agora)}, ${horaTexto(_r.hora)}',
                 aoTocar: _r.quando.isAfter(agora)
                     ? () => _vai(_r.quando)
                     : null,

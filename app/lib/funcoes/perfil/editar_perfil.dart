@@ -8,6 +8,7 @@ import '../../base/movimento.dart';
 import '../../base/pecas/aviso.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/campo.dart';
+import '../../base/pecas/cortar.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/imagem.dart';
 import '../../base/pecas/linhas.dart';
@@ -149,7 +150,11 @@ class EscolheFoto extends StatelessWidget {
     final c = context.cores;
     Future<void> pega(bool galeria) async {
       final f = await tiraFoto(galeria: galeria);
-      if (f != null) aoMudar(f);
+      if (f == null || !context.mounted) return;
+      final cortada = await ajustaFoto(context, f, Corte.perfil);
+      // A inteira era só o rascunho do corte.
+      await Fotos.apaga(f);
+      if (cortada != null) aoMudar(cortada);
     }
 
     final tem = foto.isNotEmpty;

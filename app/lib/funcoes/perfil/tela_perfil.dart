@@ -61,7 +61,7 @@ class TelaPerfil extends ConsumerWidget {
       if (!ok && context.mounted) {
         Aviso.mostra(
           context,
-          'O celular está bloqueando. Libere os avisos nos ajustes dele.',
+          'Os avisos estão bloqueados. Libere nos ajustes do celular.',
         );
       }
     }

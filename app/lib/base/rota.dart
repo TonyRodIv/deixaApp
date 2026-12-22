@@ -37,6 +37,9 @@ class RotaDeixa<T> extends PageRoute<T> {
   /// Painel baixo que cresce até virar alto, de 0 a 1. A tela de trás encolhe
   /// na mesma medida.
   final ValueNotifier<double>? subiu;
+
+  /// Cor da tela que cresce, quando ela não é a do tema.
+  Color? folha;
   RotaDeixa<dynamic>? _seguinte;
   Chegada? get _proxima => _seguinte?.chegada;
   bool _reduzido = false;
@@ -180,7 +183,7 @@ class RotaDeixa<T> extends PageRoute<T> {
                     raioDaOrigem * (1 - t) + 2,
                   ),
                   child: ColoredBox(
-                    color: context.cores.surfaceCard,
+                    color: folha ?? context.cores.surfaceCard,
                     child: OverflowBox(
                       alignment: Alignment.topCenter,
                       minWidth: cheia.width,

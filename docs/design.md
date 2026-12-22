@@ -25,7 +25,7 @@ Texto tirado da página Documentação do Figma em 22/12/2026. Se o Figma mudar,
 | Busca | Achar nota ou lembrete | Campo ativo, resultados por tipo e teclado. Sem resultado, oferece criar |
 | Lembrete aberto | Consultar e agir | Só leitura e ações. Atrasado troca o dia por aviso e Adiar por Remarcar |
 | Editar lembrete | Mudar os campos | Campos fechados que expandem um por vez |
-| Nova nota | Começar em branco ou por modelo | 6 modelos que abrem uma nota com seções prontas |
+| Nova nota | Começar em branco ou por modelo | 10 modelos que abrem uma nota com seções prontas. Lista de compras e Mala de viagem já vêm com itens |
 | Perfil | Ajustes e conta | Topo noir com a pessoa + painel de ajustes. Sobre abre no texto da versão |
 | Ajustes do Perfil | Editar, resumo, categorias, Drive | Painel alto por item. Sair é um painel curto que pede confirmação |
 | Widgets | Ver e criar sem abrir o app | 7 famílias, e cada uma troca de formato quando a pessoa redimensiona. Veja Widgets, abaixo |
@@ -163,7 +163,7 @@ São 73 duotone, em `docs/icones/`. No Figma, ficam na página Documentação, s
 - O item ativo usa accent/primary e fica com os quatro cantos em radius/lg.
 - Vale na horizontal, na vertical e em grade. Só agrupe ações da mesma família.
 - Alternador de agenda e notas: dois ícones de 50×46, sempre à direita do título. Lista é agenda, folha é notas. Calendário é só pro mês, na barra.
-- Barra de baixo: o botão da esquerda é o Calendário no Início e a casinha no Calendário e no Perfil. A foto é sempre o Perfil e não muda quando ele abre.
+- Barra de baixo: o botão da esquerda é o Calendário no Início e a casinha no Calendário e no Perfil. Os dois ícones são text/secondary. A foto é sempre o Perfil e não muda quando ele abre. Com ele aberto, tocar nela volta pra tela de antes, no estado em que estava.
 - Título da tela expandida, em 40 Bold: na agenda, dia, número e mês numa linha (Sáb, 19 dez). Em notas, só Notas, sem contagem.
 
 ### Editor de texto
@@ -186,6 +186,53 @@ São 73 duotone, em `docs/icones/`. No Figma, ficam na página Documentação, s
 - Tudo que fica sobre foto (botão, pílula e pin) é de vidro: neutral/950 a 40% + estilo Vidro/Sobre foto, com desfoque 40.
 - A nota salva sozinha, sem botão. No topo, Nota/Sincronia mostra só um ícone e poucas palavras: Sincronizado, Sincronizando ou Só neste aparelho. Sem o nome da categoria.
 - No rodapé, Botão/Me lembrar (150×56) liga um lembrete à nota. Os estados estão logo abaixo.
+
+### Ícone e categoria na nota nova
+
+- À esquerda do título fica um quadrado tracejado de 28, com um + dentro. Ele abre Ícone ou capa. Escolheu uma capa, ele some; tirou a capa sem ter ícone nem categoria, ele volta.
+- Nota em branco nasce sem categoria. Com um filtro ligado, nasce nele. O modelo já traz a dele.
+- A etiqueta "Categoria" fica embaixo do título, cinza. Sem escolha, some sozinha depois de 20 segundos: apaga e o texto sobe, em 700 ms. Espera se a pessoa estiver digitando ou com um painel aberto. Depois, só pelos três pontinhos.
+- Escolhida, ela fica: ícone, nome e fundo na família da cor do ícone, tom 50 no claro e 900 a 60% no noturno. Se a nota não tem ícone, o da categoria entra ao lado do título.
+- O painel termina com Sem categoria e Nova categoria. O nome é sempre "categoria", nunca pasta nem filtro.
+
+### Tema da nota
+
+- Cada nota tem uma cor e um fundo. O padrão é sem cor e liso.
+- Ícone em nota colorida é claro ou escuro, em text/primary, sem cor: o da nota, o do card, o do lembrete ligado e o da categoria. O pino fixado vira botão cheio. Só a nota sem cor usa ícone colorido.
+- Cores, nesta ordem: Sem cor, Amarelo, Laranja, Vermelho, Verde, Menta, Azul e Roxo.
+
+| Parte | Claro | Noturno |
+| --- | --- | --- |
+| Folha | tom 50 | tom 900 a 35% sobre surface/card |
+| Caixa: código, botões do topo, barra de formatação | tom 100 | tom 900 a 60% sobre surface/card |
+| Bolinha no menu | tom 200 | tom 800 |
+| Apoio dentro da caixa | neutral/700 em vermelho, azul e roxo | neutral/400 em amarelo, laranja, verde e menta |
+
+- Todo texto tem contraste de 4,5 ou mais, e o pino tem 3. Dia, hora, link e pino escurecem ou clareiam na folha colorida até chegar lá. Um teste mede todas as cores.
+- Fundos: liso, pontos, linhas e quadriculado. text/primary a 7% no claro e 9% no noturno, passo de 28, ponto de 2,5. Começa embaixo do título, rola junto e fica atrás de foto e caixa. Só pinta o que está à vista.
+- Com desenho no fundo, a linha do corpo passa a ter 28 e os blocos fecham em múltiplos de 28. Assim o parágrafo fica sempre em cima da linha. Com letra grande, o passo cresce junto.
+- O card da nota usa a cor, sem o desenho. No banco e no arquivo exportado é um texto só, como `azul/pontos`.
+
+### Menu suspenso
+
+- Sai do botão ⋯, cresce do canto de cima à direita e volta pro mesmo lugar, na mola de forma. O botão fica em accent/primary enquanto ele está aberto. Tocar fora ou voltar fecha. A tela de trás não escurece.
+- Largura 264, raio 24, surface/card, borda border/subtle e 8 de respiro.
+- Em cima, três botões com ícone e nome: Tema (64), Ícone ou capa (o resto) e Categoria (76). Embaixo, Excluir nota, com a lixeira preenchida em feedback/on-danger.
+- Tema abre dentro do próprio menu, que cresce. A nota muda na hora, sem Salvar.
+
+### Capa e corte
+
+- Segurar na capa abre um painel baixo: Trocar capa, Ajustar e Remover capa. Remover já remove, e o aviso tem Desfazer.
+- Cortar é uma peça só, `ajustaFoto`: arrastar, aproximar, girar 90° e formato. Perfil é quadrado com círculo por cima. Capa tem só o formato dela. Nota e lembrete têm deitada, quadrada e em pé.
+- Aparece logo depois de escolher foto de perfil ou de capa. Nas outras, pelo Ajustar.
+- O corte grava um arquivo novo. O antigo só sai do celular quando nada guardado usa ele.
+- No checklist, o item com o cursor mostra um X que apaga ele inteiro. O cursor passa pro vizinho, então dá pra apagar vários sem mexer o dedo.
+
+### Cartão de novidades no Perfil
+
+- Aparece depois de atualizar. O cartão inteiro é o botão e abre as Novidades.
+- O X chega 20 segundos depois, no lugar que já era dele. Só conta com o Perfil aberto e o app na frente. Com leitor de tela, ele está lá desde o começo.
+- Abrir ou tocar no X tira o cartão de vez.
 
 ### Estados da nota
 
@@ -299,6 +346,7 @@ O jeito de cada animação. Mola é rigidez / amortecimento. O protótipo da pá
 | Frase do cabeçalho | Mudou o assunto, cada linha sobe e some, e a nova vem de baixo, uma depois da outra. Mudou só o número ou o nome, a pílula troca o texto. | 0,44 s | Sem |
 | Abrir o app | O nome com o ícone sobre o preto. Quando os dados e a foto estão prontos, a frase chega linha por linha e a folha sobe até o meio, com a barra logo atrás. | 0,9 s | Sem |
 | Excluir | A linha some com fade e as de baixo sobem. | 300 / 34 | Aviso |
+| Abrir o menu da nota | Cresce a partir do botão e volta pra ele. | 380, ratio 0,8 | Sem |
 | Abrir nota | O card cresce até virar a nota. No protótipo ela entra pela direita, porque o Figma não faz essa troca bem. | 260 / 32 | Sem |
 | Passos do primeiro uso | Ao tocar em Começar, o painel branco sobe de baixo e o progresso, o voltar e o título aparecem em cima com fade. Do passo 2 em diante, a tela anda pro lado. | 220 / 30 no primeiro, 260 / 32 nos outros | Sem |
 | Sincronizar | A nuvem troca de ícone com fade. Nunca fica girando. | Fade de 0,2 s | Sem |

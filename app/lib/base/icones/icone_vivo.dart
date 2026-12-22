@@ -423,7 +423,11 @@ class IconeVivo extends StatefulWidget {
     this.espera = Duration.zero,
     this.entra = true,
     this.vez,
+    this.cor,
   });
+
+  /// Uma cor só nas duas camadas, como no [IconeDuotone].
+  final Color? cor;
 
   final Duotone icone;
   final double tamanho;
@@ -492,7 +496,7 @@ class _IconeVivoState extends State<IconeVivo>
     child: RepaintBoundary(
       child: CustomPaint(
         size: Size.square(widget.tamanho),
-        painter: _Pintor(widget.icone, context.cores, _a, _entrada),
+        painter: _Pintor(widget.icone, context.cores, _a, _entrada, widget.cor),
       ),
     ),
   );
@@ -626,7 +630,9 @@ class PintorParado extends CustomPainter {
 }
 
 class _Pintor extends CustomPainter {
-  _Pintor(this.icone, this.cores, this.a, this.entrada) : super(repaint: a);
+  _Pintor(this.icone, this.cores, this.a, this.entrada, this.cor)
+    : super(repaint: a);
+  final Color? cor;
   final Duotone icone;
   final Cores cores;
   final Animation<double> a;
@@ -691,9 +697,13 @@ class _Pintor extends CustomPainter {
           c.opacidade ??
           (c.eBase ? cores.opacidadeBase : cores.opacidadeApoio).toDouble();
       final tinta = Paint()
-        ..color = (c.segunda ? icone.cor2 ?? icone.cor : icone.cor)(
-          cores,
-        ).withValues(alpha: op * brilho * min(1, e * 1.5));
+        ..color =
+            (cor != null
+                    ? (_) => cor!
+                    : c.segunda
+                    ? icone.cor2 ?? icone.cor
+                    : icone.cor)(cores)
+                .withValues(alpha: op * brilho * min(1, e * 1.5));
       if (c.traco > 0) {
         tinta
           ..style = PaintingStyle.stroke
@@ -780,5 +790,6 @@ class _Pintor extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Pintor o) => o.icone != icone || o.cores != cores;
+  bool shouldRepaint(_Pintor o) =>
+      o.icone != icone || o.cores != cores || o.cor != cor;
 }

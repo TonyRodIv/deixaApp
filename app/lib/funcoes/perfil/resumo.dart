@@ -25,7 +25,7 @@ Future<void> ligaResumo(BuildContext context, WidgetRef ref, bool v) async {
     if (context.mounted) {
       Aviso.mostra(
         context,
-        'O celular está bloqueando. Libere os avisos nos ajustes dele.',
+        'Os avisos estão bloqueados. Libere nos ajustes do celular.',
       );
     }
     return;
@@ -50,8 +50,8 @@ class _Resumo extends ConsumerWidget {
     final proximo = itens.where((i) => i.quando.isAfter(manha)).firstOrNull;
     final texto = itens.isEmpty
         ? 'Hoje seu dia está livre.'
-        : 'Hoje ${itens.length == 1 ? 'tem 1 lembrete' : 'são ${itens.length} lembretes'}.'
-              '${proximo == null ? '' : ' O próximo é às ${horaDe(proximo.quando)}.'}';
+        : 'Hoje ${itens.length == 1 ? 'tem 1 lembrete, ${crase(itens.first.quando.hour)} ${horaDe(itens.first.quando)}' : 'são ${itens.length} lembretes'}.'
+              '${proximo == null || itens.length == 1 ? '' : ' O próximo é ${crase(proximo.quando.hour)} ${horaDe(proximo.quando)}.'}';
 
     Widget chave(
       BuildContext _,

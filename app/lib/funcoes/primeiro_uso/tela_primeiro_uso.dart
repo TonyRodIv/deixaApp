@@ -224,7 +224,7 @@ class _TelaPrimeiroUsoState extends ConsumerState<TelaPrimeiroUso>
           BotaoLargo('Começar', tom: TomBotao.claroNoNoir, aoTocar: _segue),
           const SizedBox(height: 8),
           BotaoLargo(
-            'Já uso o Deixa',
+            'Importar minha cópia',
             tom: TomBotao.escuroNoNoir,
             aoTocar: () async {
               await abreImportar(context, copia: true);
@@ -253,7 +253,7 @@ class _TelaPrimeiroUsoState extends ConsumerState<TelaPrimeiroUso>
       2 => ('Como eu te chamo?', 'É assim que o app te dá bom dia.'),
       3 => ('O que abre primeiro?', 'Dá pra mudar quando quiser, no Perfil.'),
       4 => (
-        'Junta com o calendário do telefone',
+        'Conectar o calendário do celular?',
         'Compromissos e lembretes no mesmo dia, sem ficar trocando de app.',
       ),
       5 => (
@@ -518,7 +518,7 @@ class _TelaPrimeiroUsoState extends ConsumerState<TelaPrimeiroUso>
             shape: Cantos.todos(Raios.sm),
           ),
           child: Text(
-            telefone ? 'Do telefone' : 'Lembrete',
+            telefone ? 'Do celular' : 'Lembrete',
             style: Textos.apoioMinimo.copyWith(
               color: telefone ? c.accentOnPrimary : c.textPrimary,
             ),
@@ -565,12 +565,12 @@ class _TelaPrimeiroUsoState extends ConsumerState<TelaPrimeiroUso>
                 icone: IconeDoApp(tamanho: 46),
                 sobre: 'Deixa · agora',
                 titulo: 'Ligar pra Ana em 10 min',
-                apoio: 'Ela pediu a planilha revisada.',
+                apoio: '09:00',
               ),
             ),
             const SizedBox(height: 20),
             Secao(
-              'Todo dia de manhã',
+              'De segunda a sexta',
               child: GrupoLinhas([
                 (f) => LinhaAjuste(
                   forma: f,

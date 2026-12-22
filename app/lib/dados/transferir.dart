@@ -103,7 +103,7 @@ String _lista(List<Lembrete> l, {bool md = false}) => [
 String _quando(Lembrete x) {
   final d = leDia(x.dia);
   return '${x.repetir.isEmpty ? '${diaEMes(d)} de ${d.year}' : Repeticao.nome(x.repetir, d)}'
-      ' às ${horaTexto(x.hora)}';
+      '${Repeticao.porHora(x.repetir) ? '' : ' ${crase(x.hora ~/ 60)} ${horaTexto(x.hora)}'}';
 }
 
 Future<Uint8List> _pdf(
@@ -340,7 +340,8 @@ void _copia(Trazido t, Uint8List bytes) {
   final j = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
   t.notas.addAll([
     for (final n in j['notas'] as List)
-      Nota.fromJson({'icone': '', ...n as Map<String, dynamic>}),
+      // Cópia antiga não tem o que nasceu depois dela.
+      Nota.fromJson({'icone': '', 'tema': '', ...n as Map<String, dynamic>}),
   ]);
   t.lembretes.addAll([
     for (final l in j['lembretes'] as List)
@@ -415,6 +416,7 @@ Nota _nota(String titulo, List<Bloco> b, DateTime d, {bool fixada = false}) =>
       fixada: fixada,
       capa: '',
       icone: '',
+      tema: '',
       criadaEm: d,
       mudouEm: d,
     );

@@ -1,9 +1,14 @@
+import 'dart:math';
+
 import 'package:flutter/widgets.dart';
 
 import '../../dados/repositorio.dart';
 import '../cantos/cantos.dart';
 import '../icones/icone_duotone.dart';
 import '../tema/tema.dart';
+
+/// Altura da capa no topo da nota.
+double altoDaCapa(BuildContext c) => min(356, MediaQuery.sizeOf(c).width * .81);
 
 /// Foto guardada no app. Lê só o tamanho que vai aparecer.
 class Foto extends StatelessWidget {

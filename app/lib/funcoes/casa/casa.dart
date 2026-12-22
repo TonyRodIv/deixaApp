@@ -140,6 +140,9 @@ class _TelaCasaState extends ConsumerState<TelaCasa>
   @override
   Widget build(BuildContext context) {
     ref.listen(casaProvider.select((e) => e.aba), (_, a) => _troca(a));
+    final guardada = _agora == Aba.perfil
+        ? ref.watch(casaProvider.select((e) => e.antesDoPerfil))
+        : null;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (saiu, _) {
@@ -149,8 +152,9 @@ class _TelaCasaState extends ConsumerState<TelaCasa>
         children: [
           const Positioned.fill(child: FundoNoir()),
           _tela(Aba.inicio),
-          for (final a in [_antes, _agora])
-            if (a != null && a != Aba.inicio) _tela(a),
+          // Quem veio do Calendário volta pra ele do jeito que deixou.
+          for (final a in {?guardada, ?_antes, _agora})
+            if (a != Aba.inicio) _tela(a),
           Positioned(
             left: 0,
             right: 0,

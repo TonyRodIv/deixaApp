@@ -27,6 +27,9 @@ Future<Lembrete> salvaRascunho(WidgetRef ref, Rascunho r) async {
   final repo = ref.read(repoProvider);
   final l = r.fecha();
   await repo.salvaLembrete(l);
+  for (final f in r.trocadas) {
+    await repo.apagaFotoSemUso(f);
+  }
   if (r.original == null) {
     recemCriados.add(l.id);
     Timer(const Duration(seconds: 4), () => recemCriados.remove(l.id));
@@ -68,8 +71,8 @@ void avisaCriado(
 Future<bool> confirmaPassado(BuildContext context, Rascunho r) => confirma(
   context,
   titulo: 'Essa hora já passou',
-  texto: '${r.resumo} ficou pra trás. Quer deixar assim mesmo?',
-  sim: 'Deixar assim',
+  texto: '${r.resumo} já passou. Se ficar assim, o aviso não toca.',
+  sim: 'Salvar assim mesmo',
   nao: 'Trocar a hora',
   perigo: false,
 );
@@ -279,7 +282,7 @@ class _TelaConfirmarState extends ConsumerState<TelaConfirmar> {
         ),
         const SizedBox(height: 4),
         Text(
-          'Toque numa bolha pra trocar só aquela parte.',
+          'Toque em qualquer parte pra trocar.',
           style: Textos.apoioTexto.copyWith(
             color: c.textSecondary,
             fontSize: 15,

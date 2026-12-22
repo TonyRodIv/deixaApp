@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Deixa</string>
     <string name="widget_cabecalho">Cabeçalho</string>
-    <string name="widget_cabecalho_desc">A frase do dia, igual ao topo do app</string>
+    <string name="widget_cabecalho_desc">O resumo de hoje, como no topo do app</string>
     <string name="widget_agenda">Agenda</string>
     <string name="widget_agenda_desc">O próximo lembrete ou a lista de hoje, conforme o tamanho</string>
     <string name="widget_dia">Seu dia</string>

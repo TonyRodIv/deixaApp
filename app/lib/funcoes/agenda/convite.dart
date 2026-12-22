@@ -43,8 +43,8 @@ class ConviteCalendario extends ConsumerWidget {
         padding: const EdgeInsets.only(top: 2, bottom: 8),
         child: Bloquinho(
           icone: const IconeVivo(Duotone.agenda, tamanho: 36),
-          titulo: 'Junta com o celular?',
-          apoio: 'Veja tudo num lugar só',
+          titulo: 'Conectar o calendário?',
+          apoio: 'Compromissos junto com os lembretes',
           fim: Row(
             children: [
               BotaoIcone(

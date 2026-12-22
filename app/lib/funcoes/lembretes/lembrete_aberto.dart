@@ -81,7 +81,7 @@ class LembreteAberto extends ConsumerWidget {
                   item.feito
                       ? 'Concluído'
                       : atrasado
-                      ? 'Atrasado ${duracao(agora.difference(q))}'
+                      ? 'Atrasado há ${duracao(agora.difference(q))}'
                       : dia,
                   style: Textos.apoioTexto.copyWith(
                     fontSize: 15,
@@ -121,12 +121,10 @@ class LembreteAberto extends ConsumerWidget {
             Expanded(
               child: Text(
                 item.feito
-                    ? 'Feito. Bom trabalho.'
+                    ? '$dia, ${horaDe(q)}'
                     : atrasado
                     ? 'Era ${dia.toLowerCase()}, ${horaDe(q)}'
-                    : q.difference(agora).inHours >= 48
-                    ? 'Faltam ${duracao(q.difference(agora))}'
-                    : 'Falta ${duracao(q.difference(agora))}',
+                    : quantoFalta(q.difference(agora)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Textos.itemTitulo.copyWith(color: c.textPrimary),
@@ -237,7 +235,7 @@ class LembreteAberto extends ConsumerWidget {
           const Tracejado(),
           const SizedBox(height: 20),
           Secao(
-            'Vínculos',
+            'Nota conectada',
             vao: 14,
             child: LinhaDado(
               icone: iconeDaNota(ref, nota),
@@ -276,18 +274,18 @@ class LembreteAberto extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Excluir qual?',
+                'Esse lembrete se repete',
                 style: Textos.tituloPainel.copyWith(color: c.cores.textPrimary),
               ),
               const SizedBox(height: 20),
               BotaoLargo(
-                'Só esta vez',
+                'Excluir só esta vez',
                 tom: TomBotao.secundario,
                 aoTocar: () => Navigator.pop(c, 'esta'),
               ),
               const SizedBox(height: 8),
               BotaoLargo(
-                'Todas as vezes',
+                'Excluir todas as vezes',
                 tom: TomBotao.perigo,
                 aoTocar: () => Navigator.pop(c, 'todas'),
               ),
@@ -309,7 +307,7 @@ class LembreteAberto extends ConsumerWidget {
     if (!fora.mounted) return;
     Aviso.mostra(
       fora,
-      'Lembrete excluído',
+      soEsta ? 'Excluído só desta vez' : 'Lembrete excluído',
       botao: 'Desfazer',
       aoTocar: () =>
           soEsta ? repo.desfaz(l, item.quando) : repo.salvaLembrete(l),

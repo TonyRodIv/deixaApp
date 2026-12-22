@@ -10,6 +10,7 @@ class EstadoCasa {
     this.aba = Aba.inicio,
     this.notas = false,
     this.expandir = 0,
+    this.antesDoPerfil = Aba.inicio,
     required this.dia,
   });
   final Aba aba;
@@ -21,13 +22,22 @@ class EstadoCasa {
   /// Muda de número quando alguém pede a tela cheia.
   final int expandir;
 
-  EstadoCasa com({Aba? aba, bool? notas, DateTime? dia, int? expandir}) =>
-      EstadoCasa(
-        aba: aba ?? this.aba,
-        notas: notas ?? this.notas,
-        dia: dia ?? this.dia,
-        expandir: expandir ?? this.expandir,
-      );
+  /// De onde a pessoa foi pro Perfil. Tocar de novo na foto volta pra lá.
+  final Aba antesDoPerfil;
+
+  EstadoCasa com({
+    Aba? aba,
+    bool? notas,
+    DateTime? dia,
+    int? expandir,
+    Aba? antesDoPerfil,
+  }) => EstadoCasa(
+    antesDoPerfil: antesDoPerfil ?? this.antesDoPerfil,
+    aba: aba ?? this.aba,
+    notas: notas ?? this.notas,
+    dia: dia ?? this.dia,
+    expandir: expandir ?? this.expandir,
+  );
 }
 
 class Casa extends Notifier<EstadoCasa> {
@@ -37,7 +47,14 @@ class Casa extends Notifier<EstadoCasa> {
     notas: ref.read(ajustesProvider).value?.abreEmNotas ?? false,
   );
 
-  void vai(Aba a) => state = state.com(aba: a);
+  void vai(Aba a) => state = state.com(
+    aba: a,
+    antesDoPerfil: a == Aba.perfil && state.aba != a ? state.aba : null,
+  );
+
+  /// A foto na barra: abre o Perfil, e de dentro dele volta.
+  void perfil() =>
+      vai(state.aba == Aba.perfil ? state.antesDoPerfil : Aba.perfil);
   void lado({required bool notas}) => state = state.com(notas: notas);
   void dia(DateTime d) => state = state.com(dia: soDia(d));
 

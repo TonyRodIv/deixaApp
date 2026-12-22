@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -16,6 +17,7 @@ import '../../base/movimento.dart';
 import '../../base/pecas/aviso.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/campo.dart';
+import '../../base/pecas/cortar.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/imagem.dart';
 import '../../base/pecas/linhas.dart';
@@ -30,15 +32,19 @@ import '../../dados/bloco.dart';
 import '../../dados/repositorio.dart';
 import '../../nativo/nativo.dart';
 import '../agenda/linha.dart';
+import '../inicio/estado.dart';
 import '../lembretes/confirmar.dart';
 import '../lembretes/lembrete_aberto.dart';
 import '../lembretes/rascunho.dart';
+import '../perfil/categorias.dart';
 import 'adicionar_foto.dart';
 import 'blocos.dart';
 import 'controle.dart';
-import 'cortar.dart';
+import 'etiqueta_categoria.dart';
+import 'menu_nota.dart';
 import 'modelos.dart';
 import 'paineis_nota.dart';
+import 'tema_nota.dart';
 import 'ver_fotos.dart';
 
 /// Com [origem], o card cresce até virar a nota.
@@ -80,12 +86,17 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
   bool _excluida = false;
   Timer? _espera;
 
-  String _categoria = 'ideias';
+  /// Vazia, a nota não tem categoria.
+  String _categoria = '';
+  DateTime _tecla = DateTime(0);
 
   /// Ícone ou capa, nunca os dois.
   String _capa = '';
   String _icone = '';
   bool _fixada = false;
+  TemaDaNota _tema = const TemaDaNota();
+  final _chaveMais = GlobalKey();
+  bool _menuAberto = false;
 
   /// Onde o cursor estava. Painel aberto tira o foco, mas não o lugar.
   LinhaNota? _atual;
@@ -105,9 +116,11 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     _focoTitulo.addListener(_focou);
     if (widget.id == null) {
       final m = widget.modelo;
-      _categoria = m?.categoria ?? 'ideias';
+      _categoria = m?.categoria ?? _doFiltro();
       _titulo.text = widget.titulo ?? '';
-      _mudou = _titulo.text.isNotEmpty;
+      // Modelo com itens já é uma nota: sair sem escrever nada também guarda.
+      _mudou = _titulo.text.isNotEmpty || (m?.temItens ?? false);
+      if (m != null && m.icone.name != m.categoria) _icone = m.icone.name;
       _monta(m?.blocos() ?? []);
       _pronta = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -122,6 +135,13 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     } else {
       _abre();
     }
+  }
+
+  /// Com um filtro ligado, a nota nova já nasce nele.
+  String _doFiltro() {
+    final f = ref.read(filtroProvider);
+    final cats = ref.read(categoriasProvider).value ?? const <Categoria>[];
+    return cats.any((c) => c.id == f) ? f : '';
   }
 
   Future<void> _abre() async {
@@ -144,6 +164,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     _capa = n.capa;
     _icone = n.icone;
     _fixada = n.fixada;
+    _tema = n.folha;
     _monta(n.blocos);
     setState(() => _pronta = true);
   }
@@ -192,6 +213,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
 
   void _muda([VoidCallback? f]) {
     _mudou = true;
+    _tecla = DateTime.now();
     _espera?.cancel();
     _espera = Timer(const Duration(milliseconds: 500), _salva);
     if (mounted) setState(f ?? () {});
@@ -218,6 +240,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
       fixada: _fixada,
       capa: _capa,
       icone: _icone,
+      tema: _tema.escreve(),
       criadaEm: _guardada?.criadaEm ?? agora,
       mudouEm: agora,
     );
@@ -318,6 +341,28 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     antes.foco.requestFocus();
     p.troca('${alvo.texto}${b.texto}', [...alvo.estilos, ...estilos], cursor);
     _tira(l);
+  }
+
+  /// O X do item. O cursor vai pro vizinho, então dá pra apagar vários com o
+  /// dedo no mesmo lugar.
+  void _apagaItem(LinhaNota l) {
+    final i = _linhas.indexOf(l);
+    final vizinho = [
+      _linhas.elementAtOrNull(i + 1),
+      if (i > 0) _linhas[i - 1],
+    ].where((x) => x?.bloco.tipo == TipoBloco.check).firstOrNull;
+    _muda(() {
+      _tira(l);
+      if (_linhas.isEmpty) _linhas.add(_linha(Bloco(TipoBloco.texto)));
+    });
+    if (vizinho == null) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      return;
+    }
+    vizinho.controle!.selection = TextSelection.collapsed(
+      offset: vizinho.controle!.text.length,
+    );
+    _vaiPra(vizinho);
   }
 
   void _quebra(LinhaNota l) {
@@ -503,7 +548,13 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     final i = _i;
     final r = await adicionaFoto(context, capa: capa);
     if (r == null || r.$1.isEmpty || !mounted) return;
-    final (fotos, viraCapa) = r;
+    var (fotos, viraCapa) = r;
+    if (viraCapa) {
+      final capa = await ajustaFoto(context, fotos.first, Corte.capa);
+      await Fotos.apaga(fotos.first);
+      if (capa == null || !mounted) return;
+      fotos = [capa, ...fotos.skip(1)];
+    }
     _muda(() {
       if (viraCapa) _usa((icone: '', capa: fotos.first));
       final corpo = viraCapa ? fotos.skip(1).toList() : fotos;
@@ -526,6 +577,24 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     _icone = v.icone;
     _capa = v.capa;
   }
+
+  Future<void> _trocaCategoria() async {
+    final cats = ref.read(categoriasProvider).value ?? const <Categoria>[];
+    final c = await escolheCategoria(
+      context,
+      cats,
+      _categoria,
+      nova: (context) => novaCategoria(context, cats.length),
+      semNenhuma: true,
+    );
+    if (c != null && mounted) _muda(() => _categoria = c);
+  }
+
+  /// A etiqueta não some com a pessoa digitando nem com um painel aberto.
+  bool _ocupado() =>
+      _menuAberto ||
+      !(ModalRoute.of(context)?.isCurrent ?? true) ||
+      DateTime.now().difference(_tecla) < const Duration(seconds: 2);
 
   Future<void> _trocaVisual() async {
     final v = await escolheVisual(
@@ -628,21 +697,22 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
   // Menu da nota
 
   Future<void> _mais() async {
-    final cats = ref.read(categoriasProvider).value ?? const <Categoria>[];
+    final botao = _chaveMais.currentContext;
+    final de = botao == null ? null : lugarNaTela(botao);
+    if (de == null || _menuAberto) return;
+    setState(() => _menuAberto = true);
     final a = await menuDaNota(
       context,
-      categoria: _nomeDaCategoria(cats),
-      visual: _capa.isNotEmpty
-          ? 'Capa'
-          : _icone.isNotEmpty
-          ? 'Ícone'
-          : 'Da categoria',
+      de: de,
+      tema: _tema,
+      aoMudar: (t) => _muda(() => _tema = t),
     );
-    if (a == null || !mounted) return;
+    if (!mounted) return;
+    setState(() => _menuAberto = false);
+    if (a == null) return;
     switch (a) {
       case AcaoDaNota.categoria:
-        final c = await escolheCategoria(context, cats, _categoria);
-        if (c != null) _muda(() => _categoria = c);
+        await _trocaCategoria();
       case AcaoDaNota.visual:
         await _trocaVisual();
       case AcaoDaNota.excluir:
@@ -673,14 +743,19 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     await _repo.excluiNota(_id);
   }
 
-  String _nomeDaCategoria(List<Categoria> l) =>
-      l.where((c) => c.id == _categoria).firstOrNull?.nome ?? 'Sem categoria';
-
   // Tela
 
   Future<void> _removeFoto(LinhaNota l, int n) async {
     final fotos = l.bloco.fotos;
-    if (!await _querRemover(fotos[n], 'Remover esta foto?', 'da nota')) return;
+    Vibra.leve();
+    final sim = await confirma(
+      context,
+      titulo: 'Remover esta foto?',
+      texto: 'Ela sai da nota. A foto na sua galeria continua lá.',
+      sim: 'Remover',
+      topo: Foto(fotos[n], largura: 160, altura: 120),
+    );
+    if (!sim || !mounted) return;
     _muda(() {
       if (fotos.length == 1) {
         _tira(l);
@@ -690,29 +765,45 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     });
   }
 
-  Future<void> _removeCapa() async {
-    if (!await _querRemover(_capa, 'Remover a capa?', 'do topo da nota')) {
-      return;
+  Future<void> _naCapa() async {
+    Vibra.leve();
+    final a = await opcoesDaCapa(context, _capa);
+    if (a == null || !mounted) return;
+    switch (a) {
+      case AcaoDaCapa.troca:
+        await _colocaFoto(capa: true);
+      case AcaoDaCapa.ajusta:
+        final antiga = _capa;
+        final nova = await ajustaFoto(context, antiga, Corte.capa);
+        if (nova == null || !mounted) return;
+        _muda(() => _capa = nova);
+        await _salva();
+        await _repo.apagaFotoSemUso(antiga);
+      case AcaoDaCapa.remove:
+        _removeCapa();
     }
-    if (_rolagem.hasClients) _rolagem.jumpTo(0);
-    _muda(() => _usa((icone: '', capa: '')));
   }
 
-  Future<bool> _querRemover(String foto, String titulo, String deOnde) async {
-    Vibra.leve();
-    final sim = await confirma(
+  void _removeCapa() {
+    final capa = _capa;
+    if (_rolagem.hasClients) _rolagem.jumpTo(0);
+    _muda(() => _usa((icone: '', capa: '')));
+    Aviso.mostra(
       context,
-      titulo: titulo,
-      texto: 'Ela sai $deOnde. A foto na sua galeria continua lá.',
-      sim: 'Remover',
-      topo: Foto(foto, largura: 160, altura: 120),
+      'Capa removida',
+      botao: 'Desfazer',
+      aoTocar: () async {
+        if (mounted) return _muda(() => _usa((icone: '', capa: capa)));
+        // Já saiu da nota: volta direto no que está guardado.
+        final n = await _repo.nota(_id) ?? _guardada;
+        if (n != null) await _repo.salvaNota(n.copyWith(capa: capa, icone: ''));
+      },
     );
-    return sim && mounted;
   }
 
   /// Quanto rola até a folha cobrir a capa e o título parar embaixo dos botões.
   double _curso(BuildContext c) =>
-      _altoDaCapa(c) - 56 - MediaQuery.viewPaddingOf(c).top - 41;
+      altoDaCapa(c) - 56 - MediaQuery.viewPaddingOf(c).top - 41;
 
   /// Parou com a folha no meio do caminho: vai pro lado mais perto.
   bool _parou(ScrollEndNotification n) {
@@ -734,9 +825,6 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     return false;
   }
 
-  double _altoDaCapa(BuildContext c) =>
-      min(356, MediaQuery.sizeOf(c).width * .81);
-
   @override
   Widget build(BuildContext context) => PopScope(
     // O voltar fecha a barra de formatos antes de sair da nota.
@@ -744,23 +832,23 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     onPopInvokedWithResult: (saiu, _) {
       if (!saiu) _fechaFormatos();
     },
-    child: _tela(context),
+    child: Theme(
+      data: _tema.tema(context),
+      child: _tela(context, _tema.cores(context.cores)),
+    ),
   );
 
-  Widget _tela(BuildContext context) {
-    final c = context.cores;
+  Widget _tela(BuildContext context, Cores c) {
+    // O card cresce já na cor da folha.
+    RotaDeixa.de(context)?.folha = c.surfaceCard;
     final m = MediaQuery.of(context);
     if (!_pronta) return ColoredBox(color: c.surfaceCard);
     final temCapa = _capa.isNotEmpty;
-    final alto = _altoDaCapa(context);
+    final alto = altoDaCapa(context);
     final teclado = m.viewInsets.bottom;
     if (teclado > _teclado) _mostraCursor();
     _teclado = teclado;
     final claro = c.surfaceCard.computeLuminance() > .5;
-    final comIcone =
-        !temCapa &&
-        (_icone.isNotEmpty ||
-            _linhas.firstOrNull?.bloco.tipo == TipoBloco.subtitulo);
 
     return ColoredBox(
       color: c.surfaceCard,
@@ -797,55 +885,68 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
             padding: EdgeInsets.only(bottom: teclado),
             child: NotificationListener<ScrollEndNotification>(
               onNotification: _parou,
-              child: CustomScrollView(
-                controller: _rolagem,
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: Semantics(
-                      label: temCapa ? 'Capa. Segure pra remover.' : null,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onLongPress: temCapa ? _removeCapa : null,
-                        child: SizedBox(
-                          height: temCapa ? alto - 56 : m.viewPadding.top + 78,
+              child: RepaintBoundary(
+                child: CustomScrollView(
+                  controller: _rolagem,
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Semantics(
+                        label: temCapa
+                            ? 'Capa. Segure pra trocar, ajustar ou remover.'
+                            : null,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onLongPress: temCapa ? _naCapa : null,
+                          child: SizedBox(
+                            height: temCapa
+                                ? alto - 56
+                                : m.viewPadding.top + 78,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  DecoratedSliver(
-                    decoration: ShapeDecoration(
-                      color: c.surfaceCard,
-                      shape: Cantos.painel,
-                    ),
-                    sliver: SliverMainAxisGroup(
-                      slivers: [
-                        SliverToBoxAdapter(
-                          child: _cabeca(c, temCapa, comIcone),
-                        ),
-                        _corpo(c),
-                        SliverToBoxAdapter(child: _ligados(c)),
-                        SliverLayoutBuilder(
-                          builder: (context, l) => SliverToBoxAdapter(
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: _tocouEmbaixo,
-                              // Nota curta também precisa ter pra onde subir.
-                              child: SizedBox(
-                                height: max(
-                                  140 +
-                                      (teclado > 0 ? 0 : m.viewPadding.bottom),
-                                  l.viewportMainAxisExtent +
-                                      (temCapa ? _curso(context) : 0) -
-                                      l.precedingScrollExtent,
+                    DecoratedSliver(
+                      decoration: ShapeDecoration(
+                        color: c.surfaceCard,
+                        shape: Cantos.painel,
+                      ),
+                      sliver: SliverMainAxisGroup(
+                        slivers: [
+                          SliverToBoxAdapter(child: _cabeca(c, temCapa)),
+                          DecoratedSliver(
+                            decoration: _papel(c, m),
+                            sliver: SliverMainAxisGroup(
+                              slivers: [
+                                _corpo(c),
+                                SliverToBoxAdapter(child: _ligados(c)),
+                                SliverLayoutBuilder(
+                                  builder: (context, l) => SliverToBoxAdapter(
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: _tocouEmbaixo,
+                                      // Nota curta também precisa ter pra onde subir.
+                                      child: SizedBox(
+                                        height: max(
+                                          140 +
+                                              (teclado > 0
+                                                  ? 0
+                                                  : m.viewPadding.bottom),
+                                          l.viewportMainAxisExtent +
+                                              (temCapa ? _curso(context) : 0) -
+                                              l.precedingScrollExtent,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
+                              ],
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -865,6 +966,8 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
                     ? SystemUiOverlayStyle.light
                     : SystemUiOverlayStyle.dark,
                 child: Stack(
+                  // A alça desce bem abaixo dos botões.
+                  clipBehavior: Clip.none,
                   children: [
                     _topo(c, sobre, cheia, o > 4),
                     // A alça acompanha a folha e nunca some.
@@ -893,6 +996,28 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     );
   }
 
+  /// Altura da linha do papel, que cresce junto com a letra. Nulo é liso.
+  double? _pauta(BuildContext context) {
+    if (_tema.fundo == FundoDaNota.liso) return null;
+    final letra = Textos.corpoNota.fontSize!;
+    return MediaQuery.textScalerOf(context).scale(letra) * passoDoPapel / letra;
+  }
+
+  Decoration _papel(Cores c, MediaQueryData m) {
+    final passo = _pauta(context) ?? passoDoPapel;
+    final claro = c.surfaceCard.computeLuminance() > .5;
+    return PapelDaNota(
+      PintaPapel(
+        _tema.fundo,
+        c.textPrimary.withValues(alpha: claro ? .07 : .09),
+        passo: passo,
+        // A linha passa logo abaixo da letra, e a coluna na margem do texto.
+        inicio: Offset(Espacos.margem, passo * 6 / 7),
+      ),
+      alto: m.size.height,
+    );
+  }
+
   void _tocouEmbaixo() {
     if (_foto != null) {
       setState(() => _foto = null);
@@ -918,14 +1043,19 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
       VoidCallback aoTocar, {
       Quatro forma = const Quatro.todos(Raios.lg),
       Color? cor,
+      bool ativo = false,
+      Key? chave,
     }) => Vidro(
+      key: chave,
       se: sobre,
       forma: forma.forma(),
       child: BotaoIcone(
         i,
         rotulo: nome,
-        fundo: fundo,
-        cor: cor ?? (sobre ? Paleta.neutral0 : null),
+        fundo: ativo ? c.accentPrimary : fundo,
+        cor: ativo
+            ? c.accentOnPrimary
+            : cor ?? (sobre ? Paleta.neutral0 : null),
         forma: forma,
         aoTocar: aoTocar,
       ),
@@ -1001,14 +1131,22 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
                   _muda(() => _fixada = !_fixada);
                 },
                 forma: const Quatro.lados(Raios.lg, Raios.sm),
-                cor: _fixada ? c.categoriaNota : null,
+                // Sem o laranja, quem mostra que está fixada é o botão cheio.
+                ativo: _fixada && _tema.corDoIcone(c) != null,
+                cor: _fixada && _tema.corDoIcone(c) == null
+                    ? c.categoriaNota
+                    : null,
               ),
               const SizedBox(width: Espacos.grupo),
               botao(
                 LucideIcons.ellipsis,
                 'Mais opções',
                 _mais,
-                forma: const Quatro.lados(Raios.sm, Raios.lg),
+                chave: _chaveMais,
+                ativo: _menuAberto,
+                forma: _menuAberto
+                    ? const Quatro.todos(Raios.lg)
+                    : const Quatro.lados(Raios.sm, Raios.lg),
               ),
             ],
           ),
@@ -1017,7 +1155,13 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     );
   }
 
-  Widget _cabeca(Cores c, bool temCapa, bool comIcone) => Padding(
+  String? get _nomeDaCategoria =>
+      (ref.watch(categoriasProvider).value ?? const [])
+          .where((c) => c.id == _categoria)
+          .firstOrNull
+          ?.nome;
+
+  Widget _cabeca(Cores c, bool temCapa) => Padding(
     padding: EdgeInsets.fromLTRB(24, temCapa ? 14 : 0, 24, 10),
     child: Column(
       children: [
@@ -1026,17 +1170,26 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (comIcone)
+            if (!temCapa)
               Toque(
                 aoTocar: _trocaVisual,
-                rotulo: 'Trocar o ícone da nota',
+                rotulo: _icone.isEmpty && _categoria.isEmpty
+                    ? 'Pôr ícone ou capa'
+                    : 'Trocar o ícone da nota',
                 child: Padding(
                   padding: const EdgeInsets.only(top: 6, right: 12),
-                  child: IconeVivo(
-                    Duotone.values.asNameMap()[_icone] ??
-                        iconeDaCategoria(ref, _categoria),
-                    tamanho: 28,
-                    entra: false,
+                  child: TrocaNoLugar(
+                    alinha: Alignment.center,
+                    child: _icone.isEmpty && _categoria.isEmpty
+                        ? const LugarDoIcone(key: ValueKey('lugar'))
+                        : IconeVivo(
+                            key: ValueKey('$_icone/$_categoria'),
+                            Duotone.values.asNameMap()[_icone] ??
+                                iconeDaCategoria(ref, _categoria),
+                            tamanho: 28,
+                            entra: false,
+                            cor: _tema.corDoIcone(c),
+                          ),
                   ),
                 ),
               ),
@@ -1065,9 +1218,29 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
             ),
           ],
         ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: EtiquetaCategoria(
+            nome: _nomeDaCategoria,
+            icone: iconeDaCategoria(ref, _categoria),
+            nova: widget.id == null,
+            corDoIcone: _tema.corDoIcone(c),
+            ocupado: _ocupado,
+            aoTocar: _trocaCategoria,
+          ),
+        ),
       ],
     ),
   );
+
+  Future<void> _ajusta(LinhaNota l) async {
+    final antiga = l.bloco.fotos.first;
+    final nova = await ajustaFoto(context, antiga, Corte.livre);
+    if (nova == null || !mounted) return;
+    _muda(() => l.bloco.fotos = [nova, ...l.bloco.fotos.skip(1)]);
+    await _salva();
+    await _repo.apagaFotoSemUso(antiga);
+  }
 
   Widget _corpo(Cores c) => SliverList.builder(
     itemCount: _linhas.length,
@@ -1087,63 +1260,66 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
               ? 0
               : 24,
         ),
-        child: switch (b.tipo) {
-          TipoBloco.fotos => BlocoDeFotos(
-            l,
-            escolhido: _foto == l,
-            aoEscolher: () {
-              FocusManager.instance.primaryFocus?.unfocus();
-              Vibra.selecao();
-              setState(() => _foto = _foto == l ? null : l);
-            },
-            aoVer: (n) => abreFotos(context, b.fotos, n),
-            aoCortar: () async {
-              final nova = await cortaFoto(context, b.fotos.first);
-              if (nova != null && mounted) {
-                _muda(() => b.fotos = [nova, ...b.fotos.skip(1)]);
-              }
-            },
-            aoVirarCapa: () => _muda(() {
-              _usa((icone: '', capa: b.fotos.first));
-              if (b.fotos.length == 1) {
-                _tira(l);
-              } else {
-                b.fotos = b.fotos.sublist(1);
-              }
-              if (_rolagem.hasClients) _rolagem.jumpTo(0);
-            }),
-            aoTirar: () => _muda(() => _tira(l)),
-            aoRemover: (n) => _removeFoto(l, n),
-            aoMudar: _muda,
-          ),
-          TipoBloco.divisor => BlocoDivisor(
-            aoTirar: () => _muda(() => _tira(l)),
-          ),
-          // O vão entre as linhas e a margem também são da linha.
-          _ => GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onTap: () {
-              l.controle!.selection = TextSelection.collapsed(
-                offset: l.controle!.text.length,
-              );
-              l.foco.requestFocus();
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: BlocoDeTexto(
-                l,
-                aoMudar: () => _digitou(l),
-                aoMarcar: () {
-                  Vibra.selecao();
-                  _muda(() => b.feito = !b.feito);
-                },
-                menu: _menu,
-                dica: so && l.controle!.limpo.isEmpty ? 'Escreva aqui…' : null,
+        child: NaPauta(
+          passo: _pauta(context),
+          embaixo: b.tipo == TipoBloco.titulo || b.tipo == TipoBloco.subtitulo,
+          child: switch (b.tipo) {
+            TipoBloco.fotos => BlocoDeFotos(
+              l,
+              escolhido: _foto == l,
+              aoEscolher: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                Vibra.selecao();
+                setState(() => _foto = _foto == l ? null : l);
+              },
+              aoVer: (n) => abreFotos(context, b.fotos, n),
+              aoCortar: () => _ajusta(l),
+              aoVirarCapa: () => _muda(() {
+                _usa((icone: '', capa: b.fotos.first));
+                if (b.fotos.length == 1) {
+                  _tira(l);
+                } else {
+                  b.fotos = b.fotos.sublist(1);
+                }
+                if (_rolagem.hasClients) _rolagem.jumpTo(0);
+              }),
+              aoTirar: () => _muda(() => _tira(l)),
+              aoRemover: (n) => _removeFoto(l, n),
+              aoMudar: _muda,
+            ),
+            TipoBloco.divisor => BlocoDivisor(
+              aoTirar: () => _muda(() => _tira(l)),
+            ),
+            // O vão entre as linhas e a margem também são da linha.
+            _ => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: () {
+                l.controle!.selection = TextSelection.collapsed(
+                  offset: l.controle!.text.length,
+                );
+                l.foco.requestFocus();
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: BlocoDeTexto(
+                  l,
+                  aoMudar: () => _digitou(l),
+                  aoMarcar: () {
+                    Vibra.selecao();
+                    _muda(() => b.feito = !b.feito);
+                  },
+                  menu: _menu,
+                  dica: so && l.controle!.limpo.isEmpty
+                      ? 'Escreva aqui…'
+                      : null,
+                  naPauta: _tema.fundo != FundoDaNota.liso,
+                  aoTirar: () => _apagaItem(l),
+                ),
               ),
             ),
-          ),
-        },
+          },
+        ),
       );
     },
   );
@@ -1167,8 +1343,13 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
           children: [
             for (final (x, q) in l)
               Bloquinho(
-                icone: IconeDuotone(x.desenho, tamanho: 32),
+                icone: IconeDuotone(
+                  x.desenho,
+                  tamanho: 32,
+                  cor: _tema.corDoIcone(c),
+                ),
                 titulo: x.titulo,
+                cinza: _tema.apoioNaCaixa(c),
                 apoio: '${maiuscula(diaFalado(q, agora))} às ${horaDe(q)}',
                 aoTocar: () =>
                     abreItem(context, ItemAgenda(lembrete: x, quando: q)),
@@ -1301,7 +1482,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
               rotulo: 'Inserir bloco',
               icone: LucideIcons.list_plus,
             ),
-            const Parte(2, rotulo: 'Colocar foto', icone: LucideIcons.image),
+            const Parte(2, rotulo: 'Adicionar foto', icone: LucideIcons.image),
           ],
           ativo: (v) => v == 0 && (k?.tem(Estilo.negrito) ?? false),
           aoEscolher: (v) {

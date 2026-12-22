@@ -73,6 +73,10 @@ class Notas extends Table {
   /// Desenho escolhido pra nota. Vazio usa o da categoria. Nota tem ícone ou
   /// capa: escolher um tira o outro.
   TextColumn get icone => text().withDefault(const Constant(''))();
+
+  /// Cor e fundo da folha, como `azul/pontos`. Vazio é sem cor e liso. Ver
+  /// `TemaDaNota`.
+  TextColumn get tema => text().withDefault(const Constant(''))();
   DateTimeColumn get criadaEm => dateTime()();
   DateTimeColumn get mudouEm => dateTime()();
 
@@ -94,7 +98,7 @@ class Banco extends _$Banco {
   Banco([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'deixa'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -117,6 +121,10 @@ class Banco extends _$Banco {
           );
         }
       });
+    },
+    // Daqui pra frente só se acrescenta: tem nota de verdade no celular.
+    onUpgrade: (m, de, _) async {
+      if (de < 2) await m.addColumn(notas, notas.tema);
     },
   );
 }

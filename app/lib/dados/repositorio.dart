@@ -259,6 +259,11 @@ abstract final class Fotos {
     await File(caminho).copy(arquivo(nome).path);
     return nome;
   }
+
+  static Future<void> apaga(String nome) async {
+    final a = arquivo(nome);
+    if (nome.isNotEmpty && await a.exists()) await a.delete();
+  }
 }
 
 final _sorte = Random();
@@ -342,6 +347,29 @@ class Repositorio {
   Future<void> fixa(Nota n, bool sim) => (b.update(
     b.notas,
   )..where((t) => t.id.equals(n.id))).write(NotasCompanion(fixada: Value(sim)));
+
+  /// Apaga o arquivo da foto só se nada guardado ainda aponta pra ele.
+  Future<void> apagaFotoSemUso(String foto) async {
+    if (foto.isEmpty) return;
+    final nota =
+        await (b.select(b.notas)
+              ..where((t) => t.capa.equals(foto) | t.corpo.contains(foto))
+              ..limit(1))
+            .get();
+    final lembrete =
+        await (b.select(b.lembretes)
+              ..where((t) => t.fotos.contains(foto))
+              ..limit(1))
+            .get();
+    final perfil =
+        await (b.select(b.ajustes)
+              ..where((t) => t.valor.equals(foto))
+              ..limit(1))
+            .get();
+    if (nota.isEmpty && lembrete.isEmpty && perfil.isEmpty) {
+      await Fotos.apaga(foto);
+    }
+  }
 
   // Categorias
   Future<void> salvaCategoria(Categoria c) =>

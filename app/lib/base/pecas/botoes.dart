@@ -171,7 +171,17 @@ class Pilula extends StatelessWidget {
 }
 
 class Parte<T> {
-  const Parte(this.valor, {this.texto, this.icone, this.rotulo, this.desenho});
+  const Parte(
+    this.valor, {
+    this.texto,
+    this.icone,
+    this.rotulo,
+    this.desenho,
+    this.largura,
+  });
+
+  /// Sem dizer, divide o que sobra com as outras.
+  final double? largura;
   final T valor;
   final String? texto;
   final IconData? icone;
@@ -192,6 +202,7 @@ class GrupoConectado<T> extends StatelessWidget {
     this.altura = 48,
     this.fundo,
     this.fonte = 15,
+    this.empilhado = false,
   });
 
   final List<Parte<T>> partes;
@@ -203,6 +214,9 @@ class GrupoConectado<T> extends StatelessWidget {
   final Color? fundo;
   final double fonte;
 
+  /// Ícone em cima e nome pequeno embaixo.
+  final bool empilhado;
+
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
@@ -210,7 +224,10 @@ class GrupoConectado<T> extends StatelessWidget {
       children: [
         for (final (i, p) in partes.indexed) ...[
           if (i > 0) const SizedBox(width: Espacos.grupo),
-          Expanded(child: _botao(context, c, i, p)),
+          if (p.largura case final l?)
+            SizedBox(width: l, child: _botao(context, c, i, p))
+          else
+            Expanded(child: _botao(context, c, i, p)),
         ],
       ],
     );
@@ -231,22 +248,38 @@ class GrupoConectado<T> extends StatelessWidget {
         cantos: Quatro.grupo(i, partes.length, ativo: a),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Row(
-            children: [
-              ?p.desenho?.call(cor),
-              if (p.icone != null)
-                Icon(p.icone, size: p.texto == null ? 20 : 18, color: cor),
-              if (p.icone != null && p.texto != null) const SizedBox(width: 8),
-              if (p.texto != null)
-                Text(
-                  p.texto!,
-                  style: Textos.botaoRotulo.copyWith(
-                    color: cor,
-                    fontSize: fonte,
-                  ),
+          child: empilhado
+              ? Column(
+                  children: [
+                    Icon(p.icone, size: 20, color: cor),
+                    const SizedBox(height: 6),
+                    Text(
+                      p.texto!,
+                      style: Textos.apoioMinimo.copyWith(color: cor),
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    ?p.desenho?.call(cor),
+                    if (p.icone != null)
+                      Icon(
+                        p.icone,
+                        size: p.texto == null ? 20 : 18,
+                        color: cor,
+                      ),
+                    if (p.icone != null && p.texto != null)
+                      const SizedBox(width: 8),
+                    if (p.texto != null)
+                      Text(
+                        p.texto!,
+                        style: Textos.botaoRotulo.copyWith(
+                          color: cor,
+                          fontSize: fonte,
+                        ),
+                      ),
+                  ],
                 ),
-            ],
-          ),
         ),
       ),
     );

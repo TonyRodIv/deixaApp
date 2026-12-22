@@ -143,32 +143,29 @@ class CabecalhoFrase extends ConsumerWidget {
         () => casa.agenda(),
       ),
       TipoCaso.tudoFeito => (
-        [
-          TextoFrase(caso.feitos == 1 ? 'Hoje foi' : 'Hoje foram'),
-          verde('${caso.feitos} ${caso.feitos == 1 ? 'feito' : 'feitos'}'),
-        ],
+        [const TextoFrase('Você concluiu'), verde('${caso.feitos} hoje')],
         i == null
             ? <Widget>[]
             : [
                 const TextoFrase('O próximo é'),
                 azul(diaDoProximo(i.quando, agora), i.quando),
               ],
-        'Planejar amanhã',
+        'Ver amanhã',
         LucideIcons.calendar,
         () => casa.agenda(maisDias(soDia(agora), 1)),
       ),
       TipoCaso.urgentes => (
         [
-          const TextoFrase('Você tem'),
+          const TextoFrase('Daqui a pouco'),
           PilulaNoir(
-            '${caso.total} urgentes',
+            '${caso.total} lembretes',
             icone: Duotone.aviso,
             fundo: Paleta.red200,
             frente: Paleta.red900,
           ),
         ],
-        [const TextoFrase('Comece às'), hora(i!.quando)],
-        'Focar agora',
+        [TextoFrase('O próximo é ${crase(i!.quando.hour)}'), hora(i.quando)],
+        'Ver lembrete',
         LucideIcons.play,
         () => abreItem(context, i),
       ),
@@ -182,7 +179,7 @@ class CabecalhoFrase extends ConsumerWidget {
             frente: Paleta.teal900,
           ),
         ],
-        [const TextoFrase('É às'), hora(i.quando)],
+        [TextoFrase('É ${crase(i.quando.hour)}'), hora(i.quando)],
         'Ver rota',
         LucideIcons.navigation,
         () => Nativo.abreRota(
@@ -193,8 +190,8 @@ class CabecalhoFrase extends ConsumerWidget {
       ),
       TipoCaso.reuniao => (
         [
-          const TextoFrase('Reunião'),
-          PilulaNoir(_comQuem(i!), icone: Duotone.reuniao),
+          TextoFrase(i!.evento!.pessoas.isEmpty ? 'Hoje tem' : 'Reunião'),
+          PilulaNoir(_comQuem(i), icone: Duotone.reuniao),
         ],
         [
           TextoFrase(i.quando.isAfter(agora) ? 'Começa em' : 'Começou'),
@@ -212,11 +209,11 @@ class CabecalhoFrase extends ConsumerWidget {
       ),
       TipoCaso.atrasado => (
         [
-          TextoFrase(caso.total == 1 ? 'Passou' : 'Passaram'),
+          TextoFrase(caso.total == 1 ? 'Faltou' : 'Você tem'),
           caso.total == 1
               ? soUm(i!)
               : PilulaNoir(
-                  '${caso.total} lembretes',
+                  '${caso.total} atrasados',
                   icone: Duotone.lembrete,
                   fundo: Paleta.red200,
                   frente: Paleta.red900,
@@ -224,9 +221,9 @@ class CabecalhoFrase extends ConsumerWidget {
         ],
         [
           TextoFrase(
-            entreDias(i!.quando, agora) == 0
-                ? 'Era às'
-                : 'Era ${diaDoProximo(i.quando, agora).toLowerCase()}, às',
+            '${caso.total == 1 ? 'Era' : 'O primeiro era'} '
+            '${entreDias(i!.quando, agora) == 0 ? '' : '${diaDoProximo(i.quando, agora).toLowerCase()}, '}'
+            '${crase(i.quando.hour)}',
           ),
           // Sem a contagem em vermelho, quem avisa do atraso é a hora.
           caso.total == 1
@@ -239,7 +236,7 @@ class CabecalhoFrase extends ConsumerWidget {
                 )
               : hora(i.quando),
         ],
-        'Remarcar',
+        caso.total == 1 ? 'Remarcar' : 'Remarcar o primeiro',
         LucideIcons.calendar,
         () => abreRemarcar(context, i),
       ),
@@ -256,8 +253,10 @@ class CabecalhoFrase extends ConsumerWidget {
                 ),
         ],
         [
-          TextoFrase(caso.total == 1 ? 'É às' : 'O próximo é às'),
-          hora(i!.quando),
+          TextoFrase(
+            '${caso.total == 1 ? 'É' : 'O próximo é'} ${crase(i!.quando.hour)}',
+          ),
+          hora(i.quando),
         ],
         '',
         LucideIcons.plus,
@@ -325,7 +324,7 @@ class CabecalhoFrase extends ConsumerWidget {
     final p = i.evento!.pessoas;
     if (p.isEmpty) return i.titulo;
     final um = p.first.split(' ').first;
-    return p.length == 1 ? 'com $um' : 'com $um + ${p.length - 1}';
+    return p.length == 1 ? 'com $um' : 'com $um e mais ${p.length - 1}';
   }
 
   /// Altura que a frase ocupa, pra saber onde o painel começa.

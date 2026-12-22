@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../base/cantos/cantos.dart';
 import '../../base/pecas/botoes.dart';
+import '../../base/pecas/cortar.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/imagem.dart';
 import '../../base/pecas/linhas.dart';
@@ -37,7 +38,7 @@ class TiraFoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BotaoIcone(
     LucideIcons.x,
-    rotulo: 'Tirar foto',
+    rotulo: 'Remover foto',
     largura: 28,
     altura: 28,
     tamanho: 14,
@@ -48,12 +49,67 @@ class TiraFoto extends StatelessWidget {
   );
 }
 
+/// Foto do lembrete enquanto ele é escrito. Tocar ajusta, o X tira.
+class FotoQueAjusta extends StatelessWidget {
+  const FotoQueAjusta(
+    this.foto, {
+    super.key,
+    required this.largura,
+    required this.altura,
+    required this.forma,
+    required this.aoTrocar,
+    required this.aoTirar,
+  });
+  final String foto;
+  final double largura, altura;
+  final ShapeBorder forma;
+  final ValueChanged<String> aoTrocar;
+  final VoidCallback aoTirar;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Toque(
+        rotulo: 'Ajustar foto',
+        encolhe: false,
+        aoTocar: () async {
+          final nova = await ajustaFoto(context, foto, Corte.livre);
+          if (nova != null) aoTrocar(nova);
+        },
+        child: Foto(foto, largura: largura, altura: altura, forma: forma),
+      ),
+      Positioned(
+        left: 6,
+        bottom: 6,
+        child: IgnorePointer(
+          child: Container(
+            width: 24,
+            height: 24,
+            decoration: ShapeDecoration(
+              color: Paleta.neutral950.withValues(alpha: .4),
+              shape: Cantos.todos(Raios.sm),
+            ),
+            child: const Icon(
+              LucideIcons.crop,
+              size: 14,
+              color: Paleta.neutral0,
+            ),
+          ),
+        ),
+      ),
+      Positioned(right: 6, top: 6, child: TiraFoto(aoTirar)),
+    ],
+  );
+}
+
 class FotosDoLembrete extends StatelessWidget {
   const FotosDoLembrete({
     super.key,
     required this.fotos,
     required this.aoMudar,
+    required this.aoTrocar,
   });
+  final void Function(String antiga, String nova) aoTrocar;
   final List<String> fotos;
   final ValueChanged<List<String>> aoMudar;
 
@@ -77,15 +133,13 @@ class FotosDoLembrete extends StatelessWidget {
             runSpacing: 4,
             children: [
               for (final (i, f) in fotos.indexed)
-                Stack(
-                  children: [
-                    Foto(f, largura: l, altura: 104, forma: forma(i)),
-                    Positioned(
-                      right: 6,
-                      top: 6,
-                      child: TiraFoto(() => aoMudar([...fotos]..removeAt(i))),
-                    ),
-                  ],
+                FotoQueAjusta(
+                  f,
+                  largura: l,
+                  altura: 104,
+                  forma: forma(i),
+                  aoTrocar: (n) => aoTrocar(f, n),
+                  aoTirar: () => aoMudar([...fotos]..removeAt(i)),
                 ),
               Toque(
                 aoTocar: () async {

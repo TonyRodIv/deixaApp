@@ -127,6 +127,10 @@ class _CategoriasState extends ConsumerState<_Categorias> {
   }
 }
 
+/// Cria e devolve o id, ou nulo se desistiu.
+Future<String?> novaCategoria(BuildContext context, int ordem) =>
+    abre<String>(context, Chegada.painelAlto, (_) => _Categoria(ordem: ordem));
+
 /// Criar ou editar uma categoria.
 class _Categoria extends ConsumerStatefulWidget {
   const _Categoria({this.original, required this.ordem});
@@ -150,17 +154,13 @@ class _CategoriaState extends ConsumerState<_Categoria> {
   Future<void> _salva() async {
     final nome = _nome.text.trim();
     if (nome.isEmpty) return;
+    final id = widget.original?.id ?? novoId();
     await ref
         .read(repoProvider)
         .salvaCategoria(
-          Categoria(
-            id: widget.original?.id ?? novoId(),
-            nome: nome,
-            icone: _icone,
-            ordem: widget.ordem,
-          ),
+          Categoria(id: id, nome: nome, icone: _icone, ordem: widget.ordem),
         );
-    if (mounted) Navigator.pop(context);
+    if (mounted) Navigator.pop(context, widget.original == null ? id : null);
   }
 
   Future<void> _exclui() async {
@@ -170,7 +170,7 @@ class _CategoriaState extends ConsumerState<_Categoria> {
         if (c.id != x.id) c,
     ];
     if (outras.isEmpty) {
-      Aviso.mostra(context, 'Precisa sobrar pelo menos uma categoria');
+      Aviso.mostra(context, 'Você precisa ter pelo menos uma categoria');
       return;
     }
     final tem = (ref.read(notasProvider).value ?? const <Nota>[]).any(
@@ -182,7 +182,7 @@ class _CategoriaState extends ConsumerState<_Categoria> {
         context,
         outras,
         '',
-        titulo: 'Passar as notas pra qual?',
+        titulo: 'Mover as notas pra qual categoria?',
       );
     } else if (!await confirma(
       context,
@@ -213,7 +213,11 @@ class _CategoriaState extends ConsumerState<_Categoria> {
           ),
           if (widget.original != null) ...[
             const SizedBox(height: 8),
-            BotaoLargo('Excluir', tom: TomBotao.perigo, aoTocar: _exclui),
+            BotaoLargo(
+              'Excluir categoria',
+              tom: TomBotao.perigo,
+              aoTocar: _exclui,
+            ),
           ],
         ],
       ),

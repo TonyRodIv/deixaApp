@@ -83,7 +83,7 @@ class CabecalhoNotas extends ConsumerWidget {
         ]),
         const SizedBox(height: 6),
         LinhaFrase([
-          const TextoFrase('Mexeu nela'),
+          const TextoFrase('Editada'),
           PilulaNoir(
             d == 0
                 ? 'Hoje'

@@ -1,10 +1,16 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:deixa_app/funcoes/agenda/pontinhos.dart';
 import 'package:deixa_app/funcoes/perfil/novidades.dart';
 import 'package:deixa_app/base/movimento.dart';
 import 'package:deixa_app/base/pecas/campo.dart';
+import 'package:deixa_app/base/pecas/cortar.dart';
+import 'package:deixa_app/base/pecas/menu_suspenso.dart';
 import 'package:deixa_app/base/pecas/painel.dart';
+import 'package:deixa_app/funcoes/calendario/tela_calendario.dart';
+import 'package:deixa_app/funcoes/notas/blocos.dart';
+import 'package:deixa_app/funcoes/notas/tema_nota.dart';
 import 'package:deixa_app/funcoes/perfil/calendario.dart';
 import 'package:deixa_app/funcoes/inicio/tela_inicio.dart';
 import 'package:deixa_app/app.dart';
@@ -198,6 +204,7 @@ void main() {
               fixada: true,
               capa: '',
               icone: '',
+              tema: '',
               criadaEm: hoje,
               mudouEm: hoje,
             ),
@@ -388,6 +395,7 @@ void main() {
                 local: '',
                 icone: '',
                 fotos: '',
+                mudouEm: DateTime(2027),
               ),
             ),
           );
@@ -415,7 +423,7 @@ void main() {
         await anda(t);
         expect(t.getTopLeft(alca).dy, y);
         // Volta pro começo da lista e só então puxar fecha.
-        await t.tap(find.text('1.0.2'));
+        await t.tap(find.text('1.0.3'));
         await anda(t);
         await t.dragFrom(meio, const Offset(0, 200));
         await anda(t);
@@ -437,18 +445,253 @@ void main() {
         ).read(repoProvider);
         await t.tap(find.bySemanticsLabel('Perfil').last);
         await anda(t);
-        expect(find.text('O Deixa atualizou'), findsNothing);
+        expect(find.text('O Deixa foi atualizado'), findsNothing);
+        final cartao = find.text('O Deixa foi atualizado');
+        final x = find.bySemanticsLabel('Dispensar novidades');
         await repo.ajusta({'novidades': '1.0.0'});
         await anda(t);
-        await t.tap(find.text('Ver'));
+        expect(cartao, findsOneWidget);
+        expect(x, findsNothing);
+        final texto = t.getRect(cartao);
+        // Fora da frente, o tempo não conta.
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        await t.pump(const Duration(seconds: 30));
+        expect(x, findsNothing);
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await t.pump(const Duration(seconds: 15));
+        expect(x, findsNothing);
+        for (var i = 0; i < 6; i++) {
+          await t.pump(const Duration(seconds: 1));
+        }
+        await anda(t);
+        expect(x, findsOneWidget);
+        expect(t.getRect(cartao), texto);
+        await t.tap(x);
+        await anda(t);
+        expect(cartao, findsNothing);
+        // Tocar no cartão abre, e aí ele some também.
+        await repo.ajusta({'novidades': '1.0.0'});
+        await anda(t);
+        await t.tap(cartao);
         await anda(t);
         semErro(t);
         expect(find.text('Novidades'), findsOneWidget);
+        expect(find.text('Versão ${novidades.first.$1} · Atual'), findsOne);
         t
             .state<NavigatorState>(find.byType(Navigator).first)
             .popUntil((r) => r.isFirst);
         await anda(t);
-        expect(find.text('O Deixa atualizou'), findsNothing);
+        expect(cartao, findsNothing);
+        await fecha(t);
+      });
+
+      testWidgets('tema pelo menu da nota: celular $nome', (t) async {
+        await monta(t, comecou: true);
+        final casa = t.element(find.byType(TelaCasa));
+        final repo = ProviderScope.containerOf(casa).read(repoProvider);
+        abreNota(casa, 'n');
+        await anda(t);
+        final mais = find.bySemanticsLabel('Mais opções');
+        await t.tap(mais);
+        for (var i = 0; i < 8; i++) {
+          await t.pump(const Duration(milliseconds: 40));
+          semErro(t);
+        }
+        await anda(t);
+        expect(t.getSize(find.byType(MenuSuspenso)).width, 264);
+        await t.tap(find.text('Tema'));
+        for (var i = 0; i < 8; i++) {
+          await t.pump(const Duration(milliseconds: 40));
+          semErro(t);
+        }
+        await anda(t);
+        for (final f in FundoDaNota.values.reversed) {
+          await t.tap(find.bySemanticsLabel(f.rotulo));
+          await anda(t);
+          semErro(t);
+        }
+        for (final cor in CorDaNota.values) {
+          await t.tap(find.bySemanticsLabel(cor.rotulo));
+          await anda(t);
+          semErro(t);
+        }
+        await t.tap(find.bySemanticsLabel('Cor azul'));
+        await anda(t);
+        await t.tap(find.bySemanticsLabel('Fundo de linhas'));
+        await anda(t);
+        final folha = t.element(find.byType(BlocoDeTexto).first).cores;
+        expect(
+          folha.surfaceCard,
+          const TemaDaNota(
+            cor: CorDaNota.azul,
+          ).cores(tema == 'claro' ? Cores.claro : Cores.noturno).surfaceCard,
+        );
+        await t.runAsync(() async {
+          expect((await repo.nota('n'))!.tema, 'azul/linhas');
+        });
+        await t.tap(find.bySemanticsLabel('Voltar pras opções'));
+        await anda(t);
+        expect(find.text('Excluir nota'), findsOneWidget);
+        await t.binding.handlePopRoute();
+        await anda(t);
+        expect(find.byType(MenuSuspenso), findsNothing);
+        expect(find.byType(TelaNota), findsOneWidget);
+        // Tocar fora também fecha.
+        await t.tap(mais);
+        await anda(t);
+        await t.tapAt(Offset(20, tamanho.height * .8));
+        await anda(t);
+        expect(find.byType(MenuSuspenso), findsNothing);
+        semErro(t);
+        Navigator.of(casa).pop();
+        await anda(t);
+        await fecha(t);
+      });
+
+      testWidgets('segurar na capa: celular $nome', (t) async {
+        await monta(t, comecou: true);
+        final casa = t.element(find.byType(TelaCasa));
+        final repo = ProviderScope.containerOf(casa).read(repoProvider);
+        Future<String> capa() async =>
+            (await t.runAsync(() => repo.nota('n')))!.capa;
+        await t.runAsync(() async {
+          final n = await repo.nota('n');
+          await repo.salvaNota(n!.copyWith(capa: 'nao_existe.jpg'));
+        });
+        await anda(t);
+        abreNota(casa, 'n');
+        await anda(t);
+        await t.longPressAt(Offset(tamanho.width / 2, 100));
+        await anda(t);
+        semErro(t);
+        expect(find.text('Trocar capa'), findsOneWidget);
+        expect(find.text('Ajustar'), findsOneWidget);
+        await t.tap(find.text('Remover capa'));
+        await anda(t);
+        expect(await capa(), '');
+        await t.tap(find.text('Desfazer'));
+        await anda(t);
+        expect(await capa(), 'nao_existe.jpg');
+        // Desfazer continua valendo depois de sair da nota.
+        await t.longPressAt(Offset(tamanho.width / 2, 100));
+        await anda(t);
+        await t.tap(find.text('Remover capa'));
+        await t.pump(const Duration(milliseconds: 700));
+        Navigator.of(casa).pop();
+        await anda(t);
+        expect(await capa(), '');
+        await t.tap(find.text('Desfazer'));
+        await anda(t);
+        expect(await capa(), 'nao_existe.jpg');
+        semErro(t);
+        await fecha(t);
+      });
+
+      testWidgets('lista de compras pronta: celular $nome', (t) async {
+        await monta(t, comecou: true);
+        final casa = t.element(find.byType(TelaCasa));
+        final repo = ProviderScope.containerOf(casa).read(repoProvider);
+        abreModelos(casa);
+        await anda(t);
+        await t.tap(find.bySemanticsLabel(RegExp('^Lista de compras')));
+        await anda(t);
+        semErro(t);
+        final itens = find.byWidgetPredicate(
+          (w) => w is BlocoDeTexto && w.linha.bloco.tipo == TipoBloco.check,
+        );
+        String primeiro() =>
+            t.widget<BlocoDeTexto>(itens.first).linha.controle!.limpo;
+        expect(primeiro(), 'Banana');
+        expect(find.bySemanticsLabel('Apagar item'), findsNothing);
+        await t.tapAt(t.getCenter(itens.first));
+        await anda(t);
+        final x = t.getCenter(find.bySemanticsLabel('Apagar item'));
+        // Com o dedo no mesmo lugar, vai um por um.
+        await t.tapAt(x);
+        await anda(t);
+        expect(primeiro(), 'Tomate');
+        await t.tapAt(x);
+        await anda(t);
+        expect(primeiro(), 'Alface');
+        semErro(t);
+        Navigator.of(casa).pop();
+        await anda(t);
+        await t.runAsync(() async {
+          final n = (await repo.b.select(repo.b.notas).get()).singleWhere(
+            (n) => n.id != 'n',
+          );
+          expect(n.icone, 'compras');
+          expect(n.blocos.where((b) => b.tipo == TipoBloco.check).length, 9);
+        });
+        await fecha(t);
+      });
+
+      testWidgets('a foto do Perfil volta: celular $nome', (t) async {
+        await monta(t, comecou: true);
+        final ref = ProviderScope.containerOf(t.element(find.byType(TelaCasa)));
+        await t.tap(find.bySemanticsLabel('Calendário').last);
+        await anda(t);
+        final antes = t.state(find.byType(TelaCalendario));
+        await t.tap(find.bySemanticsLabel('Perfil').last);
+        await anda(t);
+        await t.tap(find.bySemanticsLabel('Voltar'));
+        await anda(t);
+        expect(ref.read(casaProvider).aba, Aba.calendario);
+        expect(t.state(find.byType(TelaCalendario)), same(antes));
+        await t.tap(find.bySemanticsLabel('Voltar pro Início'));
+        await anda(t);
+        await t.tap(find.bySemanticsLabel('Perfil').last);
+        await anda(t);
+        await t.tap(find.bySemanticsLabel('Voltar'));
+        await anda(t);
+        expect(ref.read(casaProvider).aba, Aba.inicio);
+        semErro(t);
+        await fecha(t);
+      });
+
+      testWidgets('cortar em cada formato: celular $nome', (t) async {
+        await monta(t, comecou: true);
+        final casa = t.element(find.byType(TelaCasa));
+        final pasta = Directory.systemTemp.createTempSync('deixa');
+        addTearDown(() => pasta.deleteSync(recursive: true));
+        final alvo = '${pasta.path}/foto.png';
+        await t.runAsync(() async {
+          final g = ui.PictureRecorder();
+          Canvas(g).drawPaint(Paint()..color = Paleta.blue500);
+          final i = await g.endRecording().toImage(300, 200);
+          final b = await i.toByteData(format: ui.ImageByteFormat.png);
+          await File(alvo).writeAsBytes(b!.buffer.asUint8List());
+        });
+        for (final corte in Corte.values) {
+          String? nova;
+          ajustaFoto(casa, alvo, corte).then((n) => nova = n);
+          await anda(t);
+          await t.tap(find.bySemanticsLabel('Girar'));
+          await anda(t);
+          if (corte == Corte.livre) {
+            for (final f in ['Em pé', 'Quadrada']) {
+              await t.tap(find.text(f));
+              await anda(t);
+            }
+          }
+          semErro(t);
+          await t.tap(find.text('Usar assim'));
+          for (var i = 0; i < 10 && nova == null; i++) {
+            await anda(t);
+          }
+          final a = Fotos.arquivo(nova!);
+          addTearDown(() => a.existsSync() ? a.deleteSync() : null);
+          await t.runAsync(() async {
+            final d = await ui.ImageDescriptor.encoded(
+              await ui.ImmutableBuffer.fromUint8List(a.readAsBytesSync()),
+            );
+            if (corte != Corte.capa) expect(d.width, d.height);
+            // Girada, a largura é a altura de antes.
+            expect(d.width, closeTo(200, 1));
+          });
+          await anda(t);
+        }
+        expect(File(alvo).existsSync(), isTrue);
         await fecha(t);
       });
 
@@ -678,6 +921,7 @@ void main() {
               fixada: false,
               capa: 'nao_existe.jpg',
               icone: '',
+              tema: '',
               criadaEm: DateTime.now(),
               mudouEm: DateTime.now(),
             ),

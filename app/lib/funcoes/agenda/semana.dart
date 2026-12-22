@@ -6,7 +6,6 @@ import '../../base/movimento.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/toque.dart';
 import '../../base/tema/tema.dart';
-import '../../dados/repositorio.dart';
 import '../inicio/estado.dart';
 import 'pontinhos.dart';
 

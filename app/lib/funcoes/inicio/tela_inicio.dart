@@ -497,6 +497,8 @@ class _ListaAgenda extends ConsumerWidget {
               titulo: 'Dia livre',
               texto: hoje
                   ? 'Nada marcado pra hoje. Toque no + pra criar um lembrete.'
+                  : dia.isBefore(soDia(DateTime.now()))
+                  ? 'Nada marcado.'
                   : 'Nada marcado. Toque no + pra criar um lembrete.',
             ),
           ),
@@ -552,10 +554,14 @@ class _ListaNotas extends ConsumerWidget {
                     icone: Duotone.nota,
                     titulo: todas.isEmpty
                         ? 'Nenhuma nota ainda'
-                        : 'Nada por aqui',
+                        : filtro == 'fixadas'
+                        ? 'Nenhuma nota fixada'
+                        : 'Nenhuma nota nessa categoria',
                     texto: todas.isEmpty
                         ? 'Toque no + e comece em branco ou com um modelo.'
-                        : 'Nenhuma nota com esse filtro.',
+                        : filtro == 'fixadas'
+                        ? 'Abra uma nota e toque no pino pra fixar.'
+                        : 'Toque no + pra criar a primeira.',
                   ),
                 ),
               ),

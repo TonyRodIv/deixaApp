@@ -12,7 +12,6 @@ import '../../base/frase/datas.dart';
 import '../../base/movimento.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/campo.dart';
-import '../../base/pecas/imagem.dart';
 import '../../base/pecas/painel.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/toque.dart';
@@ -205,7 +204,8 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
     }
     if (l.vazia) {
       return (
-        'E quando eu te lembro? Se não disser, ${r.resumo.toLowerCase()}.',
+        'Quando eu te lembro? Se não disser, '
+            '${r.resumo[0].toLowerCase()}${r.resumo.substring(1)}.',
         null,
       );
     }
@@ -407,15 +407,13 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
               scrollDirection: Axis.horizontal,
               itemCount: r.fotos.length,
               separatorBuilder: (_, _) => const SizedBox(width: 4),
-              itemBuilder: (_, i) => Stack(
-                children: [
-                  Foto(r.fotos[i], largura: 104, altura: 80, raio: Raios.lg),
-                  Positioned(
-                    right: 6,
-                    top: 6,
-                    child: TiraFoto(() => setState(() => r.fotos.removeAt(i))),
-                  ),
-                ],
+              itemBuilder: (_, i) => FotoQueAjusta(
+                r.fotos[i],
+                largura: 104,
+                altura: 80,
+                forma: Cantos.todos(Raios.lg),
+                aoTrocar: (n) => setState(() => r.trocaFoto(r.fotos[i], n)),
+                aoTirar: () => setState(() => r.fotos.removeAt(i)),
               ),
             ),
           ),
@@ -469,7 +467,7 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
                   const SizedBox(width: 8),
                   Pilula(
                     icone: LucideIcons.image,
-                    rotulo: 'Colocar foto',
+                    rotulo: 'Adicionar foto',
                     aoTocar: () async {
                       final f = await escolheFotos();
                       if (mounted) setState(() => r.fotos.addAll(f));

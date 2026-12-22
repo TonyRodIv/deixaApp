@@ -21,12 +21,15 @@ abstract final class Repeticao {
     return (int.parse(p[1]), p[2]);
   }
 
+  /// Já diz a janela no nome, então não leva a hora do lembrete.
+  static bool porHora(String regra) => _cada(regra)?.$2 == 'hora';
+
   static String nome(String regra, DateTime inicio) {
     final c = _cada(regra);
     if (c != null) {
       final (n, u) = c;
       return 'A cada $n $u${n > 1 ? 's' : ''}'
-          '${u == 'hora' ? ', das 8h às 22h' : ''}';
+          '${u == 'hora' ? ', das 08:00 às 22:00' : ''}';
     }
     final d = diaDaSemana(inicio);
     return switch (regra) {

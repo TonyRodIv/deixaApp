@@ -71,14 +71,14 @@ flutter build apk --build-name=$(dart run tool/versao.dart)
 
 ## Novidades
 
-Toda atualização entra em `app/lib/funcoes/perfil/novidades.dart`, no topo da lista. Um teste falha se a primeira versão de lá não for a de agora.
+Toda atualização entra em `app/lib/funcoes/perfil/novidades.dart`, no topo da lista. Um teste falha se a primeira versão de lá não for a atual.
 
 - Cada item diz o que mudou em uma ou duas frases, do jeito que a pessoa fala.
 - Se a novidade fica em alguma tela, ponha o atalho que leva até ela.
 - Se dá pra ver, ponha uma prévia. Use as peças do app, que nunca ficam velhas. Imagem só pro que mora fora dele, como widget.
 - Se é uma mudança, mostre o antes e o agora.
-- Ficam as 3 últimas versões, numa lista só, com a de agora em cima. As etiquetas do alto levam direto até cada uma. Entrou uma nova, sai a mais velha. Mora tudo no app, sem site: funciona sem internet.
-- Depois de atualizar, o Perfil mostra um cartão que leva até lá. Ele some ao abrir ou ao dispensar.
+- Ficam as 3 últimas versões, numa lista só, com a atual em cima. O título dela é "Versão 1.0.3 · Atual", e o das outras é só "Versão 1.0.2". As etiquetas do alto levam direto até cada uma. Entrou uma nova, sai a mais velha. Mora tudo no app, sem site: funciona sem internet.
+- Depois de atualizar, o Perfil mostra um cartão que leva até lá. Tocar nele abre as Novidades, e o X de dispensar só aparece depois de 20 segundos. Ele some ao abrir ou ao dispensar.
 - Imagem em webp, até uns 60 KB cada. Passou disso, troque por uma peça do app.
 
 ## Por baixo

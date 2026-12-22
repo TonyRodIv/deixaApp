@@ -216,16 +216,17 @@ class _TelaCalendarioState extends ConsumerState<TelaCalendario> {
             grupo: (dia, itens.isEmpty),
             sentido: _sentidoDoDia,
             sliver: itens.isEmpty
-                ? const SliverToBoxAdapter(
+                ? SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.only(top: 16),
+                      padding: const EdgeInsets.only(top: 16),
                       child: NaOnda(
                         0,
                         child: EstadoVazio(
                           icone: Duotone.agenda,
                           titulo: 'Dia livre',
-                          texto:
-                              'Nada marcado. Toque no + pra criar um lembrete.',
+                          texto: dia.isBefore(soDia(DateTime.now()))
+                              ? 'Nada marcado.'
+                              : 'Nada marcado. Toque no + pra criar um lembrete.',
                         ),
                       ),
                     ),
@@ -342,13 +343,14 @@ class _Dia extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final itens = ref.watch(agendaProvider(d));
+    final n = itens.where((i) => !i.feito && !i.feriado).length;
     return Toque(
       aoTocar: () => ref.read(casaProvider.notifier).dia(d),
       rotulo: [
         diaEMes(d),
         for (final i in itens)
           if (i.feriado) i.titulo,
-        if (itens.any((i) => !i.feito && !i.feriado)) 'com lembretes',
+        if (n > 0) n == 1 ? '1 lembrete' : '$n lembretes',
       ].join(', '),
       escolhido: ativo,
       child: FormaViva(

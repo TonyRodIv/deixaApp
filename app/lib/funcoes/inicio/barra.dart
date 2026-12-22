@@ -16,8 +16,8 @@ import 'estado.dart';
 
 /// Três lugares: ir e voltar, criar e perfil.
 ///
-/// O da esquerda é o Calendário no Início e a casinha fora dele. A foto é
-/// sempre o Perfil, mesmo com ele aberto.
+/// O da esquerda é o Calendário no Início e a casinha fora dele. A foto abre o
+/// Perfil e, com ele aberto, volta pra tela de antes.
 class BarraInferior extends ConsumerWidget {
   const BarraInferior({super.key});
 
@@ -48,7 +48,7 @@ class BarraInferior extends ConsumerWidget {
         aoCriar: () => nota
             ? abreModelos(context)
             : abreCriarRapido(context, dia: e.aba == Aba.perfil ? null : e.dia),
-        aoPerfil: () => casa.vai(Aba.perfil),
+        aoPerfil: casa.perfil,
       ),
     );
   }
@@ -72,10 +72,9 @@ class BarraDesenho extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.cores;
-    Widget botao(VoidCallback? acao, String rotulo, Widget w, {bool? aqui}) =>
-        acao == null
+    Widget botao(VoidCallback? acao, String rotulo, Widget w) => acao == null
         ? ExcludeSemantics(child: w)
-        : Toque(aoTocar: acao, rotulo: rotulo, escolhido: aqui, child: w);
+        : Toque(aoTocar: acao, rotulo: rotulo, child: w);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -94,7 +93,7 @@ class BarraDesenho extends ConsumerWidget {
                 emCasa ? LucideIcons.calendar_days : LucideIcons.house,
                 key: ValueKey(emCasa),
                 size: 20,
-                color: emCasa ? c.textSecondary : c.textPrimary,
+                color: c.textSecondary,
               ),
             ),
           ),
@@ -112,12 +111,11 @@ class BarraDesenho extends ConsumerWidget {
         ),
         botao(
           aoPerfil,
-          'Perfil',
+          noPerfil ? 'Voltar' : 'Perfil',
           SizedBox.square(
             dimension: 48,
             child: Avatar(ref.watch(ajustesProvider).value?.foto ?? ''),
           ),
-          aqui: noPerfil,
         ),
       ],
     );

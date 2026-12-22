@@ -38,7 +38,8 @@ String horaTexto(int minutos) =>
 String horaDe(DateTime d) => '${_2(d.hour)}:${_2(d.minute)}';
 
 String diaCurto(DateTime d) => maiuscula(diasCurtos[diaDaSemana(d)]);
-String diaEMes(DateTime d) => '${d.day} de ${meses[d.month - 1]}';
+String diaEMes(DateTime d) =>
+    '${d.day == 1 ? '1º' : d.day} de ${meses[d.month - 1]}';
 String diaEMesCurto(DateTime d) =>
     '${d.day} ${meses[d.month - 1].substring(0, 3)}';
 
@@ -81,6 +82,15 @@ String duracao(Duration d) {
   final r = m % 60;
   return r == 0 ? '${m ~/ 60} h' : '${m ~/ 60} h $r min';
 }
+
+/// "Faltam 45 min", "Falta 1 h 30 min". Quem manda é o primeiro número.
+String quantoFalta(Duration d) {
+  final t = duracao(d);
+  return '${t.startsWith('1 ') ? 'Falta' : 'Faltam'} $t';
+}
+
+/// "às 09:00", mas "à 01:00".
+String crase(int hora) => hora == 1 ? 'à' : 'às';
 
 String saudacao(DateTime d) => d.hour >= 5 && d.hour < 12
     ? 'Bom dia'

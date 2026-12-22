@@ -77,7 +77,10 @@ void main() {
       expect(t.getSize(find.text(nome)).width, lessThan(240));
       await mostra(t, tipo, 3);
       expect(find.text(nome), findsNothing);
-      expect(find.text('3 lembretes'), findsOneWidget);
+      expect(
+        find.text(tipo == TipoCaso.atrasado ? '3 atrasados' : '3 lembretes'),
+        findsOneWidget,
+      );
     });
   }
 }
