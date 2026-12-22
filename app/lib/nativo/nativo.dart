@@ -1,0 +1,180 @@
+import '../base/icones/duotone.g.dart';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+
+import '../base/movimento.dart';
+
+/// Compromisso do calendário do celular. O Deixa só lê.
+class EventoCelular {
+  EventoCelular(Map m)
+    : id = '${m['id']}',
+      titulo = m['titulo'] as String,
+      inicio = DateTime.fromMillisecondsSinceEpoch(m['inicio'] as int),
+      fim = DateTime.fromMillisecondsSinceEpoch(m['fim'] as int),
+      diaInteiro = m['diaInteiro'] as bool,
+      local = m['local'] as String? ?? '',
+      link = m['link'] as String? ?? '',
+      pessoas = [for (final p in m['pessoas'] as List? ?? const []) '$p'],
+      dono = m['dono'] as String? ?? '',
+      icone = null,
+      feriado = false,
+      nacional = false;
+
+  /// Data que vem do próprio app, sem passar pelo celular.
+  EventoCelular.feriado({
+    required this.id,
+    required this.titulo,
+    required DateTime dia,
+    required Duotone this.icone,
+    required this.nacional,
+  }) : inicio = dia,
+       fim = DateTime(dia.year, dia.month, dia.day + 1),
+       diaInteiro = true,
+       local = '',
+       link = '',
+       pessoas = const [],
+       dono = '',
+       feriado = true;
+
+  EventoCelular._comIcone(EventoCelular e, Duotone this.icone)
+    : id = e.id,
+      titulo = e.titulo,
+      inicio = e.inicio,
+      fim = e.fim,
+      diaInteiro = e.diaInteiro,
+      local = e.local,
+      link = e.link,
+      pessoas = e.pessoas,
+      dono = e.dono,
+      feriado = e.feriado,
+      nacional = e.nacional;
+
+  EventoCelular com(Duotone icone) => EventoCelular._comIcone(this, icone);
+
+  final String id;
+  final String titulo;
+  final DateTime inicio;
+  final DateTime fim;
+  final bool diaInteiro;
+  final String local;
+  final String link;
+  final List<String> pessoas;
+
+  /// Conta dona do calendário. Os de feriado do Google são assim:
+  /// `pt.brazilian#holiday@group.v.calendar.google.com`.
+  final String dono;
+  final Duotone? icone;
+
+  /// Veio da lista de datas do app.
+  final bool feriado;
+  final bool nacional;
+
+  static final _deFeriado = RegExp(r'^([a-z]{2})[\w-]*\.(\w+)#holiday@');
+  late final _partes = _deFeriado.firstMatch(dono);
+  String get lingua => _partes?[1] ?? '';
+  String get pais => _partes?[2] ?? '';
+}
+
+class Lugar {
+  const Lugar(this.nome, this.endereco, this.lat, this.lon);
+  final String nome;
+  final String endereco;
+  final double lat;
+  final double lon;
+}
+
+/// Ponte com o Android: alarmes, widgets, calendário, lugares e arquivos.
+/// No iOS ainda não existe, então tudo aqui responde vazio.
+abstract final class Nativo {
+  static const _canal = MethodChannel('deixa/nativo');
+  static final bool existe = Platform.isAndroid;
+
+  static Future<T?> _chama<T>(String metodo, [Object? args]) async {
+    if (!existe) return null;
+    try {
+      return await _canal.invokeMethod<T>(metodo, args);
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  /// Toque em aviso ou widget com o app aberto.
+  static void ouve(void Function(String destino) aoAbrir) =>
+      _canal.setMethodCallHandler((c) async {
+        if (c.method == 'abrir') aoAbrir(c.arguments as String);
+        if (c.method == 'pendentes') aoAbrir('pendentes');
+        if (c.method == 'economia') {
+          Movimento.economia = c.arguments as bool;
+        }
+      });
+
+  static Future<String?> destinoInicial() => _chama('destino');
+
+  /// Manda o retrato da agenda: agenda os alarmes e redesenha os widgets.
+  static Future<void> agenda(String json) => _chama('agenda', json);
+
+  /// O que foi concluído ou adiado fora do app.
+  static Future<String> pendentes() async =>
+      await _chama<String>('pendentes') ?? '[]';
+
+  static Future<void> paraDeTocar(String id) => _chama('para', id);
+
+  static Future<bool> tem(String permissao) async =>
+      await _chama<bool>('tem', permissao) ?? false;
+
+  /// avisos, calendario, local, chegada, exato, telaCheia
+  static Future<bool> pede(String permissao) async =>
+      await _chama<bool>('pede', permissao) ?? false;
+
+  static Future<List<EventoCelular>> eventos(DateTime de, DateTime ate) async {
+    final l = await _chama<List>('eventos', {
+      'de': de.millisecondsSinceEpoch,
+      'ate': ate.millisecondsSinceEpoch,
+    });
+    return [for (final e in l ?? const []) EventoCelular(e as Map)];
+  }
+
+  static Future<List<Lugar>> lugares(String texto) async {
+    final l = await _chama<List>('lugares', texto);
+    return [
+      for (final e in l ?? const [])
+        Lugar(e['nome'], e['endereco'], e['lat'], e['lon']),
+    ];
+  }
+
+  static Future<bool> abreRota(String nome, double? lat, double? lon) async =>
+      await _chama<bool>('rota', {'nome': nome, 'lat': lat, 'lon': lon}) ??
+      false;
+
+  static Future<bool> abreLink(String link) async =>
+      await _chama<bool>('link', link) ?? false;
+
+  /// A pessoa escolhe onde guardar. Devolve falso se desistiu.
+  static Future<bool> guarda(String nome, String tipo, Uint8List bytes) async =>
+      await _chama<bool>('guarda', {
+        'nome': nome,
+        'tipo': tipo,
+        'bytes': bytes,
+      }) ??
+      false;
+
+  static Future<List<(String, Uint8List)>> escolheArquivos(
+    List<String> tipos,
+  ) async {
+    final l = await _chama<List>('escolhe', tipos);
+    return [
+      for (final e in l ?? const [])
+        (e['nome'] as String, e['bytes'] as Uint8List),
+    ];
+  }
+
+  /// Pede pro celular pôr um widget na tela inicial. Falso se ele não deixa.
+  static Future<bool> fixaWidget(String tipo) async =>
+      await _chama<bool>('fixaWidget', tipo) ?? false;
+
+  static Future<bool> poucaBateria() async =>
+      await _chama<bool>('economia') ?? false;
+}

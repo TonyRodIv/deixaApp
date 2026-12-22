@@ -1,0 +1,543 @@
+import 'dart:math';
+import 'dart:ui' show lerpDouble;
+
+import 'package:flutter/physics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../base/cantos/cantos.dart';
+import '../../base/frase/datas.dart';
+import '../../base/movimento.dart';
+import '../../base/pecas/botoes.dart';
+import '../../base/pecas/campo.dart';
+import '../../base/pecas/imagem.dart';
+import '../../base/pecas/painel.dart';
+import '../../base/pecas/forma_viva.dart';
+import '../../base/pecas/toque.dart';
+import '../../base/pecas/transicoes.dart';
+import '../../base/rota.dart';
+import '../../base/tema/tema.dart';
+import 'campos.dart';
+import 'confirmar.dart';
+import 'detalhado.dart';
+import 'escolhe_icone.dart';
+import 'fotos_lembrete.dart';
+import 'rascunho.dart';
+
+/// Etapa 1: escreve a frase, o app marca o dia e a hora.
+Future<void> abreCriarRapido(
+  BuildContext context, {
+  DateTime? dia,
+  String frase = '',
+  String? notaId,
+}) {
+  FocusManager.instance.primaryFocus?.unfocus();
+  final subiu = ValueNotifier(0.0);
+  return Navigator.of(context).push(
+    RotaDeixa<void>(
+      Chegada.painelBaixo,
+      (_) => CriarRapido(
+        Rascunho(frase: frase, dia: dia, notaId: notaId),
+        subiu: subiu,
+      ),
+      subiu: subiu,
+    ),
+  );
+}
+
+/// Etapas 1 e 2 num painel só. Puxar pra cima faz ele crescer com o dedo: a
+/// frase fica no lugar, os atalhos somem e os campos aparecem.
+class CriarRapido extends ConsumerStatefulWidget {
+  const CriarRapido(this.r, {super.key, required this.subiu});
+  final Rascunho r;
+  final ValueNotifier<double> subiu;
+
+  @override
+  ConsumerState<CriarRapido> createState() => _CriarRapidoState();
+}
+
+class _CriarRapidoState extends ConsumerState<CriarRapido>
+    with SingleTickerProviderStateMixin {
+  late final _frase = ControleFrase(text: widget.r.frase)
+    ..marcas = widget.r.leitura.marcas;
+  final _foco = FocusNode();
+  late final AnimationController _sobe = AnimationController(vsync: this)
+    ..addListener(() => widget.subiu.value = _sobe.value);
+
+  /// Quanto ainda dá pra crescer, em pontos: o painel anda junto com o dedo.
+  double _curso = 400;
+
+  /// O teclado que estava aberto quando começou a crescer. O espaço dele some
+  /// aos poucos, senão o painel afunda no meio do caminho.
+  double _teclado = 0;
+  double _comecou = 0;
+  bool _puxando = false;
+  Campo? _campo;
+
+  Rascunho get r => widget.r;
+
+  @override
+  void dispose() {
+    _sobe.dispose();
+    _frase.dispose();
+    _foco.dispose();
+    super.dispose();
+  }
+
+  void _digitou(String t) {
+    setState(() {
+      r.le(t);
+      _frase.marcas = r.leitura.marcas;
+    });
+  }
+
+  void _emenda(String t) {
+    final novo = '${_frase.text.trimRight()} $t'.trimLeft();
+    _frase.value = TextEditingValue(
+      text: novo,
+      selection: TextSelection.collapsed(offset: novo.length),
+    );
+    _digitou(novo);
+  }
+
+  void _revisa() {
+    if (!r.podeSalvar) {
+      _foco.requestFocus();
+      return;
+    }
+    Navigator.of(
+      context,
+    ).pushReplacement(RotaDeixa<void>(Chegada.folha, (_) => TelaConfirmar(r)));
+  }
+
+  void _expande([Campo? campo]) {
+    setState(() => _campo = campo);
+    _vai(1);
+  }
+
+  void _vai(double alvo, [double velocidade = 0]) {
+    if (alvo == 1 && _sobe.value < 1) {
+      _teclado = MediaQuery.viewInsetsOf(context).bottom;
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
+    if (Movimento.parado(context)) {
+      _sobe.value = alvo;
+      return;
+    }
+    _sobe.animateWith(
+      SpringSimulation(
+        Molas.expandir,
+        _sobe.value,
+        alvo,
+        -velocidade / _curso,
+        snapToEnd: true,
+      ),
+    );
+  }
+
+  double get _altura => context.size?.height ?? 600;
+
+  void _comeca() {
+    _sobe.stop();
+    _comecou = _sobe.value;
+  }
+
+  void _anda(double d) {
+    final rota = RotaDeixa.de(context);
+    if (rota == null) return;
+    if (rota.aberta && (d < 0 || _sobe.value > 0)) {
+      _sobe.value -= d / _curso;
+    } else if (_comecou == 0) {
+      rota.arrasta(d / _altura);
+    }
+  }
+
+  /// Um puxão curto já basta: o painel vai pro lado que o dedo queria.
+  void _larga(double v) {
+    final rota = RotaDeixa.de(context);
+    if (rota == null) return;
+    if (_sobe.value == 0) {
+      if (_comecou == 0) rota.solta(v / _altura);
+      return;
+    }
+    final cresce = v.abs() > 150
+        ? v < 0
+        : _comecou < .5
+        ? _sobe.value > .08
+        : _sobe.value > .85;
+    _vai(cresce ? 1 : 0, v);
+  }
+
+  /// A lista rola primeiro. No começo dela, puxar pra baixo recolhe.
+  bool _rolou(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    switch (n) {
+      case OverscrollNotification(dragDetails: final _?):
+        if (_puxando || n.overscroll < 0) {
+          if (!_puxando) _comeca();
+          _puxando = true;
+          _anda(-n.overscroll);
+        }
+      case ScrollUpdateNotification(dragDetails: final _?) when _puxando:
+        _anda(-(n.scrollDelta ?? 0));
+      case ScrollEndNotification() when _puxando:
+        _puxando = false;
+        _larga(n.dragDetails?.primaryVelocity ?? 0);
+      default:
+    }
+    return false;
+  }
+
+  /// O app responde ao que falta, em vez de reclamar.
+  (String, VoidCallback?) get _resposta {
+    final l = r.leitura;
+    if (_frase.text.trim().isEmpty) {
+      return ('Escreva como você fala. Ex.: Ligar pra Ana amanhã 9h', null);
+    }
+    if (l.passou) {
+      return ('Hoje às ${l.horaTexto} já passou. Vou deixar pra amanhã.', null);
+    }
+    if (r.titulo.isEmpty) return ('Do que você quer lembrar?', null);
+    if (r.temDia && r.temHora) {
+      return ('Dia e hora reconhecidos. Puxe pra cima pra ver tudo.', null);
+    }
+    if (l.vazia) {
+      return (
+        'E quando eu te lembro? Se não disser, ${r.resumo.toLowerCase()}.',
+        null,
+      );
+    }
+    return ('A que horas? Se não disser, às ${horaTexto(r.hora)}.', null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    final tela = MediaQuery.sizeOf(context).height;
+    final base = MediaQuery.viewPaddingOf(context).bottom;
+    final aberto = MediaQuery.viewInsetsOf(context).bottom;
+    final teto = tela - RotaDeixa.topoDoPainel(context);
+    final anima = RotaDeixa.de(context)?.animation ?? kAlwaysCompleteAnimation;
+    final rapido = _rapido(context);
+    final corpo = NotificationListener<ScrollNotification>(
+      onNotification: _rolou,
+      child: ListView(
+        physics: const ClampingScrollPhysics(),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.only(top: 16, bottom: 12),
+        children: [
+          CorpoLembrete(r, aberto: _campo, aoMudar: () => setState(() {})),
+        ],
+      ),
+    );
+    return AnimatedBuilder(
+      animation: _sobe,
+      builder: (context, _) {
+        final t = _sobe.value;
+        final teclado = max(aberto, _teclado * (1 - t));
+        // O que sobra pra frase, com o teclado aberto e a letra grande.
+        final escala = MediaQuery.textScalerOf(context).scale(1);
+        final sobra =
+            teto -
+            max(teclado, base) -
+            lerpDouble(150 + (r.fotos.isEmpty ? 0 : 92), 260, t)! * escala;
+        return AnnotatedRegion(
+          value: SystemUiOverlayStyle.light,
+          child: Stack(
+            alignment: Alignment.bottomCenter,
+            children: [
+              Veu(.45 * (1 - t)),
+              SlideTransition(
+                position: anima.drive(
+                  Tween(begin: const Offset(0, 1), end: Offset.zero),
+                ),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onVerticalDragStart: (_) => _comeca(),
+                  onVerticalDragUpdate: (d) => _anda(d.primaryDelta!),
+                  onVerticalDragEnd: (d) => _larga(d.primaryVelocity!),
+                  child: Container(
+                    width: double.infinity,
+                    constraints: BoxConstraints(maxHeight: teto),
+                    clipBehavior: Clip.antiAlias,
+                    decoration: ShapeDecoration(
+                      color: c.surfaceCard,
+                      shape: Cantos.painel,
+                    ),
+                    padding: EdgeInsets.only(
+                      left: 24,
+                      right: 24,
+                      bottom: max(teclado, base) + 16,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Semantics(
+                          button: true,
+                          label: t < .5 ? 'Ver tudo' : 'Mostrar menos',
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => t < .5 ? _expande() : _vai(0),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 14),
+                              child: Center(child: Alca()),
+                            ),
+                          ),
+                        ),
+                        _Abre(
+                          t,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 2, bottom: 16),
+                            child: CabecalhoPainel(
+                              'Novo lembrete',
+                              fim: BotaoDoIcone(
+                                icone: r.icone,
+                                titulo: r.titulo,
+                                aoEscolher: (i) => setState(() => r.icone = i),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Container(
+                          constraints: BoxConstraints(
+                            minHeight: 56 * t,
+                            maxHeight: max(56, sobra),
+                          ),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16 * t,
+                            vertical: 14 * t,
+                          ),
+                          decoration: ShapeDecoration(
+                            color: c.surfaceContainer.withValues(alpha: t),
+                            shape: Cantos.todos(Raios.lg),
+                          ),
+                          child: SingleChildScrollView(
+                            child: CampoFrase(
+                              controle: _frase,
+                              foco: _foco,
+                              abreTeclado: true,
+                              dica: 'Ligar pra Ana amanhã 9h',
+                              estilo: Textos.campoPrincipal.copyWith(
+                                color: c.textPrimary,
+                                fontSize: lerpDouble(24, 20, t),
+                                height: 1.4,
+                              ),
+                              aoMudar: _digitou,
+                              aoEnviar: (_) => _revisa(),
+                            ),
+                          ),
+                        ),
+                        _Abre(1 - t, child: rapido),
+                        if (t > 0)
+                          Flexible(
+                            child: LayoutBuilder(
+                              builder: (_, lados) {
+                                final cabe = lados.maxHeight;
+                                if (t < .5) _curso = max(160, cabe);
+                                return SizedBox(
+                                  height: cabe * t,
+                                  child: ClipRect(
+                                    child: OverflowBox(
+                                      alignment: Alignment.topCenter,
+                                      minHeight: cabe,
+                                      maxHeight: cabe,
+                                      child: Opacity(
+                                        opacity: ((t - .2) / .6).clamp(0, 1),
+                                        child: corpo,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        _Abre(
+                          t,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: RodapeLembrete(
+                              r,
+                              'Revisar lembrete',
+                              aoTocar: _revisaDoAlto,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _revisaDoAlto() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    await revisaLembrete(context, r);
+    // Voltou pra ajustar: a frase da revisão pode ter mudado.
+    if (mounted) setState(() {});
+  }
+
+  /// O que só existe no painel pequeno.
+  Widget _rapido(BuildContext context) {
+    final c = context.cores;
+    final l = r.leitura;
+    final atalhos = [
+      if (_frase.text.trim().isNotEmpty && !l.passou) ...[
+        if (l.dia == null) ...['hoje', 'amanhã'],
+        if (l.hora == null) ...['às 9h', 'às 14h', 'às 18h'],
+      ],
+    ];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Aparece(
+          se: r.fotos.isNotEmpty,
+          vao: 12,
+          child: SizedBox(
+            height: 80,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: r.fotos.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 4),
+              itemBuilder: (_, i) => Stack(
+                children: [
+                  Foto(r.fotos[i], largura: 104, altura: 80, raio: Raios.lg),
+                  Positioned(
+                    right: 6,
+                    top: 6,
+                    child: TiraFoto(() => setState(() => r.fotos.removeAt(i))),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            _resposta.$1,
+            style: Textos.apoioTexto.copyWith(color: c.textSecondary),
+          ),
+        ),
+        Aparece(
+          se: atalhos.isNotEmpty,
+          vao: 10,
+          child: SizedBox(
+            height: 38,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: atalhos.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 6),
+              itemBuilder: (_, i) => _Atalho(
+                atalhos[i],
+                hora: atalhos[i].startsWith('às'),
+                aoTocar: () => _emenda(atalhos[i]),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Pilula(
+                      icone: LucideIcons.repeat,
+                      texto: r.repetir.isEmpty ? 'Repetir' : r.repetirNome,
+                      aoTocar: () => _expande(Campo.repetir),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Pilula(
+                      icone: LucideIcons.map_pin,
+                      texto: r.local.isEmpty ? 'Local' : r.local,
+                      aoTocar: () => _expande(Campo.local),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Pilula(
+                    icone: LucideIcons.image,
+                    rotulo: 'Colocar foto',
+                    aoTocar: () async {
+                      final f = await escolheFotos();
+                      if (mounted) setState(() => r.fotos.addAll(f));
+                      _foco.requestFocus();
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            BotaoIcone(
+              LucideIcons.arrow_right,
+              rotulo: 'Revisar lembrete',
+              largura: 64,
+              fundo: c.accentPrimary,
+              cor: c.accentOnPrimary,
+              forma: const Quatro.todos(23),
+              aoTocar: r.podeSalvar ? _revisa : null,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Pedaço que abre e fecha junto com o painel. Fechado, sai da tela.
+class _Abre extends StatelessWidget {
+  const _Abre(this.quanto, {required this.child});
+  final double quanto;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => quanto <= 0
+      ? const SizedBox.shrink()
+      : ClipRect(
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: quanto,
+            child: Opacity(
+              opacity: (quanto * 1.6 - .6).clamp(0, 1),
+              child: child,
+            ),
+          ),
+        );
+}
+
+class _Atalho extends StatelessWidget {
+  const _Atalho(this.texto, {required this.hora, required this.aoTocar});
+  final String texto;
+  final bool hora;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) => Toque(
+    aoTocar: aoTocar,
+    rotulo: texto,
+    child: FormaViva(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      alinha: Alignment.center,
+      cor: hora ? Paleta.orange200 : Paleta.blue200,
+      cantos: const Quatro.todos(20),
+      child: Text(
+        texto,
+        style: Textos.botaoRotulo.copyWith(
+          color: hora ? Paleta.orange900 : Paleta.blue900,
+        ),
+      ),
+    ),
+  );
+}

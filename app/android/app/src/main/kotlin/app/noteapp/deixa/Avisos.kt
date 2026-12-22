@@ -1,0 +1,253 @@
+package app.noteapp.deixa
+
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import org.json.JSONObject
+import java.util.Calendar
+
+/**
+ * Marca no Android só os próximos alarmes. Cada um que toca chama o seguinte,
+ * então a agenda inteira cabe sem chegar no limite de 500 do sistema.
+ */
+object Alarmes {
+    private const val QUANTOS = 40
+    private const val PREFS = "alarmes"
+
+    private fun intencao(c: Context, tipo: String, chave: String) =
+        Intent(c, Receptor::class.java).setAction(tipo).setData(Uri.parse("deixa://$tipo/${Uri.encode(chave)}"))
+
+    private fun pendente(c: Context, i: Intent, criar: Boolean = true): PendingIntent? =
+        PendingIntent.getBroadcast(
+            c, 0, i,
+            PendingIntent.FLAG_IMMUTABLE or
+                if (criar) PendingIntent.FLAG_UPDATE_CURRENT else PendingIntent.FLAG_NO_CREATE,
+        )
+
+    fun exato(c: Context): Boolean {
+        val a = c.getSystemService(AlarmManager::class.java)
+        return Build.VERSION.SDK_INT < 31 || a.canScheduleExactAlarms()
+    }
+
+    fun marca(c: Context) {
+        val r = Retrato.le(c)
+        val am = c.getSystemService(AlarmManager::class.java)
+        val prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        for (k in prefs.getStringSet("marcados", emptySet())!!) {
+            pendente(c, intencao(c, "tocar", k), criar = false)?.let { am.cancel(it); it.cancel() }
+        }
+        val agora = System.currentTimeMillis()
+        val marcados = mutableSetOf<String>()
+
+        fun poe(ms: Long, p: PendingIntent) {
+            if (exato(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, p)
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, p)
+        }
+
+        if (r.avisos) {
+            r.itens.asSequence()
+                .filter { !it.feito && !it.evento && it.avisar >= 0 }
+                .map { it to it.quando - it.avisar * 60_000L }
+                .filter { it.second > agora }
+                .sortedBy { it.second }.take(QUANTOS)
+                .forEach { (i, ms) ->
+                    marcados += i.chave
+                    poe(ms, pendente(c, intencao(c, "tocar", i.chave))!!)
+                }
+        }
+        prefs.edit().putStringSet("marcados", marcados).apply()
+
+        val resumo = pendente(c, intencao(c, "resumo", "dia"))!!
+        val vez = proximoResumo(r, agora)
+        if (vez == null) am.cancel(resumo) else poe(vez, resumo)
+
+        // Os widgets mudam quando a vez de alguém passa e na virada do dia.
+        val meiaNoite = Dias.soma(Dias.zera(Dias.hoje()), 1).timeInMillis + 1000
+        val troca = minOf(meiaNoite, r.proximo(agora)?.quando?.plus(1000) ?: Long.MAX_VALUE)
+        am.set(AlarmManager.RTC, troca, pendente(c, intencao(c, "widgets", "vez"))!!)
+    }
+
+    private fun proximoResumo(r: Retrato, agora: Long): Long? {
+        val s = r.resumo
+        if (!s.optBoolean("ligado")) return null
+        val dias = s.optJSONArray("dias") ?: return null
+        val quais = (0 until dias.length()).map { dias.getInt(it) }
+        val h = s.optInt("hora", 540)
+        return (0..7).map { Dias.soma(Dias.zera(Dias.hoje()), it) }
+            .filter { it[Calendar.DAY_OF_WEEK] - 1 in quais }
+            .map { it.apply { set(Calendar.HOUR_OF_DAY, h / 60); set(Calendar.MINUTE, h % 60) }.timeInMillis }
+            .firstOrNull { it > agora }
+    }
+
+    /** Clique num aviso ou widget que muda alguma coisa. */
+    fun acao(c: Context, tipo: String, id: String, quando: Long): PendingIntent =
+        pendente(c, intencao(c, tipo, "$id@$quando"))!!
+}
+
+object Avisos {
+    private const val LEMBRETES = "lembretes"
+    private const val RESUMO = "resumo"
+
+    private fun canais(c: Context) {
+        if (Build.VERSION.SDK_INT < 26) return
+        val m = c.getSystemService(NotificationManager::class.java)
+        m.createNotificationChannel(
+            NotificationChannel(LEMBRETES, "Lembretes", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Toca na hora que você marcou"
+                enableVibration(true)
+                lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+            },
+        )
+        m.createNotificationChannel(
+            NotificationChannel(RESUMO, "Resumo do dia", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "O que tem pra hoje, de manhã"
+            },
+        )
+    }
+
+    fun pode(c: Context) = NotificationManagerCompat.from(c).areNotificationsEnabled()
+
+    fun abre(c: Context, destino: String): PendingIntent = PendingIntent.getActivity(
+        c, 0,
+        Intent(c, MainActivity::class.java).setAction(Intent.ACTION_VIEW)
+            .setData(Uri.parse("deixa://abrir/${Uri.encode(destino)}"))
+            .putExtra("destino", destino)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    private fun mostra(c: Context, etiqueta: String, n: Notification) {
+        if (!pode(c)) return
+        try {
+            NotificationManagerCompat.from(c).notify(etiqueta, 1, n)
+        } catch (_: SecurityException) {
+            // Tiraram a permissão entre a conferência e agora.
+        }
+    }
+
+    fun toca(c: Context, i: Item, chegou: Boolean = false) {
+        canais(c)
+        val falta = i.quando - System.currentTimeMillis()
+        val titulo = if (!chegou && falta > 60_000) "${i.titulo} em ${Dias.falta(falta)}" else i.titulo
+        val texto = when {
+            chegou -> "Você chegou em ${i.local}"
+            i.local.isNotEmpty() -> "${Dias.hora(i.quando)} · ${i.local}"
+            else -> Dias.hora(i.quando)
+        }
+        val b = NotificationCompat.Builder(c, LEMBRETES)
+            .setSmallIcon(R.drawable.ic_aviso)
+            .setContentTitle(titulo).setContentText(texto)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setAutoCancel(true)
+            .setContentIntent(abre(c, "lembrete:${i.chave}"))
+            .addAction(0, "Concluir", Alarmes.acao(c, "concluir", i.id, i.quando))
+            .addAction(0, "Adiar 10 min", Alarmes.acao(c, "adiar", i.id, i.quando))
+        // Com a tela apagada abre o lembrete tocando. Em uso, vira só o aviso.
+        if (!chegou) b.setFullScreenIntent(abre(c, "tocando:${i.chave}"), true)
+        mostra(c, i.chave, b.build())
+    }
+
+    fun resumo(c: Context) {
+        val r = Retrato.le(c)
+        val s = r.resumo
+        val agora = System.currentTimeMillis()
+        val hoje = r.doDia(Dias.hoje()).filter { !it.feito && !it.diaInteiro }
+        val linhas = mutableListOf<String>()
+        if (s.optBoolean("lembretes", true)) {
+            linhas += when (hoje.size) {
+                0 -> "Hoje seu dia está livre."
+                1 -> "Hoje tem 1 lembrete, às ${Dias.hora(hoje[0].quando)}."
+                else -> "Hoje são ${hoje.size} lembretes." +
+                    (hoje.firstOrNull { it.quando > agora }
+                        ?.let { " O próximo é às ${Dias.hora(it.quando)}." } ?: "")
+            }
+        }
+        if (s.optBoolean("atrasados", true)) {
+            val n = r.atrasados(Dias.zera(Dias.hoje()).timeInMillis)
+            if (n > 0) linhas += if (n == 1) "Ficou 1 atrasado." else "Ficaram $n atrasados."
+        }
+        if (s.optBoolean("notas")) {
+            val f = r.notas.filter { it.optBoolean("fixada") }.map { it.getString("titulo") }
+            if (f.isNotEmpty()) linhas += "Notas fixadas: ${f.take(3).joinToString(", ")}."
+        }
+        if (linhas.isEmpty()) return
+        canais(c)
+        val oi = Dias.saudacao(Dias.hoje())
+        val texto = linhas.joinToString(" ")
+        mostra(
+            c, "resumo",
+            NotificationCompat.Builder(c, RESUMO)
+                .setSmallIcon(R.drawable.ic_aviso)
+                .setContentTitle(if (r.nome.isEmpty()) oi else "$oi, ${r.nome}")
+                .setContentText(texto)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
+                .setAutoCancel(true)
+                .setContentIntent(abre(c, "agenda"))
+                .build(),
+        )
+    }
+
+    /** Some com os avisos do lembrete, de qualquer vez. */
+    fun para(c: Context, id: String) {
+        val m = c.getSystemService(NotificationManager::class.java)
+        m.activeNotifications.filter { it.tag?.startsWith("$id@") == true }
+            .forEach { m.cancel(it.tag, it.id) }
+    }
+}
+
+/** Alarmes, botões dos avisos e dos widgets, e o celular ligando. */
+class Receptor : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        val chave = i.data?.lastPathSegment ?: ""
+        val id = chave.substringBeforeLast('@')
+        val quando = chave.substringAfterLast('@', "0").toLongOrNull() ?: 0
+        when (i.action) {
+            "tocar" -> Retrato.le(c).let { r ->
+                if (r.avisos) r.acha(id, quando)?.takeIf { !it.feito }?.let { Avisos.toca(c, it) }
+            }
+            "resumo" -> Avisos.resumo(c)
+            "concluir", "desfazer", "adiar" -> {
+                val a = JSONObject().put("id", id).put("quando", quando).put("acao", i.action)
+                if (i.action == "adiar") {
+                    val m = System.currentTimeMillis() + 10 * 60_000
+                    a.put("novo", m - m % 60_000)
+                }
+                Retrato.anota(c, a)
+                Avisos.para(c, id)
+                MainActivity.avisaPendentes()
+            }
+        }
+        Alarmes.marca(c)
+        Widgets.atualiza(c)
+    }
+}
+
+/** O Android esquece os alarmes ao reiniciar ou trocar a hora. */
+class Religa : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        when (i.action) {
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> {
+                Alarmes.marca(c)
+                Chegadas.marca(c)
+                Widgets.atualiza(c)
+            }
+        }
+    }
+}
+
+fun temPermissao(c: Context, p: String) =
+    ContextCompat.checkSelfPermission(c, p) == android.content.pm.PackageManager.PERMISSION_GRANTED

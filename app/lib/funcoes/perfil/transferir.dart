@@ -1,0 +1,261 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../base/movimento.dart';
+import '../../base/pecas/aviso.dart';
+import '../../base/pecas/botoes.dart';
+import '../../base/pecas/linhas.dart';
+import '../../base/pecas/painel.dart';
+import '../../base/rota.dart';
+import '../../base/tema/tema.dart';
+import '../../dados/repositorio.dart';
+import '../../dados/transferir.dart';
+import '../../nativo/nativo.dart';
+import 'conta.dart' show contagem;
+
+Future<void> abreImportar(BuildContext context, {bool copia = false}) =>
+    abre(context, Chegada.painelAlto, (_) => _Importar(copia ? 2 : 0));
+
+Future<void> abreExportar(BuildContext context) =>
+    abre(context, Chegada.painelAlto, (_) => const _Exportar());
+
+class _Importar extends ConsumerStatefulWidget {
+  const _Importar(this.origem);
+  final int origem;
+
+  @override
+  ConsumerState<_Importar> createState() => _ImportarState();
+}
+
+class _ImportarState extends ConsumerState<_Importar> {
+  late int _origem = widget.origem;
+  bool _fotos = true;
+  bool _lendo = false;
+
+  Future<void> _escolhe() async {
+    final l = await Nativo.escolheArquivos(
+      _origem == 1
+          ? ['text/*', 'application/zip', 'application/octet-stream']
+          : ['application/zip', 'application/json', 'application/octet-stream'],
+    );
+    if (l.isEmpty || !mounted) return;
+    setState(() => _lendo = true);
+    String fala;
+    try {
+      final t = leArquivos(l);
+      if (t.vazio) {
+        fala = 'Não achei nenhuma nota nesse arquivo';
+      } else {
+        final (n, m) = await guardaTrazido(
+          ref.read(repoProvider),
+          t,
+          fotos: _fotos,
+          minhas: ref.read(notasProvider).value ?? const [],
+          meus: ref.read(lembretesProvider).value ?? const [],
+        );
+        fala = n + m == 0
+            ? 'Você já tinha tudo que está nesse arquivo'
+            : m == 0
+            ? (n == 1 ? 'Entrou 1 nota' : 'Entraram $n notas')
+            : 'Entraram ${contagem(n, m)}';
+        if (n + m > 0) Vibra.sucesso();
+      }
+    } on Exception {
+      fala = 'Não consegui ler esse arquivo';
+    }
+    if (!mounted) return;
+    setState(() => _lendo = false);
+    Aviso.mostra(context, fala);
+  }
+
+  @override
+  Widget build(BuildContext context) => PainelAlto(
+    titulo: 'Importar notas',
+    rodape: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'Nada é apagado. As notas entram junto das suas',
+          textAlign: TextAlign.center,
+          style: Textos.apoioTexto.copyWith(color: context.cores.textSecondary),
+        ),
+        const SizedBox(height: 10),
+        BotaoLargo(
+          _lendo ? 'Trazendo…' : 'Escolher arquivo',
+          aoTocar: _lendo ? null : _escolhe,
+        ),
+      ],
+    ),
+    filhos: [
+      Secao(
+        'De onde vêm',
+        child: ListaOpcoes<int>(
+          grupo: true,
+          opcoes: const [
+            Opcao(
+              0,
+              'Google Keep',
+              apoio: 'O arquivo que o Google Takeout gera',
+              icone: LucideIcons.lightbulb,
+            ),
+            Opcao(
+              1,
+              'Markdown ou texto',
+              apoio: 'Um ou mais arquivos',
+              icone: LucideIcons.code,
+            ),
+            Opcao(
+              2,
+              'Cópia do Deixa',
+              apoio: 'O que você exportou daqui',
+              icone: LucideIcons.file,
+            ),
+          ],
+          atual: _origem,
+          aoEscolher: (v) => setState(() => _origem = v),
+        ),
+      ),
+      const SizedBox(height: 16),
+      GrupoLinhas([
+        (f) => LinhaAjuste(
+          forma: f,
+          icone: LucideIcons.image,
+          titulo: 'Trazer as fotos também',
+          aoTocar: () => setState(() => _fotos = !_fotos),
+          fim: Interruptor(
+            ligado: _fotos,
+            rotulo: 'Trazer as fotos também',
+            aoMudar: (v) => setState(() => _fotos = v),
+          ),
+        ),
+      ]),
+    ],
+  );
+}
+
+class _Exportar extends ConsumerStatefulWidget {
+  const _Exportar();
+
+  @override
+  ConsumerState<_Exportar> createState() => _ExportarState();
+}
+
+class _ExportarState extends ConsumerState<_Exportar> {
+  String _oque = 'tudo';
+  Formato _formato = Formato.pdf;
+  bool _fotos = true;
+  bool _fazendo = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final notas = _oque == 'lembretes'
+        ? const <Nota>[]
+        : ref.watch(notasProvider).value ?? const <Nota>[];
+    final lembretes = _oque == 'notas'
+        ? const <Lembrete>[]
+        : ref.watch(lembretesProvider).value ?? const <Lembrete>[];
+    final vazio = notas.isEmpty && lembretes.isEmpty;
+
+    Future<void> vai() async {
+      setState(() => _fazendo = true);
+      var ok = false;
+      String? erro;
+      try {
+        final f = await exporta(
+          formato: _formato,
+          notas: notas,
+          lembretes: lembretes,
+          fotos: _fotos,
+        );
+        ok = await Nativo.guarda(f.nome, f.tipo, f.bytes);
+      } on Exception {
+        erro = 'Não consegui montar o arquivo';
+      }
+      if (!context.mounted) return;
+      setState(() => _fazendo = false);
+      if (ok) Vibra.sucesso();
+      if (ok || erro != null) Aviso.mostra(context, erro ?? 'Arquivo salvo');
+    }
+
+    return PainelAlto(
+      titulo: 'Exportar notas',
+      rodape: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            vazio
+                ? 'Ainda não tem nada pra exportar'
+                : contagem(notas.length, lembretes.length),
+            style: Textos.apoioTexto.copyWith(
+              color: context.cores.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          BotaoLargo(
+            _fazendo ? 'Montando…' : 'Exportar',
+            aoTocar: _fazendo || vazio ? null : vai,
+          ),
+        ],
+      ),
+      filhos: [
+        Secao(
+          'O que exportar',
+          child: GrupoConectado<String>(
+            partes: const [
+              Parte('tudo', texto: 'Tudo'),
+              Parte('notas', texto: 'Notas'),
+              Parte('lembretes', texto: 'Lembretes'),
+            ],
+            ativo: (v) => v == _oque,
+            aoEscolher: (v) => setState(() => _oque = v),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Secao(
+          'Formato',
+          child: ListaOpcoes<Formato>(
+            grupo: true,
+            opcoes: const [
+              Opcao(
+                Formato.pdf,
+                'PDF',
+                apoio: 'Pra ler e imprimir',
+                icone: LucideIcons.file_text,
+              ),
+              Opcao(
+                Formato.markdown,
+                'Markdown',
+                apoio: 'Pra outro app, ou pra trazer de volta',
+                icone: LucideIcons.code,
+              ),
+              Opcao(
+                Formato.texto,
+                'Texto simples',
+                apoio: 'Só o texto, sem formatação',
+                icone: LucideIcons.text_align_start,
+              ),
+            ],
+            atual: _formato,
+            aoEscolher: (v) => setState(() => _formato = v),
+          ),
+        ),
+        const SizedBox(height: 16),
+        if (_formato != Formato.texto)
+          GrupoLinhas([
+            (f) => LinhaAjuste(
+              forma: f,
+              icone: LucideIcons.image,
+              titulo: 'Incluir fotos',
+              aoTocar: () => setState(() => _fotos = !_fotos),
+              fim: Interruptor(
+                ligado: _fotos,
+                rotulo: 'Incluir fotos',
+                aoMudar: (v) => setState(() => _fotos = v),
+              ),
+            ),
+          ]),
+      ],
+    );
+  }
+}

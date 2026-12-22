@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- De docs/marca. A parte que aparece no celular são os 72 do meio. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#F2F2F0"
+        android:pathData="M0 0H108V108H0z" />
+    <group
+        android:scaleX="0.28125"
+        android:scaleY="0.28125"
+        android:translateX="18"
+        android:translateY="18">
+        <path
+            android:pathData="M-43 -64V320M-64 -43H320M0 -64V320M-64 0H320M43 -64V320M-64 43H320M85 -64V320M-64 85H320M128 -64V320M-64 128H320M171 -64V320M-64 171H320M213 -64V320M-64 213H320M256 -64V320M-64 256H320M299 -64V320M-64 299H320"
+            android:strokeWidth="1"
+            android:strokeAlpha="0.09"
+            android:strokeColor="#111111" />
+    </group>
+</vector>

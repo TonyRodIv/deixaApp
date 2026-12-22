@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O padding empurra a área de toque pro lugar certo sobre a imagem. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/zona"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:id="@+id/clique"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</FrameLayout>

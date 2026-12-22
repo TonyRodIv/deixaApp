@@ -1,0 +1,304 @@
+import 'package:flutter/physics.dart';
+import 'package:flutter/widgets.dart';
+
+import 'cantos/cantos.dart';
+import 'movimento.dart';
+import 'tema/tema.dart';
+
+/// De onde a tela vem. Se veio de baixo, volta pra baixo.
+enum Chegada {
+  painelAlto,
+  painelBaixo,
+  lado,
+  fade,
+  cresce,
+
+  /// A própria tela desenha a chegada, a partir da folha de onde veio.
+  folha,
+}
+
+/// Rota do app. A tela de trás encolhe quando sobe um painel alto.
+class RotaDeixa<T> extends PageRoute<T> {
+  RotaDeixa(
+    this.chegada,
+    this.construtor, {
+    this.origem,
+    this.raioDaOrigem = 24,
+    this.subiu,
+  });
+
+  final Chegada chegada;
+  final WidgetBuilder construtor;
+
+  /// Onde estava o card que vira a tela.
+  final Rect? origem;
+  final double raioDaOrigem;
+
+  /// Painel baixo que cresce até virar alto, de 0 a 1. A tela de trás encolhe
+  /// na mesma medida.
+  final ValueNotifier<double>? subiu;
+  RotaDeixa<dynamic>? _seguinte;
+  Chegada? get _proxima => _seguinte?.chegada;
+  bool _reduzido = false;
+
+  /// Com pouca bateria a tela vem do mesmo lado, mas a de trás não encolhe.
+  bool get _simples => Movimento.economia;
+
+  static RotaDeixa<dynamic>? de(BuildContext c) {
+    final r = ModalRoute.of(c);
+    return r is RotaDeixa ? r : null;
+  }
+
+  /// Quanto a tela de trás desce: a faixa que aparece acima do painel.
+  static double topoDoPainel(BuildContext c) =>
+      MediaQuery.viewPaddingOf(c).top + 16;
+
+  @override
+  bool get opaque =>
+      chegada != Chegada.painelAlto && chegada != Chegada.painelBaixo;
+  @override
+  bool get maintainState => true;
+  @override
+  Color? get barrierColor => null;
+  @override
+  String? get barrierLabel => null;
+  @override
+  Duration get transitionDuration => _reduzido
+      ? Tempos.concluir
+      : chegada == Chegada.folha
+      ? Tempos.chegada
+      : Tempos.tela;
+  @override
+  Duration get reverseTransitionDuration =>
+      _reduzido ? Tempos.concluir : Tempos.passo;
+
+  @override
+  Simulation? createSimulation({required bool forward}) {
+    if (_reduzido || chegada == Chegada.fade || chegada == Chegada.folha) {
+      return null;
+    }
+    return SpringSimulation(
+      Molas.painel,
+      controller?.value ?? (forward ? 0 : 1),
+      forward ? 1 : 0,
+      0,
+      snapToEnd: true,
+    );
+  }
+
+  @override
+  void install() {
+    final c = navigator?.context;
+    if (c != null) _reduzido = Movimento.parado(c);
+    super.install();
+  }
+
+  @override
+  void didChangeNext(Route<dynamic>? next) {
+    if (next is RotaDeixa) _seguinte = next;
+    super.didChangeNext(next);
+  }
+
+  /// Aberta por inteiro, sem estar chegando nem saindo.
+  bool get aberta => controller!.value >= 1;
+
+  /// O dedo segura o painel: a posição dele é a posição da rota.
+  void arrasta(double fracao) {
+    controller!.value = (controller!.value - fracao).clamp(0, 1);
+  }
+
+  /// Fecha se passou de um terço ou se o puxão foi rápido.
+  void solta(double velocidade) {
+    final v = controller!.value;
+    if (v == 1 && velocidade <= 0) return;
+    if (velocidade > 1.2 || (v < .67 && velocidade > -.6)) {
+      navigator!.pop();
+      if (!_reduzido && controller!.isAnimating) {
+        controller!.animateBackWith(
+          SpringSimulation(Molas.painel, v, 0, -velocidade, snapToEnd: true),
+        );
+      }
+    } else {
+      controller!.animateWith(
+        SpringSimulation(Molas.painel, v, 1, -velocidade, snapToEnd: true),
+      );
+    }
+  }
+
+  @override
+  Widget buildPage(BuildContext c, Animation<double> a, Animation<double> b) =>
+      construtor(c);
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> a,
+    Animation<double> b,
+    Widget child,
+  ) {
+    final tela = _atras(context, b, child);
+    if (_reduzido || chegada == Chegada.fade) {
+      return FadeTransition(opacity: a, child: tela);
+    }
+    return switch (chegada) {
+      Chegada.cresce when _simples => SlideTransition(
+        position: a.drive(Tween(begin: const Offset(1, 0), end: Offset.zero)),
+        child: tela,
+      ),
+      Chegada.lado => SlideTransition(
+        position: a.drive(Tween(begin: const Offset(1, 0), end: Offset.zero)),
+        child: tela,
+      ),
+      Chegada.painelAlto => SlideTransition(
+        position: a.drive(Tween(begin: const Offset(0, 1), end: Offset.zero)),
+        child: tela,
+      ),
+      Chegada.cresce => _cresce(context, a, tela),
+      Chegada.painelBaixo || Chegada.fade || Chegada.folha => tela,
+    };
+  }
+
+  /// O card aumenta até ocupar a tela, e o conteúdo entra por cima dele.
+  Widget _cresce(BuildContext context, Animation<double> a, Widget child) {
+    final cheia = Offset.zero & MediaQuery.sizeOf(context);
+    final de = origem ?? cheia;
+    return AnimatedBuilder(
+      animation: a,
+      child: child,
+      builder: (context, child) {
+        if (a.isCompleted) return child!;
+        final t = a.value.clamp(0.0, 1.0);
+        final r = Rect.lerp(de, cheia, t)!;
+        return Stack(
+          children: [
+            Positioned.fromRect(
+              rect: r,
+              child: Opacity(
+                opacity: (t * 6).clamp(0, 1),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(
+                    raioDaOrigem * (1 - t) + 2,
+                  ),
+                  child: ColoredBox(
+                    color: context.cores.surfaceCard,
+                    child: OverflowBox(
+                      alignment: Alignment.topCenter,
+                      minWidth: cheia.width,
+                      maxWidth: cheia.width,
+                      minHeight: cheia.height,
+                      maxHeight: cheia.height,
+                      child: Transform.scale(
+                        scale: r.width / cheia.width,
+                        alignment: Alignment.topCenter,
+                        child: Opacity(
+                          opacity: ((t - .15) / .5).clamp(0, 1),
+                          child: child,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// A tela de trás a 90%, 12 acima do painel, sobre preto.
+  Widget _atras(BuildContext context, Animation<double> b, Widget child) {
+    final topo = topoDoPainel(context);
+    return AnimatedBuilder(
+      animation: b,
+      child: child,
+      builder: (context, child) {
+        if (b.isDismissed || _proxima == null) return child!;
+        final t = b.value;
+        switch (_proxima!) {
+          case Chegada.painelAlto:
+            return _encolhe(context, t, topo, child!);
+          case Chegada.painelBaixo when _seguinte!.subiu != null:
+            return ValueListenableBuilder(
+              valueListenable: _seguinte!.subiu!,
+              child: child,
+              builder: (context, s, child) =>
+                  _encolhe(context, s * t, topo, child!),
+            );
+          case Chegada.lado:
+            return FractionalTranslation(
+              translation: Offset(-.25 * t, 0),
+              child: child,
+            );
+          case Chegada.painelBaixo ||
+              Chegada.fade ||
+              Chegada.cresce ||
+              Chegada.folha:
+            return child!;
+        }
+      },
+    );
+  }
+
+  Widget _encolhe(BuildContext context, double t, double topo, Widget child) {
+    if (_reduzido || _simples) {
+      return DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          color: Paleta.neutral950.withValues(alpha: .6 * t),
+        ),
+        child: child,
+      );
+    }
+    final jaPainel = chegada == Chegada.painelAlto;
+    return ColoredBox(
+      color: context.cores.bgAtras.withValues(alpha: jaPainel ? 0 : 1),
+      child: Transform.translate(
+        offset: Offset(0, (jaPainel ? 0 : topo - 12) * t),
+        child: Transform.scale(
+          scale: 1 - .1 * t,
+          alignment: Alignment.topCenter,
+          // Escurece junto: sem isso, a de trás parece a da frente.
+          child: jaPainel
+              ? ColorFiltered(
+                  colorFilter: ColorFilter.mode(
+                    Paleta.neutral950.withValues(alpha: .38 * t),
+                    BlendMode.srcATop,
+                  ),
+                  child: child,
+                )
+              : ClipRRect(
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(Cantos.raioPainel * t),
+                  ),
+                  child: DecoratedBox(
+                    position: DecorationPosition.foreground,
+                    decoration: BoxDecoration(
+                      color: Paleta.neutral950.withValues(alpha: .38 * t),
+                    ),
+                    child: child,
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Lugar do widget na tela, pra transição sair dele.
+Rect? lugarNaTela(BuildContext c) {
+  final b = c.findRenderObject();
+  return b is RenderBox && b.hasSize
+      ? b.localToGlobal(Offset.zero) & b.size
+      : null;
+}
+
+Future<T?> abre<T>(
+  BuildContext c,
+  Chegada chegada,
+  WidgetBuilder tela, {
+  Rect? origem,
+}) {
+  FocusManager.instance.primaryFocus?.unfocus();
+  return Navigator.of(c).push(RotaDeixa<T>(chegada, tela, origem: origem));
+}

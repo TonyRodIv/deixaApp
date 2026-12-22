@@ -1,0 +1,271 @@
+import 'package:flutter/material.dart' show Theme;
+import 'package:flutter/widgets.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../icones/icone_duotone.dart';
+import '../movimento.dart';
+import '../tema/tema.dart';
+import 'toque.dart';
+
+/// Fundo preto do cabeçalho, com o padrão de estrelas. É imagem parada, então
+/// fica até na economia de bateria.
+class FundoNoir extends StatelessWidget {
+  const FundoNoir({super.key, this.child});
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: Paleta.neutral950,
+    child: Stack(
+      children: [
+        Positioned(
+          left: -4,
+          top: -2,
+          right: -4,
+          child: RepaintBoundary(
+            child: SvgPicture.asset(
+              'assets/padroes/estrelas.svg',
+              fit: BoxFit.fitWidth,
+              excludeFromSemantics: true,
+            ),
+          ),
+        ),
+        if (child != null) Positioned.fill(child: child!),
+      ],
+    ),
+  );
+}
+
+/// O tamanho das frases acompanha a largura. O design tem 440.
+double escalaDaFrase(BuildContext c) =>
+    (MediaQuery.sizeOf(c).width / 440).clamp(.72, 1);
+
+/// Pílula sobre noir: 48 de altura, texto 28.
+class PilulaNoir extends StatelessWidget {
+  const PilulaNoir(
+    this.texto, {
+    super.key,
+    this.icone,
+    this.foto,
+    this.fundo,
+    this.frente,
+    this.aoTocar,
+    this.rotulo,
+    this.fator = 1,
+  });
+
+  final String texto;
+
+  /// Duotone, na mesma cor do texto.
+  final Duotone? icone;
+  final Widget? foto;
+  final Color? fundo;
+  final Color? frente;
+  final VoidCallback? aoTocar;
+  final String? rotulo;
+  final double fator;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = escalaDaFrase(context) * fator;
+    final cor = frente ?? Paleta.neutral0;
+    final p = AnimatedContainer(
+      duration: Movimento.tempo(context, Tempos.troca),
+      height: 48 * e,
+      padding: EdgeInsets.fromLTRB(
+        (foto != null
+                ? 4
+                : icone != null
+                ? 8
+                : 16) *
+            e,
+        0,
+        (icone != null || foto != null ? 12 : 16) * e,
+        0,
+      ),
+      decoration: ShapeDecoration(
+        color: fundo ?? Paleta.neutral800,
+        shape: const StadiumBorder(),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (foto != null)
+            Padding(
+              padding: EdgeInsets.only(right: 6 * e),
+              child: SizedBox.square(
+                dimension: 40 * e,
+                child: SobreNoir(child: foto!),
+              ),
+            )
+          else if (icone != null)
+            Padding(
+              padding: EdgeInsets.only(right: 6 * e),
+              child: Theme(
+                data: fundo == null ? temaNoturno : temaClaro,
+                child: AnimatedSwitcher(
+                  duration: Movimento.tempo(context, Tempos.troca),
+                  layoutBuilder: empilha,
+                  child: IconeDuotone(
+                    icone!,
+                    key: ValueKey(icone),
+                    tamanho: 32 * e,
+                    cor: cor,
+                  ),
+                ),
+              ),
+            ),
+          Flexible(
+            child: TextoQueTroca(
+              texto,
+              estilo: Textos.destaquePilula.copyWith(
+                color: cor,
+                fontSize: 28 * e,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return aoTocar == null
+        ? p
+        : Toque(aoTocar: aoTocar, rotulo: rotulo ?? texto, child: p);
+  }
+}
+
+class PilulaHora extends StatelessWidget {
+  const PilulaHora(this.texto, {super.key, this.aoTocar});
+  final String texto;
+  final VoidCallback? aoTocar;
+
+  @override
+  Widget build(BuildContext context) => PilulaNoir(
+    texto,
+    icone: Duotone.hora,
+    fundo: Paleta.orange200,
+    frente: Paleta.orange900,
+    aoTocar: aoTocar,
+  );
+}
+
+/// Um texto sai e só então o outro entra, com um deslize curto. Sem [sentido]
+/// é de baixo pra cima, igual à landing. Com ele, vai pro lado: 1 é pra frente
+/// no tempo e -1 é pra trás.
+class TextoQueTroca extends StatelessWidget {
+  const TextoQueTroca(
+    this.texto, {
+    super.key,
+    required this.estilo,
+    this.alinha = Alignment.centerLeft,
+    this.sentido,
+  });
+  final int? sentido;
+  final String texto;
+  final TextStyle estilo;
+  final Alignment alinha;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSize(
+    duration: Movimento.tempo(context, Tempos.troca),
+    curve: Curvas.entra,
+    alignment: alinha,
+    clipBehavior: Clip.none,
+    child: AnimatedSwitcher(
+      duration: Movimento.tempo(context, Tempos.passo),
+      layoutBuilder: (atual, antes) => Stack(
+        alignment: alinha,
+        clipBehavior: Clip.none,
+        children: [
+          for (final a in semRepetir(antes, atual))
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: Align(alignment: alinha, child: a),
+            ),
+          ?atual,
+        ],
+      ),
+      transitionBuilder: (filho, a) {
+        final entra = filho.key == ValueKey(texto);
+        // Quem sai termina antes de quem entra aparecer.
+        final v = CurvedAnimation(
+          parent: a,
+          curve: Interval(entra ? .35 : .6, 1, curve: Curvas.entra),
+        );
+        // Pro lado anda mais: é o que diz se o dia foi ou voltou.
+        final longe =
+            (sentido == null ? 14.0 : 32.0 * sentido!) * (entra ? 1 : -1);
+        return FadeTransition(
+          opacity: v,
+          child: AnimatedBuilder(
+            animation: v,
+            builder: (_, filho) => Transform.translate(
+              offset: sentido == null
+                  ? Offset(0, longe * (1 - v.value))
+                  : Offset(longe * (1 - v.value), 0),
+              child: filho,
+            ),
+            child: filho,
+          ),
+        );
+      },
+      child: Text(
+        texto,
+        key: ValueKey(texto),
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
+        style: estilo,
+      ),
+    ),
+  );
+}
+
+/// Trecho cinza da frase, de 32.
+class TextoFrase extends StatelessWidget {
+  const TextoFrase(this.texto, {super.key});
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => TextoQueTroca(
+    texto,
+    estilo: Textos.tituloNota.copyWith(
+      fontSize: 32 * escalaDaFrase(context),
+      height: 1.25,
+      color: Paleta.neutral300,
+    ),
+  );
+}
+
+/// Uma linha da frase. Encolhe junto se não couber.
+class LinhaFrase extends StatelessWidget {
+  const LinhaFrase(this.partes, {super.key});
+  final List<Widget> partes;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 48 * escalaDaFrase(context),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        children: [
+          for (final (i, p) in partes.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            p,
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+/// Pinta um pedaço com as cores do noturno, pra ficar sobre noir.
+class SobreNoir extends StatelessWidget {
+  const SobreNoir({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Theme(data: temaNoturno, child: child);
+}

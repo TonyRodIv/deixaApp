@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Deixa</string>
+    <string name="widget_cabecalho">Cabeçalho</string>
+    <string name="widget_cabecalho_desc">A frase do dia, igual ao topo do app</string>
+    <string name="widget_agenda">Agenda</string>
+    <string name="widget_agenda_desc">O próximo lembrete ou a lista de hoje, conforme o tamanho</string>
+    <string name="widget_dia">Seu dia</string>
+    <string name="widget_dia_desc">Quanto já foi feito e quanto falta</string>
+    <string name="widget_calendario">Calendário</string>
+    <string name="widget_calendario_desc">O dia, a semana ou o mês, conforme o tamanho</string>
+    <string name="widget_notas">Notas</string>
+    <string name="widget_notas_desc">De uma a quatro notas, com as fixadas primeiro</string>
+    <string name="widget_foto">Nota com foto</string>
+    <string name="widget_foto_desc">A última nota com foto</string>
+    <string name="widget_criar">Criar</string>
+    <string name="widget_criar_desc">Lembrete ou nota com um toque</string>
+</resources>

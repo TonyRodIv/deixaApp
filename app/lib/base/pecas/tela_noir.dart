@@ -1,0 +1,271 @@
+import 'package:flutter/material.dart'
+    show DraggableScrollableController, DraggableScrollableSheet;
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart' show SchedulerPhase;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+import '../cantos/cantos.dart';
+import '../movimento.dart';
+import '../tema/tema.dart';
+import 'noir.dart';
+import 'painel.dart';
+import 'passagem.dart';
+
+/// Folha branca (ou escura) com o topo de 42 e a alça.
+class Folha extends StatelessWidget {
+  const Folha({super.key, required this.child, this.alca = true, this.padding});
+  final Widget child;
+  final bool alca;
+  final EdgeInsets? padding;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    clipBehavior: Clip.antiAlias,
+    padding: padding,
+    decoration: ShapeDecoration(
+      color: context.cores.surfaceCard,
+      shape: Cantos.painel,
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (alca) ...[const SizedBox(height: 14), const Alca()],
+        Flexible(child: child),
+      ],
+    ),
+  );
+}
+
+/// Repassa o andar da folha. O controle também avisa no meio da montagem,
+/// quando a altura muda: aí o aviso espera o quadro acabar.
+class SegueFolha extends ChangeNotifier {
+  SegueFolha(this.painel) {
+    painel.addListener(_mexeu);
+  }
+  final DraggableScrollableController painel;
+  bool _vivo = true;
+
+  void _mexeu() {
+    final b = WidgetsBinding.instance;
+    if (b.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      b.addPostFrameCallback((_) {
+        if (_vivo) notifyListeners();
+      });
+    } else {
+      notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _vivo = false;
+    super.dispose();
+  }
+}
+
+/// Topo preto e folha que sobe até a tela cheia, com o fundo virando a cor
+/// dela. A alça e o [titulo] ficam sempre à vista: só o resto rola. Puxar
+/// pra baixo no começo da lista recolhe a folha.
+class TelaNoirQueSobe extends StatefulWidget {
+  const TelaNoirQueSobe({
+    super.key,
+    required this.topo,
+    this.fixo,
+    this.resto = 0,
+    this.andar,
+    this.titulo,
+    required this.slivers,
+  });
+  final Widget topo;
+
+  /// Parte do topo que não some. Com ela a folha para logo abaixo, deixando
+  /// [resto] do [topo] à mostra, e o fundo continua preto.
+  final Widget? fixo;
+  final double resto;
+
+  /// Recebe quanto a folha subiu, de 0 a 1.
+  final ValueNotifier<double>? andar;
+  final Widget? titulo;
+  final List<Widget> slivers;
+
+  @override
+  State<TelaNoirQueSobe> createState() => _TelaNoirQueSobeState();
+}
+
+class _TelaNoirQueSobeState extends State<TelaNoirQueSobe> {
+  final _painel = DraggableScrollableController();
+  late final _andou = SegueFolha(_painel)
+    ..addListener(() => widget.andar?.value = _t);
+  double? _altoDoTopo, _altoDoFixo;
+  double _min = .5, _max = .92;
+
+  /// 0 com o topo inteiro à mostra, 1 com a folha no alto.
+  double get _t => !_painel.isAttached
+      ? 0
+      : ((_painel.size - _min) / (_max - _min)).clamp(0.0, 1.0);
+
+  @override
+  void dispose() {
+    _andou.dispose();
+    _painel.dispose();
+    super.dispose();
+  }
+
+  void _mediu(double alto, {bool fixo = false}) {
+    if (!mounted || alto == (fixo ? _altoDoFixo : _altoDoTopo)) return;
+    final recolhida = _t < .5;
+    setState(() => fixo ? _altoDoFixo = alto : _altoDoTopo = alto);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_painel.isAttached) return;
+      final alvo = recolhida ? _min : _max;
+      if ((_painel.size - alvo).abs() > .001) _painel.jumpTo(alvo);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = context.cores.surfaceCard;
+    final claro = cor.computeLuminance() > .5;
+    final m = MediaQuery.of(context);
+    final barra = m.viewPadding.top;
+    final h = m.size.height;
+    final fica = widget.fixo != null;
+    final fixo = fica ? _altoDoFixo : 0.0;
+    final topo = _altoDoTopo == null || fixo == null
+        ? null
+        : fixo + _altoDoTopo!;
+    _max = fica
+        ? 1 - (barra + 16 + (fixo ?? 0) + widget.resto) / h
+        : 1 - (barra + 4) / h;
+    if (topo != null) {
+      _min = (1 - (barra + 16 + topo) / h).clamp(.25, _max - .05);
+    }
+    return AnimatedBuilder(
+      animation: _andou,
+      builder: (context, folha) {
+        final t = _t;
+        return AnnotatedRegion(
+          value: t > .85 && claro && !fica
+              ? SystemUiOverlayStyle.dark
+              : SystemUiOverlayStyle.light,
+          child: Stack(
+            children: [
+              if (Passagem.de(context) == null)
+                const Positioned.fill(child: FundoNoir()),
+              Positioned(
+                top: barra + 16 - (fica ? 0 : 40 * t),
+                left: 0,
+                right: 0,
+                child: PassaTopo(
+                  child: Opacity(
+                    opacity: fica ? 1 : (1 - t * 1.6).clamp(0.0, 1.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (fica)
+                          _Mede(
+                            aoMedir: (s) => _mediu(s.height, fixo: true),
+                            child: widget.fixo,
+                          ),
+                        _Mede(
+                          aoMedir: (s) => _mediu(s.height),
+                          child: AnimatedSize(
+                            duration: Movimento.tempo(context, Tempos.troca),
+                            curve: Curvas.entra,
+                            alignment: Alignment.topCenter,
+                            child: widget.topo,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (!fica)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: PassaTopo(
+                      child: ColoredBox(
+                        color: cor.withValues(
+                          alpha: ((t - .6) / .4).clamp(0.0, 1.0),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ?folha,
+            ],
+          ),
+        );
+      },
+      child: topo == null
+          ? null
+          : DraggableScrollableSheet(
+              controller: _painel,
+              initialChildSize: _min,
+              minChildSize: _min,
+              maxChildSize: _max,
+              snap: true,
+              snapAnimationDuration: Tempos.troca,
+              builder: (context, rolagem) => PassaFolha(
+                cor: cor,
+                child: Container(
+                  clipBehavior: Clip.antiAlias,
+                  decoration: ShapeDecoration(color: cor, shape: Cantos.painel),
+                  child: PassaConteudo(
+                    child: CustomScrollView(
+                      controller: rolagem,
+                      physics: const ClampingScrollPhysics(),
+                      slivers: [
+                        PinnedHeaderSliver(
+                          child: ColoredBox(
+                            color: cor,
+                            child: Column(
+                              children: [
+                                const SizedBox(height: 14),
+                                const Alca(),
+                                const SizedBox(height: 12),
+                                ?widget.titulo,
+                              ],
+                            ),
+                          ),
+                        ),
+                        ...widget.slivers,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+    );
+  }
+}
+
+/// Avisa a altura do topo: a folha começa onde ele acaba.
+class _Mede extends SingleChildRenderObjectWidget {
+  const _Mede({required this.aoMedir, super.child});
+  final ValueChanged<Size> aoMedir;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderMede(aoMedir);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderMede r) =>
+      r.aoMedir = aoMedir;
+}
+
+class _RenderMede extends RenderProxyBox {
+  _RenderMede(this.aoMedir);
+  ValueChanged<Size> aoMedir;
+  Size? _antes;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    if (size == _antes) return;
+    _antes = size;
+    WidgetsBinding.instance.addPostFrameCallback((_) => aoMedir(size));
+  }
+}

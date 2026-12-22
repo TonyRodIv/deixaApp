@@ -1,0 +1,97 @@
+import 'package:flutter/widgets.dart';
+
+import '../../dados/repositorio.dart';
+import '../cantos/cantos.dart';
+import '../icones/icone_duotone.dart';
+import '../tema/tema.dart';
+
+/// Foto guardada no app. Lê só o tamanho que vai aparecer.
+class Foto extends StatelessWidget {
+  const Foto(
+    this.nome, {
+    super.key,
+    this.raio = Raios.xl,
+    this.largura,
+    this.altura,
+    this.forma,
+    this.ajuste = BoxFit.cover,
+  });
+
+  final String nome;
+  final double raio;
+  final double? largura;
+  final double? altura;
+  final ShapeBorder? forma;
+  final BoxFit ajuste;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final l = (largura ?? c.maxWidth).clamp(1, 1200).toDouble();
+      final px = (l * MediaQuery.devicePixelRatioOf(context)).round();
+      return ClipPath(
+        clipper: ShapeBorderClipper(shape: forma ?? Cantos.todos(raio)),
+        child: Image(
+          image: ResizeImage(
+            FileImage(Fotos.arquivo(nome)),
+            width: px,
+            policy: ResizeImagePolicy.fit,
+          ),
+          width: largura ?? c.maxWidth,
+          height: altura,
+          fit: ajuste,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => Container(
+            width: largura,
+            height: altura ?? 120,
+            color: context.cores.surfaceContainerHigh,
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// Foto da pessoa. Sem foto, o ícone de pessoa.
+class Avatar extends StatelessWidget {
+  const Avatar(this.foto, {super.key, this.tamanho = 48});
+  final String foto;
+  final double tamanho;
+
+  /// Já do tamanho certo, pra poder carregar antes de aparecer.
+  static ImageProvider imagem(BuildContext c, String foto, [double t = 48]) =>
+      ResizeImage(
+        FileImage(Fotos.arquivo(foto)),
+        width: (t * MediaQuery.devicePixelRatioOf(c)).round(),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    final vazio = Container(
+      width: tamanho,
+      height: tamanho,
+      color: c.surfaceContainerHigh,
+      alignment: Alignment.center,
+      child: FractionallySizedBox(
+        widthFactor: .6,
+        child: FittedBox(
+          child: IconeDuotone(Duotone.pessoal, cor: c.textPrimary),
+        ),
+      ),
+    );
+    return ClipOval(
+      child: foto.isEmpty
+          ? vazio
+          : Image(
+              image: imagem(context, foto, tamanho),
+              width: tamanho,
+              height: tamanho,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              excludeFromSemantics: true,
+              errorBuilder: (_, _, _) => vazio,
+            ),
+    );
+  }
+}
