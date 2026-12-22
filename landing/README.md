@@ -96,7 +96,7 @@ Nada se mexe fora da vista: cada cartão só anima quando está na tela, e tudo 
 | Troca de tema | O tema novo abre em círculo a partir do botão, em 0,62 s |
 | Modo automático | Desce a página inteira, com parada em cada fileira, nas dúvidas e no final |
 | Nome do modo automático | Ao tocar, o botão abre, mostra o nome por 2,4 s e volta a ser só o ícone. No computador, isso também acontece uma vez, 1 s depois da abertura |
-| Rever animação | O nome aparece depois de 6 s parado na abertura, ou meio segundo depois de voltar pra ela |
+| Rever animação | O nome aparece depois de 6 s parado na abertura, ou meio segundo depois de voltar pra ela, e some em 2,4 s |
 | Barra do navegador | Acompanha a cor da barra do topo em cada parte, pelo `theme-color` |
 
 Texto que muda (modal e resposta do final) usa `trocaTexto`, em `fonte/modal.js`. O ícone de rodar e o destaque das abas usam a mola `--salta`, em `fonte/formas.css`. A ideia veio do [Fluid UI](https://fluidui.willradoux.com/pt/), que é em React, refeita aqui sem dependência.
