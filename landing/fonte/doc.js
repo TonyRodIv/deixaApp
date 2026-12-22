@@ -8,7 +8,7 @@ const r=$('lua').getBoundingClientRect(),x=r.left+22,y=r.top+22,R=Math.hypot(Mat
 // índice acompanha a rolagem
 const secs=$$('.sc'),links=$$('#ind a');let atual;const marca=()=>{const fim=innerHeight+scrollY>=raiz.scrollHeight-4,s=fim?secs.at(-1):secs.filter(s=>s.getBoundingClientRect().top<innerHeight*.35).at(-1)||secs[0];if(s===atual)return;atual=s;for(const a of links)if(a.hash==='#'+s.id){a.setAttribute('aria-current','true');const I=$('ind');if(I.scrollWidth>I.clientWidth)I.scrollTo({left:a.offsetLeft-40,behavior:parado()?'auto':'smooth'})}else a.removeAttribute('aria-current')};addEventListener('scroll',marca,{passive:true});addEventListener('resize',marca);marca();
 // aviso curto e copiar
-let tAvi;const avisa=t=>{$('avi').textContent=t;$('avi').classList.add('v');clearTimeout(tAvi);tAvi=setTimeout(()=>$('avi').classList.remove('v'),1600)},copia=async(t,o)=>{try{await navigator.clipboard.writeText(t);avisa(o)}catch(e){avisa('Não deu pra copiar')}};
+let tAvi;const avisa=t=>{$('avi').textContent=t;$('avi').classList.add('v');clearTimeout(tAvi);tAvi=setTimeout(()=>$('avi').classList.remove('v'),1600)},copia=async(t,o)=>{try{await navigator.clipboard.writeText(t);avisa(o)}catch(e){avisa('Não foi possível copiar')}};
 // ícones: busca, movimento e teste de frase
 const lisa=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),NOMES=/*NOMES*/,ics=$$('.ic').map(b=>[b,lisa(b.dataset.t)]),mexe=(e,a=0)=>$$('.dt',e).forEach(g=>anima(g,a));
 $('acha').oninput=()=>{const q=lisa($('acha').value.trim());let n=0;for(const[b,t]of ics){b.hidden=!t.includes(q);n+=!b.hidden}$('conta').textContent=n===1?'1 ícone':n+' ícones';$('nada').hidden=n>0};

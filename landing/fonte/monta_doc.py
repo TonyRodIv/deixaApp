@@ -11,8 +11,8 @@ slug=lambda t:re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFD',t.lower()).en
 
 # ---- o que não vai pro público. Uma frase com um destes termos sai; se for a primeira do item, sai o item
 INTERNO=re.compile(r'Figma|protótipo|página Fluxo|provisóri|_segundaCor|\b[\w/-]+\.(?:dart|py|md|json)\b|\b(?:docs|app|landing)/')
-TROCAS=[(' (Corner smoothing no Figma)',''),('TUDO MAIÚSCULO','tudo em maiúsculas'),('Onde acontece no Fluxo','Onde acontece'),(', em `gestoDe`, no `icone_vivo.dart`',''),('têm nome em `app/lib/base/movimento.dart`','têm nome'),
- ('Proposta. Quando','Quando'),(' Os quatro últimos são novos.',''),(', como em todo app de iPhone',''),(', como uma cortina ao contrário',''),('o ajuste do iPhone','o ajuste do celular'),('Veja Widgets, abaixo','Veja Widgets, logo abaixo'),(' Os estados estão logo abaixo.','')]
+TROCAS=[(' (Corner smoothing no Figma)',''),('Onde acontece no Fluxo','Onde acontece'),(', em `gestoDe`, no `icone_vivo.dart`',''),('têm nome em `app/lib/base/movimento.dart`','têm nome'),
+ ('Proposta. Quando','Quando'),(' Os estados estão logo abaixo.','')]
 OMITE={'Ainda falta definir','Ícones','Ícones/Como criar um novo','Componentes','Estados da nota'}
 fora={}
 def publica(t):
@@ -172,7 +172,7 @@ def paleta(_,__):
 def biblioteca(_,__):
     b=lambda n,i:f'<button class="ic" data-n="{n}" data-t="{E(" ".join([n,i["nome"],i["exemplos"],i["gesto"]]))}">{par(n)}<b>{i["nome"]}</b><small>{tons(n)}</small>'+(f'<span>{i["exemplos"]}</span>' if i['exemplos'] else '')+(f'<em>{i["gesto"]}</em>' if i['gesto'] else '')+'</button>'
     return f'<div class="acha"><label>{svg("search")}<input type="search" id="acha" autocomplete="off" placeholder="Buscar por nome ou palavra" aria-label="Buscar ícone por nome ou palavra"></label><button class="bt-d" id="todos">Animar os que aparecem</button><button class="gde" id="gde" aria-label="Aumentar os ícones">{svg("grid-2x2")}{svg("grid-3x3")}</button><output id="conta" class="so-l" aria-live="polite">{len(DT)} ícones</output></div><div class="ics" id="ics">'+''.join(b(n,INFO[n]) for n in ORDEM)+'</div><p class="nada" id="nada" hidden>Nenhum ícone com essa palavra.</p>'
-def testador(_,__):return '<div class="teste"><input id="frase" type="text" maxlength="60" autocomplete="off" aria-label="Escreva um lembrete pra ver o ícone" placeholder="Levar o gato no veterinário"><div id="saiu" aria-live="polite"></div></div><div class="sug" role="group" aria-label="Exemplos">'+''.join(f'<button>{x}</button>' for x in('Remédio do gato','Comprar panetone pro Natal','Ligar pra vó','Pagar o boleto','Regar as plantas','Revisar isso aí'))+'</div>'
+def testador(_,__):return '<div class="teste"><input id="frase" type="text" maxlength="60" autocomplete="off" aria-label="Escreva um lembrete para ver o ícone" placeholder="Levar o gato no veterinário"><div id="saiu" aria-live="polite"></div></div><div class="sug" role="group" aria-label="Exemplos">'+''.join(f'<button>{x}</button>' for x in('Remédio do gato','Comprar panetone pro Natal','Ligar pra vó','Pagar o boleto','Regar as plantas','Revisar isso aí'))+'</div>'
 def grade(_,__):
     g='<g class="gr1">'+''.join(f'<path d="M{i} 0V24M0 {i}H24"/>' for i in range(0,25,2))+'</g><path class="gr2" d="M2 2H22V22H2Z"/>'
     return '<div class="grade">'+''.join(f'<figure><div>{d(n)}<svg viewBox="-.5 -.5 25 25" fill="none" aria-hidden="true">{g}</svg></div><figcaption>{t}</figcaption></figure>' for n,t in(('agenda','Quadrado · 18×18'),('referencias','Retrato · 13 a 14×19'),('projetos','Paisagem · 18×13,5'),('hora','Círculo · 19')))+'</div>'
@@ -211,7 +211,7 @@ def demos(_,__):
     ls=lambda *x:''.join(f'<div class="ita"><span>{h}</span>{d(i)}<b>{t}</b></div>' for h,i,t in x)
     return '<div class="demos">'+''.join(f'<figure><figcaption><b>{t}</b><span>{s}</span></figcaption><div class="pal claro" id="{i}">{h}</div><button class="bt-d" data-demo="{i}">{b}</button></figure>' for i,t,s,b,h in(
      ('d-painel','Abrir painel','Sobe de baixo, com a tela de trás menor','Abrir',f'<div class="tr"><b>Agenda de hoje</b>{ls(("14:00","pessoal","Revisar notas"),("15:30","projetos","Atualizar o briefing"))}</div><div class="fo"><i class="alca"></i><b>Atualizar o briefing</b><span>15:30 · 19 de dezembro</span></div>'),
-     ('d-dia','Trocar de dia','A lista entra do lado pra onde o dia andou','Próximo dia','<div class="dd"><b>Agenda de sexta</b></div><div class="lst">'+ls(('09:00','telefone','Ligar pra Ana'),('14:30','saude','Dentista'),('19:00','treino','Academia'))+'</div>'),
+     ('d-dia','Trocar de dia','A lista entra conforme o sentido da mudança de dia','Próximo dia','<div class="dd"><b>Agenda de sexta</b></div><div class="lst">'+ls(('09:00','telefone','Ligar pra Ana'),('14:30','saude','Dentista'),('19:00','treino','Academia'))+'</div>'),
      ('d-frase','Frase do cabeçalho','Cada linha sobe e a nova vem de baixo','Mudar o assunto','<div class="noir"><div class="fr"></div></div>')))+'</div><p class="calmo">Seu aparelho está com “reduzir movimento” ligado, então aqui tudo troca sem animação.</p>'
 def marca(_,__):
     f=lambda a,t,c='':f'<figure class="{c}"><figcaption>{t}</figcaption><img src="marca/{a}.svg" alt="{t}"></figure>'

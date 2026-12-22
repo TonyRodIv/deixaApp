@@ -4,9 +4,9 @@ Só escreva aqui o que não existe nesses dois arquivos. -->
 
 # Fundamentos
 
-O que é o Deixa, quais telas existem e as regras que valem pra tudo.
+O que é o Deixa, quais telas existem e os princípios que se aplicam a todas elas.
 
-## Regras de ouro <- Regras de ouro
+## Princípios <- Princípios
 
 ## Mapa das telas <- Mapa das telas
 
@@ -14,7 +14,7 @@ O que é o Deixa, quais telas existem e as regras que valem pra tudo.
 
 ## Cores por tema <- Cores por tema
 
-Toque num código pra copiar.
+Toque em um código para copiar.
 
 ## Raios, cantos e espaços
 
@@ -28,7 +28,7 @@ Toque num código pra copiar.
 
 ## Tipografia
 
-Uma família e onze estilos, mais um só pra código.
+Uma família com onze estilos, além de um exclusivo para código.
 
 @familia
 
@@ -45,79 +45,79 @@ Corpo/Nota | Ir de carro na sexta cedo, antes do trânsito. A pousada aceita os 
 Item/Título | Revisar notas da semana | Lista, card e linha
 Botão/Rótulo | Salvar alterações | Botão, chip e pílula pequena
 Apoio/Texto | Avisa quando você chegar | Legenda e detalhe
-Apoio/Mínimo | Hoje · 16:40 | Data em card e dia da semana. Menor que isso, não
+Apoio/Mínimo | Hoje · 16:40 | Data em card e dia da semana. É o menor tamanho permitido
 
 ### Regras <- Tipografia
 
 ## Paleta
 
-Tons de 50 a 900. Use pelas variáveis de tema. A paleta direta é só pra criar tokens e ilustrar. O contraste aparece com texto preto e com texto branco: AA serve pra texto comum, AAA é o mais confortável.
+Tons de 50 a 900. Use as cores pelas variáveis de tema. A paleta direta é reservada à criação de tokens e a ilustrações. O contraste é indicado com texto preto e com texto branco: AA atende a textos comuns, e AAA oferece a melhor leitura.
 
 @paleta
 
 # Ícones
 
-Quando usar cada família e como desenhar um duotone novo no mesmo padrão. São @n_icones@ duotone, e o app escolhe pelo que a pessoa escreveu.
+Quando usar cada família e como criar um duotone no mesmo padrão. São @n_icones@ ícones duotone, escolhidos pelo app a partir do texto digitado.
 
 ## Biblioteca
 
-Passe o mouse, toque ou use o Enter pra ver o movimento. A cor da esquerda é a do claro e a da direita, a do noturno. O botão da grade aumenta os ícones.
+Passe o mouse, toque ou pressione Enter para ver o movimento. A cor à esquerda é a do tema claro, e a da direita, a do noturno. O botão da grade aumenta os ícones.
 
 @biblioteca
 
-## Como o app escolhe
+## Escolha automática do ícone
 
 @testador
 
-<- Ícones/Como o app escolhe
+<- Ícones/Escolha automática
 
-- Não importa acento nem letra maiúscula.
-- O mais específico vence: "Remédio do gato" fica com Remédio.
-- Quem troca o ícone à mão fica com ele, mesmo se mudar o título. "Automático" devolve a escolha pro app.
+- Acentos e letras maiúsculas não interferem no resultado.
+- O termo mais específico tem prioridade: "Remédio do gato" recebe o ícone Remédio.
+- O ícone escolhido manualmente é mantido, mesmo que o título mude. A opção "Automático" restaura a escolha do app.
 
-## Quando o ícone se move <- Ícones/Movimento
+## Movimento dos ícones <- Ícones/Movimento
 
-- Entra por camada: Base, Apoio e Detalhe, com a mola 380 / 0,8. Traço se desenha, forma cheia cresce. Depois cada camada faz o movimento dela.
+- A entrada ocorre por camada, na ordem Base, Apoio e Detalhe, com a mola 380 / 0,8. Traços são desenhados, e formas preenchidas crescem. Em seguida, cada camada executa o próprio movimento.
 
-## Lucide ou duotone?
+## Uso de cada família
 
 | Família | Use em | Não use em |
 | --- | --- | --- |
-| Lucide | Botão, input e nuvem de sincronia. Sempre o desenho oficial do Lucide, traço 2. À mão, só o duotone | Pílula, categoria, informação ou card |
-| Preenchido | Concluir, Editar e Excluir no lembrete aberto. 26, forma cheia | Qualquer outro botão |
+| Lucide | Botão, input e nuvem de sincronia. Sempre o desenho oficial do Lucide, traço 2 | Pílula, categoria, informação ou card |
+| Preenchido | Concluir, Editar e Excluir no lembrete aberto. Tamanho 26, forma preenchida | Qualquer outro botão |
 | Duotone | Categoria, dado do lembrete, pílula, card, modelo, vínculo e callout. Na pílula, usa a cor do texto dela | Dentro de botão ou input. Sobre foto de capa |
 
 @peca familias
 
-## Como desenhar um novo
+## Como criar um ícone
 
 @grade
 
-- A linha tracejada é a área útil. Sobra pequena só pra corrigir o peso óptico.
-- O desenho é nosso, feito à mão, inspirado na lógica do Keyline Icons. Canto da base: 3,4.
+- A linha tracejada é a área útil. Pequenas ultrapassagens são aceitas para ajuste do peso óptico.
+- Os desenhos são próprios, inspirados na lógica do Keyline Icons. Canto da base: 3,4.
 
 ### Três camadas <- Ícones/Camadas
 
 @camadas
 
 - A profundidade vem da opacidade, que fica na camada e segue a variável `icone/opacidade`.
-- Pontas e junções arredondadas. Pequenas correções ópticas são bem-vindas, contorno preto não.
-- O noturno sobe um tom, só pra manter o contraste. Lembrete é a exceção: a Base vai a 50%, porque amarelo some no branco.
+- Pontas e junções arredondadas. Pequenas correções ópticas são permitidas; contorno preto, não.
+- O noturno usa um tom mais claro, para manter o contraste. No ícone Lembrete, a Base usa 50%, pois o amarelo tem pouco contraste sobre o branco.
 
 ### Regras <- Ícones/Regras
 
 ### Passo a passo
 
-1. Veja se um dos que existem já resolve.
+1. Verifique se algum ícone existente atende à necessidade.
 2. Escolha a forma-chave e desenhe a Base.
-3. Acrescente um Detalhe que explique o ícone. Apoio só se faltar leitura.
+3. Acrescente um Detalhe que identifique o ícone. Inclua Apoio somente se ele não estiver claro.
 4. Crie a variável `categoria/nome`, com um tom no claro e o tom vizinho no noturno.
 5. Nomeie as camadas Base, Apoio e Detalhe. O componente se chama Duotone/Nome.
-6. Teste em 24 px, nos dois temas, ao lado dos outros. Se ficar mais pesado que os vizinhos, tire uma parte.
+6. Teste em 24 px, nos dois temas, ao lado dos outros. Se o peso visual for maior que o dos demais, remova uma parte.
 
 # Componentes
 
-Como as peças se comportam. As de lembrete e de nota têm seção própria. Pode tocar: cada botão funciona ou diz o que faz no app.
+Comportamento de cada componente. Os de lembrete e de nota têm seção própria. Os exemplos são interativos: cada botão funciona ou informa sua ação no app.
 
 ## Grupo conectado <- Grupo conectado
 
@@ -139,7 +139,7 @@ Como as peças se comportam. As de lembrete e de nota têm seção própria. Pod
 11 | Dom | 20 | noite | Boa noite, @eu | Parou em [neutra presente Presentes] | Mexeu nela [neutra hora Ontem] | arrow-right Continuar nota
 12 | Qui | 17 | manha | Bom dia, @eu | Você está [neutra internet Offline] | Tudo salvo [verde feito No celular] | refresh-cw Tentar de novo
 
-### Qual frase aparece <- Prioridade do cabeçalho do Início
+### Ordem de prioridade <- Prioridade do cabeçalho do Início
 
 ## Fundo do cabeçalho
 
@@ -147,9 +147,9 @@ Como as peças se comportam. As de lembrete e de nota têm seção própria. Pod
 
 @padroes
 
-## Peças das telas
+## Componentes recorrentes
 
-As peças que se repetem de tela em tela.
+Componentes usados em mais de uma tela.
 
 @dois filtros busca barra cards pilulas linha-ajuste
 
@@ -157,7 +157,7 @@ As peças que se repetem de tela em tela.
 
 # Lembretes
 
-Ver, criar e mudar um lembrete.
+Consulta, criação e edição de lembretes.
 
 ## Agenda e calendário
 
@@ -179,7 +179,7 @@ Ver, criar e mudar um lembrete.
 
 # Notas
 
-A nota aberta, as barras e os blocos do editor.
+Nota aberta, barras e blocos do editor.
 
 ## Nota aberta <- Nota aberta
 
@@ -188,6 +188,16 @@ A nota aberta, as barras e os blocos do editor.
 ### Sincronia, no topo <- Estados da nota/Sincronia, no topo
 
 ### Me lembrar, no rodapé <- Estados da nota/Me lembrar, no rodapé
+
+### Ícone e categoria na nota nova <- Ícone e categoria na nota nova
+
+### Tema da nota <- Tema da nota
+
+### Menu Mais opções <- Menu suspenso
+
+### Capa e corte <- Capa e corte
+
+### Aviso de versão nova <- Cartão de novidades no Perfil
 
 ## Editor de texto <- Editor de texto
 
@@ -199,7 +209,7 @@ A nota aberta, as barras e os blocos do editor.
 
 # Movimento e bateria
 
-Como o app se move, como ele roda e o que muda quando a bateria está acabando.
+Animações, desempenho e ajustes na economia de bateria.
 
 ## Tempos e curvas
 
@@ -207,13 +217,13 @@ Como o app se move, como ele roda e o que muda quando a bateria está acabando.
 
 @movimento
 
-## Como o app se move
+## Animações
 
 @demos
 
 <- Movimento#2
 
-## Por que cada direção <- Por que cada direção
+## Direção do movimento <- Direção do movimento
 
 ## Desempenho e bateria <- Desempenho
 
@@ -227,25 +237,25 @@ Como o app se move, como ele roda e o que muda quando a bateria está acabando.
 
 # Landing
 
-A página do Deixa na internet: a ordem das partes, as cores e as medidas.
+Estrutura, cores e medidas da página do Deixa na internet.
 
-## Como a página é montada
+## Estrutura da página
 
-A ordem das partes e o que cada uma faz. Vale pro claro e pro noturno.
+Partes da página, em ordem, e a função de cada uma. A estrutura é a mesma nos dois temas.
 
-| Parte | O que faz |
+| Parte | Função |
 | --- | --- |
-| Barra do topo | Marca, botão que roda a página sozinha e botão de tema |
-| Barra no celular | Marca e menu. Ao abrir, a marca sai e os mesmos botões entram na linha. O X fecha |
-| Abertura | Presa à rolagem, em três momentos: começo, você escreve e ele toca |
+| Barra do topo | Marca, botão de reprodução automática e botão de tema |
+| Barra no celular | Marca e menu. Ao abrir, os botões substituem a marca na mesma linha. O X fecha o menu |
+| Abertura | Acompanha a rolagem, em três momentos: apresentação, escrita do lembrete e alerta |
 | Cartões | Oito cartões em grade de 12 colunas. Cada um abre um modal |
-| Dúvidas | Seis perguntas. Abre uma por vez e a anterior fecha |
-| Final | Um campo pra pessoa escrever e ver o que o app entende |
+| Dúvidas | Seis perguntas. Apenas uma fica aberta por vez |
+| Final | Campo de teste, que mostra o que o app reconhece no texto |
 | Rodapé | Frase, quatro links e a marca grande |
-| Tema | Abre no claro. O botão troca tudo, telas dos celulares inclusive, e a escolha fica guardada |
+| Tema | O tema inicial é o claro. O botão altera a página inteira, inclusive as telas dos celulares, e a escolha é salva |
 | Foto de perfil | No claro, Gabriel com a coruja. No noturno, Antony com o coelho |
-| Modais | Fecham no X, no Esc ou clicando fora. As setas do teclado trocam de aba |
-| Celulares | São montados em HTML, não são fotos. Cada parte entra e sai sozinha e o tema troca na hora |
+| Modais | Fecham com o X, com Esc ou com um clique fora. As setas do teclado alternam as abas |
+| Celulares | São construídos em HTML, sem imagens. Cada parte é animada separadamente e acompanha o tema |
 
 ## Cores nos dois temas
 
