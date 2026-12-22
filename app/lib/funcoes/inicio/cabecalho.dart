@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../base/frase/datas.dart';
 import '../../base/icones/icone_duotone.dart';
+import '../../base/icones/icone_vivo.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/imagem.dart';
 import '../../base/pecas/noir.dart';
@@ -57,7 +58,7 @@ class CabecalhoData extends ConsumerWidget {
           style: Textos.displayDia.copyWith(color: Paleta.neutral0),
         ),
         const SizedBox(width: 12),
-        IconeDuotone(icone),
+        IconeQueAcorda(icone, key: ValueKey(icone)),
         const SizedBox(width: 12),
         Expanded(
           child: FittedBox(

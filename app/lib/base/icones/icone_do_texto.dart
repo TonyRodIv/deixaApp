@@ -515,8 +515,17 @@ final _regras = [
       ),
 ];
 
+/// O mesmo título aparece em várias telas. As regras são muitas, então a
+/// resposta fica guardada.
+final _sabidos = <String, Duotone>{};
+
 /// Ícone do lembrete pelo que a pessoa escreveu. Sem pista, o geral.
 Duotone iconePeloTexto(String texto) {
+  if (_sabidos.length > 600) _sabidos.clear();
+  return _sabidos[texto] ??= _procura(texto);
+}
+
+Duotone _procura(String texto) {
   final t = semAcento(texto.toLowerCase());
   for (final (icone, r) in _regras) {
     if (r.hasMatch(t)) return icone;

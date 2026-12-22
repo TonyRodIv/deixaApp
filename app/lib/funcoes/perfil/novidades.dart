@@ -6,9 +6,9 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../base/cantos/cantos.dart';
+import '../../base/icones/icone_do_texto.dart';
 import '../../base/icones/icone_duotone.dart';
 import '../../base/icones/icone_vivo.dart';
-import '../../base/icones/preenchidos.dart';
 import '../../base/movimento.dart';
 import '../../base/pecas/aviso.dart';
 import '../../base/pecas/botoes.dart';
@@ -16,17 +16,13 @@ import '../../base/pecas/escolhas.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/linhas.dart';
 import '../../base/pecas/menu_suspenso.dart';
-import '../../base/pecas/noir.dart';
 import '../../base/pecas/painel.dart';
-import '../../base/pecas/toque.dart';
 import '../../base/pecas/transicoes.dart';
 import '../../base/rota.dart';
 import '../../base/tema/tema.dart';
 import '../../dados/repositorio.dart';
 import '../../nativo/nativo.dart';
-import '../inicio/barra.dart';
 import '../inicio/estado.dart';
-import '../lembretes/criar_rapido.dart';
 import '../notas/menu_nota.dart';
 import '../notas/modelos.dart';
 import '../notas/tela_nota.dart';
@@ -56,6 +52,51 @@ class Novidade {
 /// As 3 últimas versões. A primeira é a atual. Um teste cobra os dois. Toda
 /// versão nova entra aqui, com atalho e, se der, uma prévia.
 final novidades = <(String, List<Novidade>)>[
+  (
+    '1.1.1',
+    [
+      Novidade(
+        'Suas fotos recentes na nota',
+        'Em Adicionar foto, as 6 últimas já aparecem. O Deixa pede acesso às '
+            'fotos na primeira vez.',
+        atalho: 'Escrever uma nota',
+        icone: LucideIcons.image_plus,
+        ir: (context, _) =>
+            abre<void>(context, Chegada.lado, (_) => const TelaNota()),
+      ),
+      const Novidade(
+        'Um widget de nota só',
+        'O Notas mostra a foto quando a nota tem, e o texto quando não tem. No '
+            'tamanho quadrado, aparece uma nota só.',
+      ),
+      const Novidade(
+        'Formatos saindo do botão',
+        'Toque no B da nota e as opções abrem pro lado, a partir dele. No X, '
+            'elas voltam.',
+      ),
+      Novidade(
+        'Ícone nos eventos do celular',
+        'O Deixa lê o nome do evento e escolhe um ícone que combina.',
+        previa: (_) => const _Eventos(),
+        atalho: 'Ver no Calendário',
+        icone: LucideIcons.calendar_days,
+        ir: (_, casa) => casa.vai(Aba.calendario),
+      ),
+      Novidade(
+        'Apagar dados',
+        'Quer começar de novo? No fim do Perfil, dá pra apagar tudo do app.',
+        atalho: 'Ver no Perfil',
+        icone: LucideIcons.user,
+        ir: (_, casa) => casa.vai(Aba.perfil),
+      ),
+      const Novidade(
+        'Mais leve',
+        'Notas com foto, painéis e a abertura do app pesam menos. Do calendário '
+            'do celular, o Deixa lê só os meses próximos, e os outros quando '
+            'você chega neles.',
+      ),
+    ],
+  ),
   (
     '1.0.4',
     [
@@ -149,27 +190,6 @@ final novidades = <(String, List<Novidade>)>[
         atalho: 'Ver no Calendário',
         icone: LucideIcons.calendar_days,
         ir: (_, casa) => casa.vai(Aba.calendario),
-      ),
-    ],
-  ),
-  (
-    '1.0.2',
-    [
-      Novidade(
-        'Um botão pra voltar pro Início',
-        'Fora do Início, o botão da esquerda vira uma casinha.',
-        previa: (_) => const _Barra(),
-        atalho: 'Ver no Perfil',
-        icone: LucideIcons.user,
-        ir: (_, casa) => casa.vai(Aba.perfil),
-      ),
-      Novidade(
-        'Puxe pra ver o lembrete inteiro',
-        'Puxe um pouco pra cima e o mesmo painel mostra dia, hora, aviso e o '
-            'resto. A frase continua no lugar. Puxe pra baixo e ele recolhe.',
-        atalho: 'Criar um lembrete',
-        icone: LucideIcons.bell_plus,
-        ir: (context, _) => abreCriarRapido(context),
       ),
     ],
   ),
@@ -461,322 +481,35 @@ class _Widgets extends StatelessWidget {
   }
 }
 
-class _DiaQueAnda extends StatefulWidget {
-  const _DiaQueAnda();
-
-  @override
-  State<_DiaQueAnda> createState() => _DiaQueAndaState();
-}
-
-class _DiaQueAndaState extends State<_DiaQueAnda> {
-  static const _dias = [
-    (
-      'Agenda de quinta',
-      [
-        ('09:00', Duotone.pessoal, 'Ligar pra Ana'),
-        ('14:30', Duotone.ideias, 'Organizar ideias'),
-      ],
-    ),
-    (
-      'Agenda de sexta',
-      [
-        ('10:00', Duotone.agenda, 'Planejar a semana'),
-        ('18:00', Duotone.lembrete, 'Buscar encomenda'),
-      ],
-    ),
-    (
-      'Agenda de sábado',
-      [
-        ('11:00', Duotone.pessoal, 'Almoço em família'),
-        ('16:00', Duotone.hora, 'Regar as plantas'),
-      ],
-    ),
-  ];
-  int _dia = 0, _sentido = 1;
-
-  void _anda(int d) => setState(() {
-    _sentido = d;
-    _dia = (_dia + d) % _dias.length;
-  });
+class _Eventos extends StatelessWidget {
+  const _Eventos();
 
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
-    final (titulo, itens) = _dias[_dia];
-    Widget seta(IconData i, String r, int d) => BotaoIcone(
-      i,
-      rotulo: r,
-      fundo: c.surfaceContainerHigh,
-      largura: 44,
-      altura: 44,
-      aoTocar: () => _anda(d),
-    );
     return Container(
       color: c.surfaceContainer,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       child: Column(
+        spacing: 16,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: TextoQueTroca(
-                    titulo,
-                    sentido: _sentido,
-                    estilo: Textos.campoPrincipal.copyWith(
-                      color: c.textPrimary,
-                    ),
+          for (final t in const [
+            'Dentista',
+            'Aniversário da Bia',
+            'Voo pra Recife',
+          ])
+            Row(
+              spacing: 14,
+              children: [
+                IconeDuotone(iconePeloTexto(t), tamanho: 28),
+                Expanded(
+                  child: Text(
+                    t,
+                    style: Textos.itemTitulo.copyWith(color: c.textPrimary),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              seta(LucideIcons.chevron_left, 'Dia anterior', -1),
-              const SizedBox(width: Espacos.grupo),
-              seta(LucideIcons.chevron_right, 'Próximo dia', 1),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ClipRect(
-            child: AndaPraLado(
-              passo: _dia,
-              sentido: _sentido,
-              distancia: .4,
-              child: Column(
-                children: [
-                  for (final (i, (hora, icone, nome)) in itens.indexed) ...[
-                    if (i > 0) const Tracejado(),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Row(
-                        children: [
-                          Text(
-                            hora,
-                            style: Textos.apoioTexto.copyWith(
-                              color: c.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          IconeDuotone(icone),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              nome,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Textos.itemTitulo.copyWith(
-                                color: c.textPrimary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+              ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Antes e agora, lado a lado.
-class _Pilulas extends StatelessWidget {
-  const _Pilulas();
-
-  @override
-  Widget build(BuildContext context) {
-    Widget linha(String quando, Widget pilula) => Row(
-      children: [
-        SizedBox(
-          width: 64,
-          child: Text(
-            quando,
-            style: Textos.apoioTexto.copyWith(color: Paleta.neutral300),
-          ),
-        ),
-        Flexible(
-          child: FittedBox(fit: BoxFit.scaleDown, child: pilula),
-        ),
-      ],
-    );
-    return SobreNoir(
-      child: ColoredBox(
-        color: Paleta.neutral950,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              linha(
-                'Antes',
-                const PilulaNoir(
-                  '3 lembretes',
-                  foto: Icon(
-                    LucideIcons.bell,
-                    size: 24,
-                    color: Paleta.neutral0,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              linha(
-                'Agora',
-                const PilulaNoir('3 lembretes', icone: Duotone.lembrete),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BarraQueAbre extends StatefulWidget {
-  const _BarraQueAbre();
-
-  @override
-  State<_BarraQueAbre> createState() => _BarraQueAbreState();
-}
-
-class _BarraQueAbreState extends State<_BarraQueAbre> {
-  bool _aberta = false;
-  String _formato = 'b';
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.cores;
-    Widget negrito(Color x) => IconeNegrito(cor: x);
-    return Container(
-      color: c.surfaceContainer,
-      padding: const EdgeInsets.all(20),
-      child: AnimatedSwitcher(
-        duration: Movimento.tempo(context, Tempos.troca),
-        switchInCurve: Curvas.entra,
-        switchOutCurve: const Interval(.4, 1, curve: Curvas.sai),
-        layoutBuilder: (atual, antes) => Stack(
-          alignment: Alignment.centerLeft,
-          children: [...semRepetir(antes, atual), ?atual],
-        ),
-        child: _aberta
-            ? Row(
-                key: const ValueKey(true),
-                children: [
-                  Toque(
-                    aoTocar: () => setState(() => _aberta = false),
-                    rotulo: 'Fechar formatos',
-                    child: FormaViva(
-                      altura: 46,
-                      largura: 44,
-                      alinha: Alignment.center,
-                      cor: c.accentPrimary,
-                      cantos: const Quatro.todos(24),
-                      child: Icon(
-                        LucideIcons.x,
-                        size: 20,
-                        color: c.accentOnPrimary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: GrupoConectado<String>(
-                      altura: 46,
-                      fundo: c.surfaceContainerHigh,
-                      partes: [
-                        Parte('b', rotulo: 'Negrito', desenho: negrito),
-                        const Parte(
-                          'i',
-                          rotulo: 'Itálico',
-                          icone: LucideIcons.italic,
-                        ),
-                        const Parte(
-                          'u',
-                          rotulo: 'Sublinhado',
-                          icone: LucideIcons.underline,
-                        ),
-                        const Parte(
-                          'h',
-                          rotulo: 'Título',
-                          icone: LucideIcons.heading_1,
-                        ),
-                        const Parte(
-                          'l',
-                          rotulo: 'Lista',
-                          icone: LucideIcons.list,
-                        ),
-                      ],
-                      ativo: (v) => v == _formato,
-                      aoEscolher: (v) => setState(() => _formato = v),
-                    ),
-                  ),
-                ],
-              )
-            : SizedBox(
-                key: const ValueKey(false),
-                width: 142,
-                child: GrupoConectado<int>(
-                  altura: 46,
-                  fundo: c.surfaceContainerHigh,
-                  partes: [
-                    Parte(0, rotulo: 'Formatar', desenho: negrito),
-                    const Parte(
-                      1,
-                      rotulo: 'Inserir bloco',
-                      icone: LucideIcons.list_plus,
-                    ),
-                    const Parte(
-                      2,
-                      rotulo: 'Adicionar foto',
-                      icone: LucideIcons.image,
-                    ),
-                  ],
-                  ativo: (_) => false,
-                  aoEscolher: (v) {
-                    if (v == 0) setState(() => _aberta = true);
-                  },
-                ),
-              ),
-      ),
-    );
-  }
-}
-
-/// O botão da esquerda antes e depois de sair do Início.
-class _Barra extends StatefulWidget {
-  const _Barra();
-
-  @override
-  State<_Barra> createState() => _BarraState();
-}
-
-class _BarraState extends State<_Barra> {
-  bool _fora = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.cores;
-    return Container(
-      color: c.surfaceContainer,
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        children: [
-          GrupoConectado<bool>(
-            altura: 46,
-            fundo: c.surfaceContainerHigh,
-            partes: const [
-              Parte(false, texto: 'No Início'),
-              Parte(true, texto: 'No Perfil'),
-            ],
-            ativo: (v) => v == _fora,
-            aoEscolher: (v) => setState(() => _fora = v),
-          ),
-          const SizedBox(height: 20),
-          BarraDesenho(emCasa: !_fora),
         ],
       ),
     );

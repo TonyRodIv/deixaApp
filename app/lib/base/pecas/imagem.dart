@@ -29,19 +29,22 @@ class Foto extends StatelessWidget {
   final ShapeBorder? forma;
   final BoxFit ajuste;
 
+  /// Já do tamanho certo, pra poder carregar antes de aparecer.
+  static ImageProvider imagem(BuildContext c, String nome, double largura) =>
+      ResizeImage(
+        FileImage(Fotos.arquivo(nome)),
+        width: (largura.clamp(1, 1200) * MediaQuery.devicePixelRatioOf(c))
+            .round(),
+        policy: ResizeImagePolicy.fit,
+      );
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
-      final l = (largura ?? c.maxWidth).clamp(1, 1200).toDouble();
-      final px = (l * MediaQuery.devicePixelRatioOf(context)).round();
       return ClipPath(
         clipper: ShapeBorderClipper(shape: forma ?? Cantos.todos(raio)),
         child: Image(
-          image: ResizeImage(
-            FileImage(Fotos.arquivo(nome)),
-            width: px,
-            policy: ResizeImagePolicy.fit,
-          ),
+          image: imagem(context, nome, largura ?? c.maxWidth),
           width: largura ?? c.maxWidth,
           height: altura,
           fit: ajuste,

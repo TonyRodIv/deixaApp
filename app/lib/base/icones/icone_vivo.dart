@@ -424,7 +424,11 @@ class IconeVivo extends StatefulWidget {
     this.entra = true,
     this.vez,
     this.cor,
+    this.calmo = false,
   });
+
+  /// Gesto menor e mais lento, pro que se mexe sem ninguém tocar.
+  final bool calmo;
 
   /// Uma cor só nas duas camadas, como no [IconeDuotone].
   final Color? cor;
@@ -448,8 +452,10 @@ class IconeVivo extends StatefulWidget {
 class _IconeVivoState extends State<IconeVivo>
     with SingleTickerProviderStateMixin {
   static const _entrada = .3;
-  static const _total = Duration(milliseconds: 1400);
-  late final _a = AnimationController(vsync: this, duration: _total);
+  late final _a = AnimationController(
+    vsync: this,
+    duration: Duration(milliseconds: widget.calmo ? 2000 : 1400),
+  );
   bool _comecou = false;
 
   @override
@@ -496,9 +502,71 @@ class _IconeVivoState extends State<IconeVivo>
     child: RepaintBoundary(
       child: CustomPaint(
         size: Size.square(widget.tamanho),
-        painter: _Pintor(widget.icone, context.cores, _a, _entrada, widget.cor),
+        painter: _Pintor(
+          widget.icone,
+          context.cores,
+          _a,
+          _entrada,
+          widget.cor,
+          widget.calmo,
+        ),
       ),
     ),
+  );
+}
+
+/// Avisa os ícones de baixo que o app terminou de abrir.
+class AoAbrir extends InheritedWidget {
+  const AoAbrir({super.key, required this.chegada, required super.child});
+  final Animation<double> chegada;
+
+  @override
+  bool updateShouldNotify(AoAbrir velho) => velho.chegada != chegada;
+}
+
+/// Ícone parado que faz o gesto uma vez, quando a abertura do app termina. Quem
+/// aparece depois disso já nasce quieto.
+class IconeQueAcorda extends StatefulWidget {
+  const IconeQueAcorda(this.icone, {super.key, this.tamanho = 24, this.cor});
+  final Duotone icone;
+  final double tamanho;
+  final Color? cor;
+
+  @override
+  State<IconeQueAcorda> createState() => _IconeQueAcordaState();
+}
+
+class _IconeQueAcordaState extends State<IconeQueAcorda> {
+  Animation<double>? _chegada;
+  bool _acordou = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final a = context.dependOnInheritedWidgetOfExactType<AoAbrir>()?.chegada;
+    if (a == _chegada) return;
+    _chegada?.removeStatusListener(_mudou);
+    _chegada = a?..addStatusListener(_mudou);
+  }
+
+  void _mudou(AnimationStatus s) {
+    if (s.isCompleted && mounted) setState(() => _acordou = true);
+  }
+
+  @override
+  void dispose() {
+    _chegada?.removeStatusListener(_mudou);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IconeVivo(
+    widget.icone,
+    tamanho: widget.tamanho,
+    cor: widget.cor,
+    entra: false,
+    calmo: true,
+    vez: _acordou ? true : null,
   );
 }
 
@@ -630,9 +698,10 @@ class PintorParado extends CustomPainter {
 }
 
 class _Pintor extends CustomPainter {
-  _Pintor(this.icone, this.cores, this.a, this.entrada, this.cor)
+  _Pintor(this.icone, this.cores, this.a, this.entrada, this.cor, this.calmo)
     : super(repaint: a);
   final Color? cor;
+  final bool calmo;
   final Duotone icone;
   final Cores cores;
   final Animation<double> a;
@@ -676,7 +745,15 @@ class _Pintor extends CustomPainter {
           default:
             final pivo =
                 p.pivo ?? (p.camadas.isEmpty ? const Offset(12, 12) : c.centro);
-            _mexe(canvas, p.gesto, pivo, t, p.forca, comecou: g > 0);
+            _mexe(
+              canvas,
+              p.gesto,
+              pivo,
+              t,
+              p.forca,
+              comecou: g > 0,
+              calmo: calmo,
+            );
         }
       }
       if (risco <= 0) {
@@ -732,6 +809,7 @@ class _Pintor extends CustomPainter {
     double t,
     double f, {
     required bool comecou,
+    required bool calmo,
   }) {
     // Estes dois partem de fora do lugar: esperam a vez já recolhidos.
     final recolhe = g == Gesto.estica || g == Gesto.nasce;
@@ -747,11 +825,17 @@ class _Pintor extends CustomPainter {
 
     switch (g) {
       case Gesto.balanca:
-        roda(.26 * f * sin(t * pi * 5) * pow(1 - t, 1.6));
+        // Calmo, sai do lugar aos poucos e balança três vezes, não cinco.
+        roda(
+          calmo
+              ? .2 * f * sin(t * pi * 3) * sin(pi * sqrt(t)) * (1 - t * .5)
+              : .26 * f * sin(t * pi * 5) * pow(1 - t, 1.6),
+        );
       case Gesto.gira:
-        roda(2 * pi * f * Curves.easeInOutCubic.transform(t));
+        final curva = calmo ? Curves.easeInOutSine : Curves.easeInOutCubic;
+        roda(2 * pi * f * curva.transform(t));
       case Gesto.pulsa:
-        escala(1 + .16 * f * sin(pi * t));
+        escala(1 + (calmo ? .08 : .16) * f * sin(pi * t));
       case Gesto.bate:
         escala(1 + .14 * f * pow(sin(2 * pi * t), 2) * (1 - t * .5));
       case Gesto.pula:

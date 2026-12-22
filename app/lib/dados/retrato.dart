@@ -14,6 +14,7 @@ import '../base/tema/tema.dart';
 import '../base/versao.g.dart';
 import '../nativo/nativo.dart';
 import 'bloco.dart';
+import 'exemplo.dart';
 import 'repositorio.dart';
 
 /// Quantos dias o celular conhece sem abrir o app. O Android guarda isto,
@@ -48,14 +49,14 @@ Map<String, dynamic> escolhidoDoRetrato(ItemAgenda i) => {
 /// A foto que o widget mostra: a capa ou a primeira da nota.
 String? fotoDoWidget(Nota n, [List<Bloco>? blocos]) => n.capa.isNotEmpty
     ? n.capa
-    : Bloco.todasFotos(blocos ?? n.blocos).firstOrNull;
+    : Bloco.todasFotos(blocos ?? n.lidos).firstOrNull;
 
 Map<String, dynamic> notaDoRetrato(
   Nota n, {
   required String icone,
   required String Function(String foto) caminho,
 }) {
-  final blocos = n.blocos;
+  final blocos = n.lidos;
   return {
     'id': n.id,
     'titulo': n.titulo.isEmpty ? 'Sem título' : n.titulo,
@@ -155,7 +156,8 @@ Map<String, dynamic> montaRetrato({
 
 /// Manda o retrato de novo sempre que algo muda, sem repetir à toa.
 final retratoProvider = Provider<void>((ref) {
-  if (!Nativo.existe) return;
+  // No exemplo, avisos e widgets continuam com os dados de verdade.
+  if (!Nativo.existe || ref.watch(exemploProvider) != null) return;
   final escolhas = ref.watch(ajustesProvider).value;
   final notas = ref.watch(notasProvider).value;
   final lembretes = ref.watch(lembretesProvider).value;
@@ -225,6 +227,8 @@ Map<String, String> _cores(Cores c) => {
   'cinza': _hex(Paleta.neutral300),
   'hora': _hex(Paleta.orange200),
   'sobreHora': _hex(Paleta.orange900),
+  'feito': _hex(Paleta.green200),
+  'sobreFeito': _hex(Paleta.green900),
 };
 
 /// Widget não desenha SVG: guarda os ícones prontos em PNG, uma vez por

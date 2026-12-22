@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../base/pecas/linhas.dart';
@@ -8,6 +9,8 @@ import '../../base/pecas/painel.dart';
 import '../../base/rota.dart';
 import '../../base/tema/tema.dart';
 import '../../base/versao.g.dart';
+import '../../dados/exemplo.dart';
+import 'conta.dart';
 import 'novidades.dart';
 
 Future<void> abreSobre(BuildContext context) =>
@@ -26,11 +29,12 @@ class IconeDoApp extends StatelessWidget {
   );
 }
 
-class _Sobre extends StatelessWidget {
+class _Sobre extends ConsumerWidget {
   const _Sobre();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final exemplo = ref.watch(exemploProvider) != null;
     final c = context.cores;
     return PainelAlto(
       titulo: 'Sobre',
@@ -55,6 +59,15 @@ class _Sobre extends StatelessWidget {
             icone: LucideIcons.sparkles,
             titulo: 'Novidades desta versão',
             aoTocar: () => abreNovidades(context),
+          ),
+          (f) => LinhaAjuste(
+            forma: f,
+            icone: LucideIcons.flask_conical,
+            titulo: 'Dados de exemplo',
+            apoio: exemplo
+                ? 'Toque pra voltar pros seus'
+                : 'Os seus continuam guardados',
+            aoTocar: () => trocaExemplo(context, ref),
           ),
           (f) => LinhaAjuste(
             forma: f,

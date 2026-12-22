@@ -78,15 +78,15 @@ enum class Tipo(
             Forma.F4X4 -> mes()
         }
     }),
-    NOTAS(listOf(Notas::class.java), Forma.F2X4, "notas", {
+    NOTAS(listOf(Notas::class.java, NotaFoto::class.java, Foto2x2::class.java), Forma.F2X4, "notas", {
         when (it) {
             Forma.F1X2, Forma.F1X4 -> notaLonga(it == Forma.F1X4)
-            Forma.F2X2 -> notaFixada()
-            Forma.F2X4 -> notasFixadas(2)
-            Forma.F4X4 -> notasFixadas(4)
+            Forma.F2X2 -> if (!notaComFoto(notas().firstOrNull())) notaFixada()
+            // Nos grandes cabem várias. A foto só toma tudo se a pessoa escolheu a nota.
+            Forma.F2X4 -> if (!notaComFoto(escolhido.nota)) notasFixadas(2)
+            Forma.F4X4 -> if (!notaComFoto(escolhido.nota)) notasFixadas(4)
         }
     }),
-    FOTO(listOf(NotaFoto::class.java, Foto2x2::class.java), Forma.F2X2, "notas", { notaComFoto() }),
     CRIAR(listOf(Criar::class.java, Criar1x2::class.java), Forma.F1X2, "criar", {
         // Só vai até 2 × 2. Onde o launcher deixa passar disso, ajuda mais ver a agenda.
         when (it) {
@@ -117,10 +117,10 @@ class Agenda : Peca()
 class SeuDia : Peca()
 class Calendario : Peca()
 class Notas : Peca()
-class NotaFoto : Peca()
 class Criar : Peca()
 
 // De antes das famílias. Podem sair antes de publicar.
+class NotaFoto : Peca()
 class Cabecalho2x4 : Peca()
 class Agenda2x4 : Peca()
 class Proximo1x2 : Peca()
@@ -271,6 +271,11 @@ private fun Tela.notas(): List<JSONObject> {
 private fun Tela.titulo(i: Item, x: Float, y: Float, tam: Float, peso: Int, max: Float) =
     texto(i.titulo, x, y, letra(tam, peso, if (i.feito) c.apoio else c.texto), max, riscado = i.feito)
 
+/** A mesma conta do Início: o que ainda falta hoje. Compromisso que já começou não conta. */
+private fun Tela.faltamHoje() = hoje().filter { !it.feito && (!it.evento || it.quando > agora) }
+
+private fun ainda(n: Int) = if (n == 1) "falta 1" else "faltam $n"
+
 private fun quantos(n: Int) = if (n == 1) "1 lembrete" else "$n lembretes"
 
 private fun Tela.alvo(i: Item) = if (i.evento) "agenda" else "lembrete:${i.chave}"
@@ -279,7 +284,7 @@ private fun Tela.quando(i: Item): String {
     val falta = i.quando - agora
     return if (i.feito) "feito"
     else if (falta <= 0) "atrasado"
-    else if (Dias.mesmo(Dias.de(i.quando), retrato.hoje)) "falta ${Dias.falta(falta)}"
+    else if (Dias.mesmo(Dias.de(i.quando), retrato.hoje)) Dias.quantoFalta(falta)
     else Dias.falado(i.quando, retrato.hoje).lowercase()
 }
 
@@ -298,11 +303,14 @@ private fun Tela.cabecalhoP() {
     val l = letra(15f, 600, c.cinza)
     val y = h / 2 - 29
     if (p != null) {
-        texto("O próximo é às", 16f, y, l)
+        texto("O próximo é ${Dias.crase(p.quando)}", 16f, y, l)
         frase("", Dias.hora(p.quando), 16f, y + 24, 34f, 19f, w - 32, "hora", hora = true)
     } else {
-        texto("Hoje seu dia está", 16f, y, l, w - 28)
-        frase("", if (hoje().isEmpty()) "livre" else "feito", 16f, y + 24, 34f, 19f, w - 32, "feito")
+        val n = faltamHoje().size
+        val livre = hoje().isEmpty()
+        texto(if (livre) "Hoje seu dia está" else if (n == 0) "Hoje foi" else "Ainda", 16f, y, l, w - 28)
+        val fim = if (livre) "livre" else if (n == 0) "tudo feito" else ainda(n)
+        frase("", fim, 16f, y + 24, 34f, 19f, w - 32, if (n == 0) "feito" else "lembrete")
     }
 }
 
@@ -425,7 +433,7 @@ private fun Tela.diaLongo() {
     val n = l.size - f
     val x = when {
         l.isEmpty() -> numero("0", "Dia livre", "Nada marcado", w - 150)
-        n == 0 -> numero("$f", if (f == 1) "feito" else "feitos", "Tudo feito", w - 150)
+        n == 0 -> numero("$f", if (f == 1) "feito" else "feitos", "hoje", w - 150)
         else -> numero("$n", if (n == 1) "lembrete" else "lembretes", if (n == 1) "falta hoje" else "faltam hoje", w - 150)
     } + 24
     progresso(l.size, f, x, h / 2 - 5, w - 20 - x, 10f)
@@ -444,11 +452,13 @@ private fun Tela.dia(x: Float, y: Float, tam: Float, cor: Int) =
 private fun Tela.cabecalhoM() {
     fundoNoir()
     dia(16f, 16f, 32f, c.claro)
-    val n = hoje().size
+    val n = faltamHoje().size
     val p = proximoHoje()
-    frase("Hoje são".takeIf { n != 1 } ?: "Hoje tem", "$n", 16f, h - 90, 34f, 15.5f, w - 26, "lembrete")
+    if (hoje().isEmpty()) return frase("Dia", "livre", 16f, h - 50, 34f, 15.5f, w - 26, "feito")
+    if (n == 0) return frase("Tudo", "feito", 16f, h - 50, 34f, 15.5f, w - 26, "feito")
+    frase(if (n == 1) "Hoje tem" else "Hoje são", "$n", 16f, h - 90, 34f, 15.5f, w - 26, "lembrete")
     if (p != null) frase("Próximo", Dias.hora(p.quando), 16f, h - 50, 34f, 15.5f, w - 24, "hora", hora = true)
-    else frase("Dia", if (n == 0) "livre" else "feito", 16f, h - 50, 34f, 15.5f, w - 26, "feito")
+    else frase("Ainda", ainda(n), 16f, h - 50, 34f, 15.5f, w - 26, "lembrete")
 }
 
 private fun Tela.proximoM() {
@@ -462,7 +472,7 @@ private fun Tela.proximoM() {
         return
     }
     val oProximo = escolhido.vez == null && Dias.mesmo(Dias.de(p.quando), retrato.hoje)
-    texto(if (oProximo) "O próximo é às" else "${Dias.falado(p.quando, retrato.hoje)} às", 18f, 18f, l)
+    texto("${if (oProximo) "O próximo é" else Dias.falado(p.quando, retrato.hoje)} ${Dias.crase(p.quando)}", 18f, 18f, l)
     frase("", Dias.hora(p.quando), 18f, 44f, 40f, 23f, w - 36, "hora", hora = true)
     val max = w - 36 - (if (p.evento) 0 else 36)
     titulo(p, 18f, h - 57, 17f, 700, max)
@@ -491,13 +501,13 @@ private fun Tela.seuDia() {
     val l = hoje().filter { !it.evento }
     val f = l.count { it.feito }
     texto(
-        if (l.isEmpty()) "Dia livre" else "$f de ${l.size} feitos", 18f, h - 81, letra(17f, 700, c.texto), w - 36,
+        if (l.isEmpty()) "Dia livre" else "$f de ${l.size} ${if (f == 1) "feito" else "feitos"}", 18f, h - 81, letra(17f, 700, c.texto), w - 36,
     )
     progresso(l.size, f, 18f, h - 51, w - 36, 8f)
     val p = proximoHoje()
     texto(
         when {
-            p != null -> "Próximo às ${Dias.hora(p.quando)}"
+            p != null -> "Próximo ${Dias.crase(p.quando)} ${Dias.hora(p.quando)}"
             l.isEmpty() -> "Nada marcado"
             f == l.size -> "Tudo feito"
             else -> "Nada mais pra hoje"
@@ -546,16 +556,9 @@ private fun Tela.notaFixada() {
     zonas += Zona(RectF(0f, 0f, w, h), n.getString("titulo"), "nota:${n.getString("id")}")
 }
 
-private fun Tela.notaComFoto() {
-    val n = notas().firstOrNull { it.has("foto") }
-    val b = n?.let { abreFoto(it.getString("foto")) }
-    if (n == null || b == null) {
-        fundo()
-        duotone("foto", 18f, 18f, 30f)
-        texto("Sem foto ainda", 18f, h - 80, letra(17f, 700, c.texto), w - 36)
-        paragrafo("Uma nota com foto aparece aqui", 18f, h - 56, letra(14f, 500, c.apoio), w - 36, 2, 19f)
-        return
-    }
+/** A mesma nota de outro jeito: com foto, ela ocupa o widget. Falso se não tem ou não abriu. */
+private fun Tela.notaComFoto(n: JSONObject?): Boolean {
+    val b = n?.optString("foto")?.takeIf { it.isNotEmpty() }?.let(::abreFoto) ?: return false
     foto(b, RectF(0f, 0f, w, h), 28f)
     caixa(RectF(10f, h - 63, w - 10, h - 10), Color.argb(150, 20, 20, 20), 18f)
     texto(n.getString("titulo"), 22f, h - 54, letra(14f, 600, Color.WHITE), w - 44)
@@ -565,6 +568,7 @@ private fun Tela.notaComFoto() {
         22f, h - 35, letra(12f, 500, Color.WHITE), w - 44,
     )
     zonas += Zona(RectF(0f, 0f, w, h), n.getString("titulo"), "nota:${n.getString("id")}")
+    return true
 }
 
 // 2 × 4
@@ -578,22 +582,17 @@ private fun Tela.linhas(x: Float, y: Float, alt: Float, tam: Float, passo: Float
 }
 
 private fun Tela.resumo(x: Float, y: Float, alt: Float, tam: Float, passo: Float, max: Float, aperto: Float) {
-    val n = hoje().size
+    val l = faltamHoje()
     val p = proximoHoje()
-    if (n == 0) frase("Hoje seu dia está", "livre", x, y, alt, tam, max, "feito", aperto = aperto)
-    else if (n == 1) hoje().first().let {
-        // Um só fala o nome, igual ao Início.
-        frase("Hoje tem", it.titulo, x, y, alt, tam, max, it.icone, aperto = aperto)
-    } else frase("Hoje são", quantos(n), x, y, alt, tam, max, "lembrete", aperto = aperto)
-    if (p != null) {
-        frase("O próximo é às", Dias.hora(p.quando), x, y + passo, alt, tam, max, "hora", hora = true, aperto = aperto)
-    } else if (n > 0) {
-        val falta = hoje().count { !it.feito && !it.evento }
-        frase(
-            if (falta == 0) "Tudo" else "Ainda", if (falta == 0) "feito" else if (falta == 1) "falta 1" else "faltam $falta",
-            x, y + passo, alt, tam, max, if (falta == 0) "feito" else "lembrete", aperto = aperto,
-        )
-    }
+    if (hoje().isEmpty()) return frase("Hoje seu dia está", "livre", x, y, alt, tam, max, "feito", aperto = aperto)
+    if (l.isEmpty()) return frase("Hoje foi", "tudo feito", x, y, alt, tam, max, "feito", aperto = aperto)
+    // Um só fala o nome, igual ao Início.
+    if (l.size == 1) frase("Hoje tem", l[0].titulo, x, y, alt, tam, max, l[0].icone, aperto = aperto)
+    else frase("Hoje são", quantos(l.size), x, y, alt, tam, max, "lembrete", aperto = aperto)
+    if (p != null) frase(
+        "O próximo é ${Dias.crase(p.quando)}", Dias.hora(p.quando), x, y + passo, alt, tam, max, "hora", hora = true, aperto = aperto,
+    )
+    else frase("Ainda", ainda(l.size), x, y + passo, alt, tam, max, "lembrete", aperto = aperto)
 }
 
 private fun Tela.cabecalhoG() {
@@ -623,7 +622,7 @@ private fun Tela.agenda() {
     fundo()
     dia(18f, 18f, 32f, c.texto)
     val hj = retrato.hoje
-    texto("${hj[Calendar.DAY_OF_MONTH]} de ${Dias.mesCurto(hj)}", 18f, 60f, letra(14f, 600, c.apoio))
+    texto("${hj[Calendar.DAY_OF_MONTH]} ${Dias.mesCurto(hj)}", 18f, 60f, letra(14f, 600, c.apoio))
     val b = RectF(18f, h - 66, 82f, h - 18)
     lucide(Lucide.MAIS, 40f, h - 52, 20f, botao(b, true, 18f, 18f, 18f, 18f))
     zonas += Zona(b, "Criar lembrete", "criar")
@@ -796,6 +795,6 @@ private fun Tela.mes() {
     }
     faixa(RectF(18f, h - 72, w - 18, h - 18)) { p ->
         val depois = retrato.doDia(Dias.de(p.quando)).count { !it.feito && !it.diaInteiro && it.quando > p.quando }
-        "${Dias.falado(p.quando, retrato.hoje)} às ${Dias.hora(p.quando)}" + if (depois > 0) " · mais $depois depois" else ""
+        "${Dias.falado(p.quando, retrato.hoje)} ${Dias.crase(p.quando)} ${Dias.hora(p.quando)}" + if (depois > 0) " · mais $depois depois" else ""
     }
 }

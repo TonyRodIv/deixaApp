@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' as ui show Gradient;
 import 'dart:ui' show PointMode;
 
 import 'package:flutter/material.dart' show Theme, ThemeData;
@@ -203,8 +204,31 @@ class TemaDaNota {
         _ => c.textSecondary,
       };
 
-  /// Na nota colorida, ícone é claro ou escuro. Nulo deixa a cor de sempre.
-  Color? corDoIcone(Cores c) => cor == CorDaNota.nenhuma ? null : c.textPrimary;
+  static final _icones = <(CorDaNota, bool), Color>{};
+
+  /// Na nota colorida, o ícone é da família da nota: 700 no claro, 400 no
+  /// noturno. Nulo deixa a cor de sempre. Recebe as cores já no tom da nota.
+  Color? corDoIcone(Cores c) {
+    final claro = c.surfaceCard.computeLuminance() > .5;
+    final tom = switch (cor) {
+      CorDaNota.nenhuma => null,
+      CorDaNota.amarelo => claro ? Paleta.yellow700 : Paleta.yellow400,
+      CorDaNota.laranja => claro ? Paleta.orange700 : Paleta.orange400,
+      CorDaNota.vermelho => claro ? Paleta.red700 : Paleta.red400,
+      CorDaNota.verde => claro ? Paleta.green700 : Paleta.green400,
+      CorDaNota.menta => claro ? Paleta.mint700 : Paleta.mint400,
+      CorDaNota.azul => claro ? Paleta.blue700 : Paleta.blue400,
+      CorDaNota.roxo => claro ? Paleta.purple700 : Paleta.purple400,
+    };
+    return tom == null
+        ? null
+        : _icones[(cor, claro)] ??= legivel(
+            tom,
+            [c.surfaceCard, c.surfaceContainer],
+            c.textPrimary,
+            minimo: 3,
+          );
+  }
 
   static final _temas = <(CorDaNota, bool), ThemeData>{};
 
@@ -252,7 +276,16 @@ class PintaPapel extends CustomPainter {
   void paint(Canvas canvas, Size size) => pinta(canvas, Offset.zero & size);
 
   /// Pinta [area], mas só o pedaço que fica dentro de [avista].
-  void pinta(Canvas canvas, Rect area, {Rect? avista}) {
+  ///
+  /// Com [some], o desenho vai de nada, no alto da tela, até inteiro nessa
+  /// altura. [emenda] diz onde começa a contagem das linhas.
+  void pinta(
+    Canvas canvas,
+    Rect area, {
+    Rect? avista,
+    double some = 0,
+    double? emenda,
+  }) {
     final v = avista == null ? area : area.intersect(avista);
     if (fundo == FundoDaNota.liso || v.isEmpty) return;
     List<double> marcas(double origem, double de, double ate) => [
@@ -263,11 +296,27 @@ class PintaPapel extends CustomPainter {
       )
         x,
     ];
-    final ys = marcas(area.top + inicio.dy, v.top, v.bottom);
+    var y0 = (emenda ?? area.top) + inicio.dy;
+    // Acima da emenda, as linhas continuam no mesmo passo.
+    if (y0 > area.top) y0 -= ((y0 - area.top) / passo).floor() * passo;
+    final ys = marcas(
+      emenda == null ? area.top + inicio.dy : y0,
+      v.top,
+      v.bottom,
+    );
     final xs = marcas(area.left + inicio.dx % passo, v.left, v.right);
     final p = Paint()
       ..color = cor
       ..strokeWidth = 1;
+    if (some > 0 && v.top < some) {
+      // A transparência já está no degradê: a tinta entra cheia.
+      p
+        ..color = cor.withValues(alpha: 1)
+        ..shader = ui.Gradient.linear(Offset.zero, Offset(0, some), [
+          cor.withValues(alpha: 0),
+          cor,
+        ]);
+    }
     if (fundo == FundoDaNota.pontos) {
       canvas.drawPoints(
         PointMode.points,
@@ -301,18 +350,44 @@ class PintaPapel extends CustomPainter {
 /// [alto] é a altura à vista, e fora dela não se pinta. Só funciona com a
 /// rolagem dentro de um RepaintBoundary, que é de onde a conta começa.
 class PapelDaNota extends Decoration {
-  const PapelDaNota(this.desenho, {required this.alto});
+  const PapelDaNota(
+    this.desenho, {
+    required this.alto,
+    required this.some,
+    this.cabeca = false,
+    this.acima = 0,
+    this.forma,
+  });
   final PintaPapel desenho;
   final double alto;
+
+  /// Altura, a partir do alto da tela, em que o desenho termina de aparecer.
+  final double some;
+
+  /// Conta as linhas de baixo pra cima, pra emendar com o papel do texto.
+  final bool cabeca;
+
+  /// Quanto o desenho passa do alto da peça, por trás dos botões.
+  final double acima;
+
+  /// O canto da folha, quando a nota tem capa.
+  final ShapeBorder? forma;
 
   @override
   BoxPainter createBoxPainter([VoidCallback? onChanged]) => _Papel(this);
 
   @override
   bool operator ==(Object o) =>
-      o is PapelDaNota && o.alto == alto && !desenho.shouldRepaint(o.desenho);
+      o is PapelDaNota &&
+      o.alto == alto &&
+      o.some == some &&
+      o.cabeca == cabeca &&
+      o.acima == acima &&
+      o.forma == forma &&
+      !desenho.shouldRepaint(o.desenho);
   @override
-  int get hashCode => Object.hash(alto, desenho.fundo, desenho.cor);
+  int get hashCode =>
+      Object.hash(alto, some, cabeca, acima, desenho.fundo, desenho.cor);
 }
 
 class _Papel extends BoxPainter {
@@ -321,12 +396,30 @@ class _Papel extends BoxPainter {
 
   @override
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
-    final area = offset & configuration.size!;
+    final peca = offset & configuration.size!;
+    final area = Rect.fromLTRB(
+      peca.left,
+      peca.top - p.acima,
+      peca.right,
+      peca.bottom,
+    );
+    if (p.forma case final f?) {
+      canvas
+        ..save()
+        ..clipPath(
+          f.getOuterPath(
+            Rect.fromLTRB(area.left, area.top, area.right, area.bottom + 100),
+          ),
+        );
+    }
     p.desenho.pinta(
       canvas,
       area,
       avista: Rect.fromLTRB(area.left, 0, area.right, p.alto),
+      some: p.some,
+      emenda: p.cabeca ? peca.bottom : null,
     );
+    if (p.forma != null) canvas.restore();
   }
 }
 

@@ -101,7 +101,7 @@ class _Dia extends ConsumerWidget {
       escolhido: ativo,
       child: FormaViva(
         altura: 65,
-        padding: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.only(top: 10),
         cor: c.accentPrimary.withValues(alpha: ativo ? 1 : 0),
         cantos: const Quatro.todos(Raios.lg),
         child: FittedBox(
@@ -134,6 +134,7 @@ class _Dia extends ConsumerWidget {
                   fontVariations: const [FontVariation('wght', 600)],
                 ),
               ),
+              const SizedBox(height: 3),
               Pontinhos(dia, cores: c, cor: ativo ? c.accentOnPrimary : null),
             ],
           ),

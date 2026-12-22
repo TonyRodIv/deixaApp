@@ -4,6 +4,7 @@ import 'package:deixa_app/base/icones/icone_duotone.dart';
 import 'package:deixa_app/base/icones/icone_vivo.dart';
 import 'package:deixa_app/base/tema/tema.dart';
 import 'package:deixa_app/dados/feriados.dart';
+import 'package:deixa_app/dados/repositorio.dart';
 import 'package:deixa_app/nativo/nativo.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,6 +33,24 @@ EventoCelular ev(
 List<String> nomes(List<EventoCelular> l) => [for (final e in l) e.titulo];
 
 void main() {
+  test('lê do calendário só os meses próximos', () {
+    final cedo = janelaDoCalendario(DateTime(2026, 12, 22));
+    expect(cedo.de, DateTime(2026, 11));
+    expect(cedo.ate, DateTime(2027, 3));
+    expect(janelaDoCalendario(DateTime(2026, 12, 25)).de, DateTime(2026, 12));
+    expect(janelaDoCalendario(DateTime(2027, 1, 3)).de, DateTime(2026, 12));
+  });
+
+  test('evento do celular ganha ícone pelo nome', () {
+    final l = semRepetidos([
+      ev('Dentista', DateTime(2026, 12, 23, 9), dia: false),
+      ev('Xpto', DateTime(2026, 12, 23, 10), dia: false),
+    ], doApp: true);
+    expect(l.first.icone, iconePeloTexto('Dentista'));
+    expect(l.first.icone, isNot(Duotone.geral));
+    expect(l.last.icone, isNull);
+  });
+
   test('título da agenda', () {
     final hoje = DateTime(2026, 12, 22, 9);
     String t(DateTime d) => agendaDe(d, hoje);

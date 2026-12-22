@@ -530,7 +530,7 @@ class _EscolheNotaState extends ConsumerState<EscolheNota> {
             ...titulo,
             for (final n in outras)
               if (!titulo.contains(n) &&
-                  bateCom(q, n.blocos.map((b) => b.texto).join(' ')))
+                  bateCom(q, n.lidos.map((b) => b.texto).join(' ')))
                 n,
           ].take(5).toList();
     Widget rotulo(String t) => Padding(

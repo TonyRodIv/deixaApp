@@ -28,26 +28,50 @@ class _AdicionarFoto extends StatefulWidget {
 }
 
 class _AdicionarFotoState extends State<_AdicionarFoto> {
+  static const _quantas = 6;
   late bool _capa = widget.capa;
   List<AssetEntity>? _recentes;
   final _escolhidas = <AssetEntity>[];
-  bool _copiando = false;
+  bool _copiando = false, _temAcesso = true, _pedindo = false;
+  late final _vida = AppLifecycleListener(
+    // Voltou dos ajustes do celular, talvez com o acesso ligado.
+    onResume: () {
+      if (!_temAcesso && !_pedindo) _le(pede: false);
+    },
+  );
 
   @override
   void initState() {
     super.initState();
+    _vida;
     _le();
   }
 
-  Future<void> _le() async {
-    final p = await PhotoManager.requestPermissionExtend(
-      requestOption: const PermissionRequestOption(
-        androidPermission: AndroidPermission(
-          type: RequestType.image,
-          mediaLocation: false,
-        ),
-      ),
-    );
+  @override
+  void dispose() {
+    _vida.dispose();
+    super.dispose();
+  }
+
+  static const _permissao = PermissionRequestOption(
+    androidPermission: AndroidPermission(
+      type: RequestType.image,
+      mediaLocation: false,
+    ),
+  );
+
+  Future<void> _libera() async {
+    await _le();
+    // Quem já negou não vê o pedido de novo: só os ajustes resolvem.
+    if (mounted && !_temAcesso) await PhotoManager.openSetting();
+  }
+
+  Future<void> _le({bool pede = true}) async {
+    _pedindo = true;
+    final p = pede
+        ? await PhotoManager.requestPermissionExtend(requestOption: _permissao)
+        : await PhotoManager.getPermissionState(requestOption: _permissao);
+    _pedindo = false;
     var l = <AssetEntity>[];
     if (p.hasAccess) {
       final pastas = await PhotoManager.getAssetPathList(
@@ -58,10 +82,14 @@ class _AdicionarFotoState extends State<_AdicionarFoto> {
         ),
       );
       if (pastas.isNotEmpty) {
-        l = await pastas.first.getAssetListRange(start: 0, end: 59);
+        l = await pastas.first.getAssetListRange(start: 0, end: _quantas);
       }
     }
-    if (mounted) setState(() => _recentes = l);
+    if (!mounted) return;
+    setState(() {
+      _temAcesso = p.hasAccess;
+      _recentes = l;
+    });
   }
 
   void _marca(AssetEntity a) {
@@ -136,69 +164,75 @@ class _AdicionarFotoState extends State<_AdicionarFoto> {
             }),
           ),
           const SizedBox(height: 16),
-          Flexible(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 260),
-              child: ClipPath(
-                clipper: ShapeBorderClipper(shape: Cantos.todos(Raios.xl)),
-                child: GridView.builder(
-                  shrinkWrap: true,
-                  padding: EdgeInsets.zero,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 4,
-                    crossAxisSpacing: 4,
-                  ),
-                  itemCount: 1 + (l?.length ?? 5),
-                  itemBuilder: (_, i) {
-                    if (i == 0) {
-                      return Toque(
-                        aoTocar: () async {
-                          final f = await tiraFoto();
-                          if (f != null) _pronto([f]);
-                        },
-                        rotulo: 'Câmera',
-                        child: ColoredBox(
-                          color: c.surfaceContainer,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                LucideIcons.camera,
-                                size: 24,
-                                color: c.textPrimary,
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                'Câmera',
-                                style: Textos.botaoRotulo.copyWith(
+          SizedBox(
+            height: 112,
+            child: ClipPath(
+              clipper: ShapeBorderClipper(shape: Cantos.todos(Raios.xl)),
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.zero,
+                separatorBuilder: (_, _) => const SizedBox(width: 4),
+                itemCount: 1 + (l?.length ?? _quantas),
+                itemBuilder: (_, i) => SizedBox(
+                  width: 112,
+                  child: Builder(
+                    builder: (_) {
+                      if (i == 0) {
+                        return Toque(
+                          aoTocar: () async {
+                            final f = await tiraFoto();
+                            if (f != null) _pronto([f]);
+                          },
+                          rotulo: 'Câmera',
+                          child: ColoredBox(
+                            color: c.surfaceContainer,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  LucideIcons.camera,
+                                  size: 24,
                                   color: c.textPrimary,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Câmera',
+                                  style: Textos.botaoRotulo.copyWith(
+                                    color: c.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
+                        );
+                      }
+                      if (l == null)
+                        return ColoredBox(color: c.surfaceContainer);
+                      final a = l[i - 1];
+                      return _Miniatura(
+                        a,
+                        key: ValueKey(a.id),
+                        ordem: _escolhidas.indexOf(a) + 1,
+                        aoTocar: () => _marca(a),
                       );
-                    }
-                    if (l == null) return ColoredBox(color: c.surfaceContainer);
-                    final a = l[i - 1];
-                    return _Miniatura(
-                      a,
-                      key: ValueKey(a.id),
-                      ordem: _escolhidas.indexOf(a) + 1,
-                      aoTocar: () => _marca(a),
-                    );
-                  },
+                    },
+                  ),
                 ),
               ),
             ),
           ),
-          if (l != null && l.isEmpty) ...[
+          if (!_temAcesso) ...[
             const SizedBox(height: 12),
             Text(
-              'Sem acesso às fotos. Ainda dá pra escolher na galeria.',
+              'Pra mostrar suas fotos recentes aqui, permita o acesso.',
               textAlign: TextAlign.center,
               style: Textos.apoioTexto.copyWith(color: c.textSecondary),
+            ),
+            const SizedBox(height: 10),
+            Pilula(
+              icone: LucideIcons.images,
+              texto: 'Permitir acesso',
+              aoTocar: _libera,
             ),
           ],
           const SizedBox(height: 16),

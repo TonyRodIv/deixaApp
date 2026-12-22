@@ -38,6 +38,7 @@ import '../lembretes/lembrete_aberto.dart';
 import '../lembretes/rascunho.dart';
 import '../perfil/categorias.dart';
 import 'adicionar_foto.dart';
+import 'barra_formatos.dart';
 import 'blocos.dart';
 import 'controle.dart';
 import 'etiqueta_categoria.dart';
@@ -48,12 +49,26 @@ import 'tema_nota.dart';
 import 'ver_fotos.dart';
 
 /// Com [origem], o card cresce até virar a nota.
-Future<void> abreNota(BuildContext context, String id, {Rect? origem}) => abre(
-  context,
-  origem == null ? Chegada.lado : Chegada.cresce,
-  (_) => TelaNota(id: id),
-  origem: origem,
-);
+Future<void> abreNota(BuildContext context, String id, {Rect? origem}) {
+  // A capa começa a ser lida no toque, antes de a tela existir.
+  final capa = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(notasProvider).value?.where((n) => n.id == id).firstOrNull?.capa;
+  if (capa != null && capa.isNotEmpty) {
+    precacheImage(
+      Foto.imagem(context, capa, MediaQuery.sizeOf(context).width),
+      context,
+      onError: (_, _) {},
+    );
+  }
+  return abre(
+    context,
+    origem == null ? Chegada.lado : Chegada.cresce,
+    (_) => TelaNota(id: id),
+    origem: origem,
+  );
+}
 
 /// Ler e escrever são a mesma tela. Salva sozinha.
 class TelaNota extends ConsumerStatefulWidget {
@@ -912,7 +927,17 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
                       ),
                       sliver: SliverMainAxisGroup(
                         slivers: [
-                          SliverToBoxAdapter(child: _cabeca(c, temCapa)),
+                          SliverToBoxAdapter(
+                            child: DecoratedBox(
+                              decoration: _papel(
+                                c,
+                                m,
+                                cabeca: true,
+                                temCapa: temCapa,
+                              ),
+                              child: _cabeca(c, temCapa),
+                            ),
+                          ),
                           DecoratedSliver(
                             decoration: _papel(c, m),
                             sliver: SliverMainAxisGroup(
@@ -1003,7 +1028,14 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     return MediaQuery.textScalerOf(context).scale(letra) * passoDoPapel / letra;
   }
 
-  Decoration _papel(Cores c, MediaQueryData m) {
+  /// O desenho cobre a folha inteira e some perto do alto da tela, por trás
+  /// dos botões.
+  Decoration _papel(
+    Cores c,
+    MediaQueryData m, {
+    bool cabeca = false,
+    bool temCapa = false,
+  }) {
     final passo = _pauta(context) ?? passoDoPapel;
     final claro = c.surfaceCard.computeLuminance() > .5;
     return PapelDaNota(
@@ -1015,6 +1047,10 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
         inicio: Offset(Espacos.margem, passo * 6 / 7),
       ),
       alto: m.size.height,
+      some: m.viewPadding.top + 88,
+      cabeca: cabeca,
+      acima: cabeca && !temCapa ? m.viewPadding.top + 78 : 0,
+      forma: cabeca && temCapa ? Cantos.painel : null,
     );
   }
 
@@ -1131,11 +1167,11 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
                   _muda(() => _fixada = !_fixada);
                 },
                 forma: const Quatro.lados(Raios.lg, Raios.sm),
-                // Sem o laranja, quem mostra que está fixada é o botão cheio.
-                ativo: _fixada && _tema.corDoIcone(c) != null,
-                cor: _fixada && _tema.corDoIcone(c) == null
+                cor: !_fixada
+                    ? null
+                    : sobre
                     ? c.categoriaNota
-                    : null,
+                    : _tema.corDoIcone(c) ?? c.categoriaNota,
               ),
               const SizedBox(width: Espacos.grupo),
               botao(
@@ -1225,6 +1261,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
             icone: iconeDaCategoria(ref, _categoria),
             nova: widget.id == null,
             corDoIcone: _tema.corDoIcone(c),
+            cinza: _tema.apoioNaCaixa(c),
             ocupado: _ocupado,
             aoTocar: _trocaCategoria,
           ),
@@ -1427,31 +1464,26 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
                         ],
                       ),
                     ),
-                    // A barra abre a partir dos botões da esquerda.
                     transitionBuilder: (f, a) => FadeTransition(
                       opacity: a,
-                      child: f.key == const ValueKey('formatos')
-                          ? SizeTransition(
-                              axis: Axis.horizontal,
-                              axisAlignment: -1,
-                              sizeFactor: a.drive(Tween(begin: .4, end: 1)),
-                              child: f,
-                            )
-                          : SlideTransition(
-                              position: a.drive(
-                                Tween(
-                                  begin: const Offset(0, .25),
-                                  end: Offset.zero,
-                                ),
-                              ),
-                              child: f,
-                            ),
+                      child: SlideTransition(
+                        position: a.drive(
+                          Tween(begin: const Offset(0, .25), end: Offset.zero),
+                        ),
+                        child: f,
+                      ),
                     ),
                     child: _foto != null
                         ? _tamanhoDaFoto(c)
-                        : _formatando && k != null
-                        ? _formatos(c, k)
-                        : _compacta(c, k),
+                        : BarraQueAbre(
+                            key: const ValueKey('barra'),
+                            fechada: _compacta(c, k),
+                            formatos: _formatando && k != null
+                                ? _formatos(c, k)
+                                : null,
+                            negrito: k?.tem(Estilo.negrito) ?? false,
+                            aoFechar: _fechaFormatos,
+                          ),
                   ),
                 ),
               ],
@@ -1463,7 +1495,6 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
   );
 
   Widget _compacta(Cores c, ControleBloco? k) => Row(
-    key: const ValueKey('compacta'),
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
       SizedBox(
@@ -1521,7 +1552,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
       'u': Estilo.sublinhado,
       's': Estilo.riscado,
     };
-    final grupo = GrupoConectado<String>(
+    return GrupoConectado<String>(
       altura: 48,
       fundo: c.surfaceContainerHigh,
       partes: [
@@ -1546,26 +1577,6 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
           estilos[v] != null ? k.tem(estilos[v]!) : k.bloco.tipo == tipos[v],
       aoEscolher: (v) =>
           estilos[v] != null ? _estilo(estilos[v]!) : _tipo(tipos[v]!),
-    );
-    // Fecha no mesmo lugar do botão que abriu.
-    return Row(
-      key: const ValueKey('formatos'),
-      children: [
-        Toque(
-          aoTocar: _fechaFormatos,
-          rotulo: 'Fechar formatos',
-          child: FormaViva(
-            altura: 48,
-            largura: 44,
-            alinha: Alignment.center,
-            cor: c.accentPrimary,
-            cantos: const Quatro.todos(24),
-            child: Icon(LucideIcons.x, size: 20, color: c.accentOnPrimary),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Expanded(child: grupo),
-      ],
     );
   }
 

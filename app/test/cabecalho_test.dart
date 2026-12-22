@@ -1,5 +1,6 @@
 import 'package:deixa_app/base/frase/datas.dart';
 import 'package:deixa_app/base/icones/icone_duotone.dart';
+import 'package:deixa_app/base/icones/icone_vivo.dart';
 import 'package:deixa_app/base/tema/tema.dart';
 import 'package:deixa_app/dados/repositorio.dart';
 import 'package:deixa_app/funcoes/inicio/cabecalho.dart';
@@ -72,7 +73,8 @@ void main() {
       expect(find.text(nome), findsOneWidget);
       expect(find.text('Antony'), findsOneWidget);
       // O da pessoa sem foto, o dele e o da hora.
-      expect(find.byType(IconeDuotone), findsNWidgets(3));
+      expect(find.byType(IconeDuotone), findsOneWidget);
+      expect(find.byType(IconeQueAcorda), findsNWidgets(2));
       // Nome comprido corta, não encolhe a frase.
       expect(t.getSize(find.text(nome)).width, lessThan(240));
       await mostra(t, tipo, 3);

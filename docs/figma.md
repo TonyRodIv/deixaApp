@@ -14,7 +14,11 @@ Arquivo: https://www.figma.com/design/AVTbKhJ9t1yhI76qpQXOwR/NoteApp
 
 ## Telas
 
-### 00 · Primeiro uso
+A página App tem 12 seções, em 4 linhas. Em cada uma, o claro fica em cima e o noturno embaixo.
+
+### 1 · Primeiro uso
+
+Seção `269:6451`.
 
 | Tela | Claro | Noturno |
 | --- | --- | --- |
@@ -26,14 +30,26 @@ Arquivo: https://www.figma.com/design/AVTbKhJ9t1yhI76qpQXOwR/NoteApp
 | Primeiro uso · 6 Avisos | `261:5943` | `261:6484` |
 | Primeiro uso · 7 Primeiro lembrete | `261:6001` | `261:6542` |
 
-### 01 · Início
+### 2 · Início
+
+Seção `269:6459`.
 
 | Tela | Claro | Noturno |
 | --- | --- | --- |
 | Início | `101:3203` | `132:440` |
 | Início/Notas | `101:6064` | `150:391` |
+| Início · Dia livre | `360:8865` | `383:14455` |
+| Início · Tudo feito | `360:9071` | `383:14625` |
+| Início · Urgentes | `360:9264` | `383:14825` |
+| Início · Lembrete com local | `360:9457` | `383:15011` |
+| Início · Reunião chegando | `360:9652` | `383:15198` |
+| Início · Lembrete atrasado | `360:9847` | `383:15385` |
+| Início · Sem internet | `360:10040` | `383:15571` |
+| Início · Retomar nota | `360:10239` | `383:15763` |
 
-### 02 · Agenda e calendário
+### 3 · Agenda e calendário
+
+Seção `269:6462`.
 
 | Tela | Claro | Noturno |
 | --- | --- | --- |
@@ -44,17 +60,18 @@ Arquivo: https://www.figma.com/design/AVTbKhJ9t1yhI76qpQXOwR/NoteApp
 | Agenda · Convite do calendário | `261:6599` | `261:6787` |
 | Calendário | `240:4279` | `240:4613` |
 
-### 03 · Lembrete aberto
+### 4 · Busca
+
+Seção `269:6481`.
 
 | Tela | Claro | Noturno |
 | --- | --- | --- |
-| Lembrete aberto | `222:1635` | `222:662` |
-| Lembrete com foto | `262:5747` | `262:6699` |
-| Lembrete atrasado | `239:3590` | `239:4543` |
-| Lembrete tocando · Completo | `333:7405` | `333:7526` |
-| Lembrete tocando · Simples | `337:7340` | `334:7413` |
+| Busca · Com resultado | `239:5261` | `239:6012` |
+| Busca · Sem resultado | `239:5893` | `239:6135` |
 
-### 04 · Criar e editar lembrete
+### 5 · Criar e editar lembrete
+
+Seção `269:6473`.
 
 | Tela | Claro | Noturno |
 | --- | --- | --- |
@@ -66,46 +83,66 @@ Arquivo: https://www.figma.com/design/AVTbKhJ9t1yhI76qpQXOwR/NoteApp
 | Editar lembrete | `222:1743` | `222:781` |
 | Lembrete com foto · Editar | `262:6205` | `262:7149` |
 
-### 05 · Busca
+### 6 · Lembrete aberto
+
+Seção `269:6469`.
 
 | Tela | Claro | Noturno |
 | --- | --- | --- |
-| Busca · Com resultado | `239:5261` | `239:6012` |
-| Busca · Sem resultado | `239:5893` | `239:6135` |
+| Lembrete aberto | `222:1635` | `222:662` |
+| Lembrete com foto | `262:5747` | `262:6699` |
+| Lembrete atrasado | `239:3590` | `239:4543` |
+| Lembrete tocando · Completo | `333:7405` | `333:7526` |
+| Lembrete tocando · Simples | `337:7340` | `334:7413` |
 
-### 06 · Lista de notas
+### 7 · Lista de notas
+
+Seção `269:6484`.
 
 | Tela | Claro | Noturno |
 | --- | --- | --- |
 | Notas | `101:6184` | `150:502` |
+| Notas · Com cor | `464:11181` | `464:11823` |
 | Foto · Lista | `259:5204` | `259:5705` |
 | Notas · Vazia | `239:4009` | `239:4869` |
 
-### 07 · Nota aberta
+### 8 · Nota nova e modelos
+
+Seção `269:6495`.
+
+| Tela | Claro | Noturno |
+| --- | --- | --- |
+| Nota nova · Com tracejado e etiqueta | `466:11660` | `466:11757` |
+| Nota nova · Categoria escolhida | `466:11855` | `466:11960` |
+| Nota nova · Depois de 20 segundos | `466:12066` | `466:12161` |
+| Nova nota · Modelos novos | `464:11345` | `464:11987` |
+| Modelo · Lista de compras | `464:11576` | `464:12190` |
+
+Os 10 modelos estão descritos numa tabela na página Documentação: `479:10969`.
+
+### 9 · Nota aberta
+
+Seção `269:6488`.
 
 | Tela | Claro | Noturno |
 | --- | --- | --- |
 | Nota aberta | `198:405` | `197:375` |
+| Nota · Tema amarelo e pontos | `463:10534` | `463:11011` |
+| Nota · Menu aberto | `463:10751` | `463:11228` |
+| Nota · Menu · Tema | `463:10873` | `463:11350` |
 | Nota aberta com capa | `242:4367` | `242:4455` |
+| Nota · Segurar na capa | `464:11120` | `464:11762` |
 | Foto · Ver nota | `259:4937` | `259:5357` |
 | Foto · Várias | `259:4981` | `259:5401` |
 | Foto · Editar | `259:5033` | `259:5453` |
 | Foto · Adicionar | `259:5111` | `259:5612` |
+| Cortar · Capa | `464:11733` | `464:12347` |
 
-### 08 · Nova nota e modelos
+Cortar é preto nos dois temas. Só muda a foto.
 
-| Tela | Claro | Noturno |
-| --- | --- | --- |
-| Nova nota · Em branco | `222:2246` | `222:1267` |
-| Nova nota · Modelos | `222:2369` | `222:1390` |
-| Modelo · Feedback | `232:3142` | `232:3206` |
-| Modelo · Ideia | `232:2638` | `232:2798` |
-| Modelo · Leitura | `232:3270` | `232:3334` |
-| Modelo · Projeto | `232:2866` | `232:2934` |
-| Modelo · Referência | `232:3398` | `232:3460` |
-| Modelo · Reunião | `232:3002` | `232:3072` |
+### 10 · Perfil
 
-### 09 · Perfil
+Seção `269:6504`.
 
 | Tela | Claro | Noturno |
 | --- | --- | --- |
@@ -118,19 +155,41 @@ Arquivo: https://www.figma.com/design/AVTbKhJ9t1yhI76qpQXOwR/NoteApp
 | Perfil · Exportar notas | `258:6131` | `258:8224` |
 | Perfil · Sair da conta | `258:6779` | `258:8840` |
 | Perfil · Sobre | `258:6457` | `258:8534` |
+| Perfil · Novidades | `452:10048` | `452:10263` |
+| Perfil · Depois de atualizar (cartão) | `456:10278` | `456:10456` |
+| Cortar · Perfil | `464:11701` | `464:12315` |
 
-### 13 · Início por caso
+### 11 · Widgets
 
-| Tela | Claro | Noturno |
-| --- | --- | --- |
-| Início · Dia livre | `360:8865` | `383:14455` |
-| Início · Tudo feito | `360:9071` | `383:14625` |
-| Início · Urgentes | `360:9264` | `383:14825` |
-| Início · Lembrete com local | `360:9457` | `383:15011` |
-| Início · Reunião chegando | `360:9652` | `383:15198` |
-| Início · Lembrete atrasado | `360:9847` | `383:15385` |
-| Início · Sem internet | `360:10040` | `383:15571` |
-| Início · Retomar nota | `360:10239` | `383:15763` |
+Seção `270:6451`. Os IDs estão em Componentes.
+
+### 12 · Referências visuais
+
+Seção `170:422`.
+
+### Estudo
+
+- Barra de baixo, 4 opções nos dois temas (vale a 4): `447:8879`
+
+## O que mudou na 1.0.3
+
+- Tema da nota: 7 cores, 4 fundos e o contraste de cada um em Tema e menu da nota, `465:13374`.
+- Menu suspenso da nota: no mesmo card. O movimento está na linha Menu da nota de `298:8259`.
+- Modelos: entraram Lista de compras, Mala de viagem, Receita e Rotina da semana. Reunião usa o ícone Reunião.
+- Pontos do dia: um por lembrete que falta, até 3, na cor do ícone de cada um. No dia escolhido, na cor do número.
+- Cartão "O Deixa atualizou": sem botão Ver. O X aparece depois de 20 segundos, `459:12248` no claro e `459:12259` no noturno.
+- Barra de baixo: a casinha usa o mesmo cinza do ícone de calendário.
+- Novidades: a versão em uso leva "Atual" do lado.
+
+## O que mudou na 1.0.2
+
+- Nota aberta: Nota/Sincronia mostra só Sincronizado, Sincronizando ou Só neste aparelho, sem a categoria.
+- Novidades: lista corrida por versão. As etiquetas só levam até ela.
+- Perfil: caso novo com o cartão "O Deixa atualizou", `456:10432` no claro e `456:10594` no noturno.
+- Barra de baixo: Calendário no Início e casinha no Calendário e no Perfil. A foto é sempre o Perfil. Vale também em Sair da conta e na página Fluxo.
+- Criar lembrete: um painel só, que cresce com o dedo. Etapas em `224:1959`, movimento em `298:8259`.
+- Economia de bateria (`298:8368`) e reduzir movimento (`298:8343`) são casos separados.
+- Widgets: entraram o formato 1×4 e os que faltavam nos outros tamanhos. Seção `270:6451`.
 
 ## Fluxo e animações
 
@@ -148,18 +207,32 @@ Arquivo: https://www.figma.com/design/AVTbKhJ9t1yhI76qpQXOwR/NoteApp
 - Widget/1×2/Próximo: `270:6461`
 - Widget/1×2/Criar: `270:6658`
 - Widget/1×2/Quantos faltam: `270:6676`
+- Widget/1×2/Data: `457:10217`
+- Widget/1×2/Nota: `457:10222`
+- Widget/1×4/Cabeçalho: `457:10234`
+- Widget/1×4/Próximo: `457:10258`
+- Widget/1×4/Criar: `457:10267`
+- Widget/1×4/Seu dia: `457:10285`
+- Widget/1×4/Semana: `457:10299`
+- Widget/1×4/Nota: `457:10342`
 - Widget/2×2/Cabeçalho: `270:6681`
 - Widget/2×2/Próximo: `270:6708`
 - Widget/2×2/Seu dia: `270:6722`
 - Widget/2×2/Nota fixada: `270:6737`
 - Widget/2×2/Nota com foto: `270:6751`
+- Widget/2×2/Mês: `457:10358`
+- Widget/2×2/Criar: `457:10448`
 - Widget/2×4/Cabeçalho: `270:6755`
 - Widget/2×4/Agenda: `270:6781`
 - Widget/2×4/Notas fixadas: `270:6817`
 - Widget/2×4/Semana: `270:6837`
+- Widget/2×4/Seu dia: `457:10466`
+- Widget/2×4/Nota com foto: `457:10481`
 - Widget/4×4/Cabeçalho: `270:6882`
 - Widget/4×4/Dia inteiro: `270:6934`
 - Widget/4×4/Mês: `270:7007`
+- Widget/4×4/Notas: `457:10732`
+- Widget/4×4/Nota com foto: `457:10785`
 
 ### Celular
 
@@ -183,6 +256,64 @@ Arquivo: https://www.figma.com/design/AVTbKhJ9t1yhI76qpQXOwR/NoteApp
 - Duotone/Manhã: `233:3704`
 - Duotone/Tarde: `233:3709`
 - Duotone/Noite: `233:3716`
+- Duotone/Casa: `412:9690`
+- Duotone/Compras: `412:9696`
+- Duotone/Comida: `412:9703`
+- Duotone/Café: `412:9710`
+- Duotone/Dinheiro: `412:9716`
+- Duotone/Saúde: `412:9721`
+- Duotone/Remédio: `412:9727`
+- Duotone/Pet: `412:9735`
+- Duotone/Treino: `412:9742`
+- Duotone/Viagem: `412:9748`
+- Duotone/Carro: `412:9755`
+- Duotone/Telefone: `412:9761`
+- Duotone/Aniversário: `412:9768`
+- Duotone/Encomenda: `412:9774`
+- Duotone/Estudo: `412:9780`
+- Duotone/Limpeza: `412:9787`
+- Duotone/Planta: `412:9794`
+- Duotone/Conserto: `412:9800`
+- Duotone/Música: `412:9807`
+- Duotone/Filme: `412:9814`
+- Duotone/Foto: `412:9820`
+- Duotone/Documento: `412:9826`
+- Duotone/Sono: `412:9832`
+- Duotone/Água: `412:9837`
+- Duotone/Geral: `418:10037`
+- Duotone/Bebê: `418:10044`
+- Duotone/Cabelo: `418:10051`
+- Duotone/Roupa: `418:10057`
+- Duotone/Lixo: `418:10063`
+- Duotone/Reunião: `418:10070`
+- Duotone/Jogo: `418:10076`
+- Duotone/Presente: `418:10083`
+- Duotone/Chave: `418:10089`
+- Duotone/Computador: `418:10095`
+- Duotone/Chuva: `418:10101`
+- Duotone/Ônibus: `418:10108`
+- Duotone/Bicicleta: `418:10116`
+- Duotone/Bola: `418:10122`
+- Duotone/Energia: `418:10127`
+- Duotone/Banho: `418:10134`
+- Duotone/Praia: `418:10141`
+- Duotone/Bar: `418:10147`
+- Duotone/Fé: `418:10153`
+- Duotone/Internet: `418:10160`
+- Duotone/Feito: `430:10134`
+- Duotone/Aviso: `430:10140`
+- Duotone/E-mail: `430:10145`
+- Duotone/Repetir: `430:10151`
+- Duotone/Nuvem: `430:10156`
+- Duotone/Natal: `436:10391`
+- Duotone/Ano-novo: `436:10397`
+- Duotone/Carnaval: `436:10403`
+- Duotone/Páscoa: `436:10409`
+- Duotone/São João: `436:10415`
+- Duotone/Brasil: `436:10421`
+- Duotone/Coração: `436:10426`
+- Duotone/Vela: `436:10432`
+- Duotone/Pipa: `436:10438`
 
 ### Pin
 
@@ -307,6 +438,10 @@ Arquivo: https://www.figma.com/design/AVTbKhJ9t1yhI76qpQXOwR/NoteApp
 - Modelo/Feedback: `218:644`
 - Modelo/Leitura: `218:656`
 - Modelo/Referência: `218:667`
+- Modelo/Lista de compras: `460:12110`
+- Modelo/Mala de viagem: `460:12130`
+- Modelo/Receita: `460:12152`
+- Modelo/Rotina da semana: `460:12176`
 
 ### Teclado
 

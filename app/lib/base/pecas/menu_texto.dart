@@ -37,17 +37,17 @@ class MenuDeTexto extends StatelessWidget {
   Widget build(BuildContext context) {
     if (acoes.isEmpty) return const SizedBox();
     final c = context.cores;
-    final m = MediaQuery.of(context);
+    final borda = MediaQuery.viewPaddingOf(context);
     final a = estado.contextMenuAnchors;
     final cima = a.primaryAnchor - const Offset(0, 10);
     final baixo = (a.secondaryAnchor ?? a.primaryAnchor) + const Offset(0, 22);
     return Padding(
-      padding: EdgeInsets.fromLTRB(8, m.viewPadding.top + 8, 8, 8),
+      padding: EdgeInsets.fromLTRB(8, borda.top + 8, 8, 8),
       child: CustomSingleChildLayout(
         delegate: TextSelectionToolbarLayoutDelegate(
-          anchorAbove: cima - Offset(8, m.viewPadding.top + 8),
-          anchorBelow: baixo - Offset(8, m.viewPadding.top + 8),
-          fitsAbove: cima.dy > m.viewPadding.top + 60,
+          anchorAbove: cima - Offset(8, borda.top + 8),
+          anchorBelow: baixo - Offset(8, borda.top + 8),
+          fitsAbove: cima.dy > borda.top + 60,
         ),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),

@@ -25,7 +25,7 @@ class TelaTocando extends ConsumerWidget {
         .value
         ?.where((l) => l.id == id)
         .firstOrNull;
-    final m = MediaQuery.of(context);
+    final borda = MediaQuery.viewPaddingOf(context);
     final e = escalaDaFrase(context);
     Future<void> fecha() async {
       await Nativo.paraDeTocar(id);
@@ -38,9 +38,9 @@ class TelaTocando extends ConsumerWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             24,
-            m.viewPadding.top + 24,
+            borda.top + 24,
             24,
-            m.viewPadding.bottom + 24,
+            borda.bottom + 24,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

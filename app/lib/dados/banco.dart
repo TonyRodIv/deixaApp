@@ -104,27 +104,40 @@ class Banco extends _$Banco {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
-      const iniciais = [
-        ('pessoal', 'Pessoal'),
-        ('projetos', 'Projetos'),
-        ('ideias', 'Ideias'),
-        ('agenda', 'Agenda'),
-        ('feedback', 'Feedback'),
-        ('leitura', 'Leitura'),
-        ('referencias', 'Referências'),
-      ];
-      await batch((b) {
-        for (final (i, (id, nome)) in iniciais.indexed) {
-          b.insert(
-            categorias,
-            CategoriasCompanion.insert(id: id, nome: nome, icone: id, ordem: i),
-          );
-        }
-      });
+      await _semeia();
     },
     // Daqui pra frente só se acrescenta: tem nota de verdade no celular.
     onUpgrade: (m, de, _) async {
       if (de < 2) await m.addColumn(notas, notas.tema);
     },
   );
+
+  /// As categorias de quem está começando.
+  Future<void> _semeia() async {
+    const iniciais = [
+      ('pessoal', 'Pessoal'),
+      ('projetos', 'Projetos'),
+      ('ideias', 'Ideias'),
+      ('agenda', 'Agenda'),
+      ('feedback', 'Feedback'),
+      ('leitura', 'Leitura'),
+      ('referencias', 'Referências'),
+    ];
+    await batch((b) {
+      for (final (i, (id, nome)) in iniciais.indexed) {
+        b.insert(
+          categorias,
+          CategoriasCompanion.insert(id: id, nome: nome, icone: id, ordem: i),
+        );
+      }
+    });
+  }
+
+  /// Volta ao primeiro dia: sem notas, lembretes nem ajustes.
+  Future<void> recomeca() => transaction(() async {
+    for (final t in allTables) {
+      await delete(t).go();
+    }
+    await _semeia();
+  });
 }

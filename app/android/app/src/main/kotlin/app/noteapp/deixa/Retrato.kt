@@ -220,6 +220,12 @@ object Dias {
     }
 
     /** "1 h 30 min" */
+    /** "faltam 45 min", "falta 1 h 30 min". Quem manda é o primeiro número. */
+    fun quantoFalta(ms: Long): String = falta(ms).let { if (it.startsWith("1 ")) "falta $it" else "faltam $it" }
+
+    /** "às 09:00", mas "à 01:00". */
+    fun crase(ms: Long): String = if (hora(ms).startsWith("01")) "à" else "às"
+
     fun falta(ms: Long): String {
         val m = ((ms + 59_999) / 60_000).toInt()
         return when {

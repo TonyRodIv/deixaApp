@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../base/icones/icone_vivo.dart';
 import '../../base/cantos/cantos.dart';
 import '../../base/frase/datas.dart';
 import '../../base/icones/icone_duotone.dart';
@@ -89,10 +90,11 @@ class TelaInicioState extends ConsumerState<TelaInicio>
     final e = ref.watch(casaProvider);
     final caso = ref.watch(casoProvider);
     final agora = ref.watch(agoraProvider).value ?? DateTime.now();
-    final m = MediaQuery.of(context);
+    final borda = MediaQuery.viewPaddingOf(context);
+    final tamanho = MediaQuery.sizeOf(context);
     final c = context.cores;
-    final topo = m.viewPadding.top;
-    final h = m.size.height;
+    final topo = borda.top;
+    final h = tamanho.height;
 
     final comBotao = caso.temBotao && !e.notas ? 1.0 : 0.0;
     final botao = _botao ??= AnimationController(
@@ -163,25 +165,32 @@ class TelaInicioState extends ConsumerState<TelaInicio>
                   child: PassaTopo(
                     child: Opacity(
                       opacity: (1 - t * 1.6).clamp(0, 1),
-                      child: Onda(
-                        anima: widget.chegada,
-                        de: const Offset(0, 28),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const NaOnda(0, child: CabecalhoData()),
-                            const SizedBox(height: 36),
-                            TrocaNoLugar(
-                              alinha: Alignment.topLeft,
-                              child: e.notas
-                                  ? const NaOnda(
-                                      2,
-                                      key: ValueKey(1),
-                                      child: CabecalhoNotas(),
-                                    )
-                                  : const CabecalhoFrase(key: ValueKey(0)),
+                      // Subindo a folha, o cabeçalho só anda e some: o texto
+                      // não é desenhado de novo a cada quadro.
+                      child: RepaintBoundary(
+                        child: AoAbrir(
+                          chegada: widget.chegada,
+                          child: Onda(
+                            anima: widget.chegada,
+                            de: const Offset(0, 28),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const NaOnda(0, child: CabecalhoData()),
+                                const SizedBox(height: 36),
+                                TrocaNoLugar(
+                                  alinha: Alignment.topLeft,
+                                  child: e.notas
+                                      ? const NaOnda(
+                                          2,
+                                          key: ValueKey(1),
+                                          child: CabecalhoNotas(),
+                                        )
+                                      : const CabecalhoFrase(key: ValueKey(0)),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
@@ -247,12 +256,7 @@ class TelaInicioState extends ConsumerState<TelaInicio>
                     ),
                   ),
                   SliverPadding(
-                    padding: EdgeInsets.fromLTRB(
-                      26,
-                      8,
-                      26,
-                      m.viewPadding.bottom + 116,
-                    ),
+                    padding: EdgeInsets.fromLTRB(26, 8, 26, borda.bottom + 116),
                     sliver: TrocaLista(
                       grupo: e.notas,
                       sentido: e.notas ? 1 : -1,

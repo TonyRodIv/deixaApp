@@ -128,9 +128,10 @@ class _TelaNoirQueSobeState extends State<TelaNoirQueSobe> {
   Widget build(BuildContext context) {
     final cor = context.cores.surfaceCard;
     final claro = cor.computeLuminance() > .5;
-    final m = MediaQuery.of(context);
-    final barra = m.viewPadding.top;
-    final h = m.size.height;
+    final borda = MediaQuery.viewPaddingOf(context);
+    final tamanho = MediaQuery.sizeOf(context);
+    final barra = borda.top;
+    final h = tamanho.height;
     final fica = widget.fixo != null;
     final fixo = fica ? _altoDoFixo : 0.0;
     final topo = _altoDoTopo == null || fixo == null

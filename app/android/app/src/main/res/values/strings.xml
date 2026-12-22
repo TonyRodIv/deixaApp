@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Deixa</string>
-    <string name="widget_cabecalho">Cabeçalho</string>
+    <string name="widget_cabecalho">Seu resumo</string>
     <string name="widget_cabecalho_desc">O resumo de hoje, como no topo do app</string>
     <string name="widget_agenda">Agenda</string>
     <string name="widget_agenda_desc">O próximo lembrete ou a lista de hoje, conforme o tamanho</string>
@@ -10,9 +10,9 @@
     <string name="widget_calendario">Calendário</string>
     <string name="widget_calendario_desc">O dia, a semana ou o mês, conforme o tamanho</string>
     <string name="widget_notas">Notas</string>
-    <string name="widget_notas_desc">De uma a quatro notas, com as fixadas primeiro</string>
+    <string name="widget_notas_desc">As fixadas primeiro. No quadrado, uma nota só, com a foto dela se tiver</string>
     <string name="widget_foto">Nota com foto</string>
-    <string name="widget_foto_desc">A última nota com foto, ou a que você escolher</string>
+    <string name="widget_foto_desc">Agora faz parte do widget Notas</string>
     <string name="widget_criar">Criar</string>
     <string name="widget_criar_desc">Lembrete ou nota com um toque</string>
 </resources>

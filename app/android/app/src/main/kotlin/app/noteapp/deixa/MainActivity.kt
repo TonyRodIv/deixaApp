@@ -250,7 +250,7 @@ class MainActivity : FlutterActivity() {
             it.build()
         }
         val l = mutableListOf<Map<String, Any?>>()
-        val pessoas = pessoas()
+        val ids = mutableSetOf<Long>()
         val i = arrayOf(
                 CalendarContract.Instances.EVENT_ID, CalendarContract.Instances.TITLE,
                 CalendarContract.Instances.BEGIN, CalendarContract.Instances.END,
@@ -267,6 +267,7 @@ class MainActivity : FlutterActivity() {
                 val inteiro = c.getInt(4) == 1
                 val local = c.getString(5).orEmpty()
                 val link = LINK.find(local)?.value ?: LINK.find(c.getString(6).orEmpty())?.value
+                ids += c.getLong(0)
                 l += mapOf(
                     "id" to c.getString(0),
                     "titulo" to c.getString(1).orEmpty().ifBlank { "Sem título" },
@@ -276,21 +277,22 @@ class MainActivity : FlutterActivity() {
                     "local" to if (LINK.containsMatchIn(local)) "" else local,
                     "link" to link,
                     "dono" to c.getString(7).orEmpty(),
-                    "pessoas" to pessoas[c.getLong(0)].orEmpty(),
                 )
             }
         }
-        return l
+        val pessoas = pessoas(ids)
+        return l.map { it + ("pessoas" to pessoas[(it["id"] as String).toLong()].orEmpty()) }
     }
 
-    private fun pessoas(): Map<Long, List<String>> {
+    /** Só de quem está na janela lida. */
+    private fun pessoas(ids: Set<Long>): Map<Long, List<String>> {
         val m = mutableMapOf<Long, MutableList<String>>()
-        contentResolver.query(
+        for (parte in ids.chunked(400)) contentResolver.query(
             CalendarContract.Attendees.CONTENT_URI,
             arrayOf(
                 CalendarContract.Attendees.EVENT_ID, CalendarContract.Attendees.ATTENDEE_NAME,
                 CalendarContract.Attendees.ATTENDEE_EMAIL,
-            ), null, null, null,
+            ), "${CalendarContract.Attendees.EVENT_ID} IN (${parte.joinToString(",")})", null, null,
         )?.use { c ->
             while (c.moveToNext()) {
                 val nome = c.getString(1).orEmpty().ifBlank { c.getString(2).orEmpty().substringBefore('@') }

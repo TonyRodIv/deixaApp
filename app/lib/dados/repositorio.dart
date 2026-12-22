@@ -15,16 +15,28 @@ import '../nativo/nativo.dart';
 import 'feriados.dart';
 import 'banco.dart';
 import 'bloco.dart';
+import 'exemplo.dart';
 
 export 'banco.dart' show Categoria, Lembrete, Nota, Feito;
 
-final bancoProvider = Provider<Banco>((ref) {
+/// O que está guardado no celular.
+final bancoRealProvider = Provider<Banco>((ref) {
   final b = Banco();
   ref.onDispose(b.close);
   return b;
 });
 
-final repoProvider = Provider((ref) => Repositorio(ref.watch(bancoProvider)));
+/// O que o app mostra. Só muda no [Exemplo].
+final bancoProvider = Provider<Banco>(
+  (ref) => ref.watch(exemploProvider) ?? ref.watch(bancoRealProvider),
+);
+
+final repoProvider = Provider(
+  (ref) => Repositorio(
+    ref.watch(bancoProvider),
+    exemplo: ref.watch(exemploProvider) != null,
+  ),
+);
 
 final categoriasProvider = StreamProvider<List<Categoria>>((ref) {
   final b = ref.watch(bancoProvider);
@@ -66,6 +78,13 @@ final agoraProvider = StreamProvider<DateTime>((ref) async* {
   }
 });
 
+/// Quanto do calendário do celular fica na mão: este mês, os dois seguintes e
+/// o anterior. Do dia 25 em diante, o anterior sai.
+({DateTime de, DateTime ate}) janelaDoCalendario(DateTime hoje) => (
+  de: DateTime(hoje.year, hoje.month - (hoje.day >= 25 ? 0 : 1)),
+  ate: DateTime(hoje.year, hoje.month + 3),
+);
+
 final eventosProvider = FutureProvider<List<EventoCelular>>((ref) async {
   final ligado = ref.watch(
     ajustesProvider.select((a) => a.value?.calendario ?? false),
@@ -74,16 +93,29 @@ final eventosProvider = FutureProvider<List<EventoCelular>>((ref) async {
     ajustesProvider.select((a) => a.value?.feriados ?? false),
   );
   final h = soDia(DateTime.now());
+  final j = janelaDoCalendario(h);
   return [
     if (feriados)
       for (var a = h.year - 1; a <= h.year + 5; a++) ...feriadosDoAno(a),
     if (ligado && await Nativo.tem('calendario'))
-      ...semRepetidos(
-        await Nativo.eventos(maisDias(h, -60), maisDias(h, 370)),
-        doApp: feriados,
-      ),
+      ...semRepetidos(await Nativo.eventos(j.de, j.ate), doApp: feriados),
   ];
 });
+
+/// Um mês fora da janela, lido só quando a pessoa chega nele.
+final eventosDoMesProvider = FutureProvider.autoDispose
+    .family<List<EventoCelular>, DateTime>((ref, mes) async {
+      final (ligado, feriados) = ref.watch(
+        ajustesProvider.select(
+          (a) => (a.value?.calendario ?? false, a.value?.feriados ?? false),
+        ),
+      );
+      if (!ligado || !await Nativo.tem('calendario')) return const [];
+      return semRepetidos(
+        await Nativo.eventos(mes, DateTime(mes.year, mes.month + 1)),
+        doApp: feriados,
+      );
+    });
 
 /// Escolhas da pessoa, com o valor de quem nunca mexeu.
 class Escolhas {
@@ -209,14 +241,24 @@ final mapaFeitosProvider = Provider<Map<String, bool>>(
   },
 );
 
-final agendaProvider = Provider.family<List<ItemAgenda>, DateTime>(
-  (ref, dia) => montaDia(
+final agendaProvider = Provider.family<List<ItemAgenda>, DateTime>((ref, dia) {
+  final eventos = ref.watch(eventosProvider).value ?? const [];
+  final j = janelaDoCalendario(DateTime.now());
+  final fora = dia.isBefore(j.de) || !dia.isBefore(j.ate);
+  return montaDia(
     dia,
     ref.watch(lembretesProvider).value ?? const [],
     ref.watch(mapaFeitosProvider),
-    ref.watch(eventosProvider).value ?? const [],
-  ),
-);
+    !fora
+        ? eventos
+        : [
+            ...eventos.where((e) => e.feriado),
+            ...?ref
+                .watch(eventosDoMesProvider(DateTime(dia.year, dia.month)))
+                .value,
+          ],
+  );
+});
 
 /// Atrasados dos últimos 7 dias, do mais recente pro mais antigo.
 /// Quem repete só conta no dia de hoje.
@@ -260,6 +302,14 @@ abstract final class Fotos {
     return nome;
   }
 
+  static Future<void> apagaTudo() async {
+    // Sem [prepara], a pasta seria outra qualquer.
+    if (_pasta.isEmpty) return;
+    await for (final a in Directory(_pasta).list()) {
+      if (a is File) await a.delete();
+    }
+  }
+
   static Future<void> apaga(String nome) async {
     final a = arquivo(nome);
     if (nome.isNotEmpty && await a.exists()) await a.delete();
@@ -272,8 +322,11 @@ String novoId() =>
     _sorte.nextInt(1296).toRadixString(36).padLeft(2, '0');
 
 class Repositorio {
-  Repositorio(this.b);
+  Repositorio(this.b, {this.exemplo = false});
   final Banco b;
+
+  /// No exemplo, nenhum arquivo é apagado: pode ser foto de verdade.
+  final bool exemplo;
 
   // Lembretes
   Future<void> salvaLembrete(Lembrete l) =>
@@ -350,7 +403,7 @@ class Repositorio {
 
   /// Apaga o arquivo da foto só se nada guardado ainda aponta pra ele.
   Future<void> apagaFotoSemUso(String foto) async {
-    if (foto.isEmpty) return;
+    if (foto.isEmpty || exemplo) return;
     final nota =
         await (b.select(b.notas)
               ..where((t) => t.capa.equals(foto) | t.corpo.contains(foto))
@@ -394,6 +447,14 @@ class Repositorio {
         await (b.delete(b.categorias)..where((t) => t.id.equals(id))).go();
       });
 
+  /// Sem volta. As fotos saem depois do banco: se algo falhar no meio, sobra
+  /// arquivo, nunca uma nota sem a foto dela.
+  Future<void> apagaTudo() async {
+    if (exemplo) return;
+    await b.recomeca();
+    await Fotos.apagaTudo();
+  }
+
   // Ajustes
   Future<void> ajusta(Map<String, String> m) => b.batch((x) {
     x.insertAllOnConflictUpdate(b.ajustes, [
@@ -433,8 +494,14 @@ extension LembreteUtil on Lembrete {
       Duotone.values.asNameMap()[icone] ?? iconePeloTexto(titulo);
 }
 
+final _lidos = Expando<List<Bloco>>();
+
 extension NotaUtil on Nota {
+  /// Cópia nova, pra quem vai mexer.
   List<Bloco> get blocos => Bloco.le(corpo);
+
+  /// Só pra ler: card, busca e widget. O texto é aberto uma vez por nota.
+  List<Bloco> get lidos => _lidos[this] ??= List.unmodifiable(blocos);
 
   /// O ícone que a pessoa escolheu, se escolheu.
   Duotone? get desenho => Duotone.values.asNameMap()[icone];

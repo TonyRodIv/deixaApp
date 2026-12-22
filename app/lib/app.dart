@@ -8,6 +8,7 @@ import 'base/frase/datas.dart';
 import 'base/movimento.dart';
 import 'base/rota.dart';
 import 'base/tema/tema.dart';
+import 'dados/exemplo.dart';
 import 'dados/repositorio.dart';
 import 'dados/retrato.dart';
 import 'base/pecas/imagem.dart';
@@ -120,19 +121,25 @@ class _RaizState extends ConsumerState<Raiz> {
     ref
       ..invalidate(agoraProvider)
       ..invalidate(eventosProvider)
+      ..invalidate(eventosDoMesProvider)
       ..invalidate(retratoProvider);
   }
 
   Future<void> _aplica() async {
     final l = jsonDecode(await Nativo.pendentes()) as List;
     if (l.isNotEmpty && mounted) {
-      await ref.read(repoProvider).aplicaPendentes(l);
+      // Aviso e widget são sempre dos dados de verdade.
+      final repo = ref.read(exemploProvider) == null
+          ? ref.read(repoProvider)
+          : Repositorio(ref.read(bancoRealProvider));
+      await repo.aplicaPendentes(l);
     }
   }
 
   /// "lembrete:id@hora", "tocando:id@hora", "nota:id" ou o nome de um lugar.
   Future<void> _vai(String destino) async {
     if (destino == 'pendentes') return _aplica();
+    ref.read(exemploProvider.notifier).desliga();
     if (!(ref.read(ajustesProvider).value?.comecou ?? false)) {
       // O banco ainda está abrindo: guarda e vai assim que der.
       _destino = destino;

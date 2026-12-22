@@ -3,12 +3,15 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../base/icones/icone_duotone.dart';
+import '../../base/movimento.dart';
 import '../../base/pecas/aviso.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/linhas.dart';
 import '../../base/pecas/painel.dart';
 import '../../base/rota.dart';
+import '../../dados/exemplo.dart';
 import '../../dados/repositorio.dart';
+import '../inicio/estado.dart';
 import 'transferir.dart';
 
 Future<void> abreConta(BuildContext context) =>
@@ -28,6 +31,53 @@ String contagem(int notas, int lembretes) => notas + lembretes == 0
         if (lembretes > 0)
           lembretes == 1 ? '1 lembrete' : '$lembretes lembretes',
       ].join(' e ');
+
+/// Entra e sai do app com dados inventados, que moram só na memória.
+Future<void> trocaExemplo(BuildContext context, WidgetRef ref) async {
+  final caixa = ProviderScope.containerOf(context, listen: false);
+  final nav = Navigator.of(context);
+  final x = caixa.read(exemploProvider.notifier);
+  if (caixa.read(exemploProvider) != null) {
+    x.desliga();
+  } else {
+    final a = await caixa
+        .read(bancoProvider)
+        .select(caixa.read(bancoProvider).ajustes)
+        .get();
+    await x.liga({for (final e in a) e.chave: e.valor});
+  }
+  nav.popUntil((r) => r.isFirst);
+  caixa
+    ..invalidate(filtroProvider)
+    ..read(casaProvider.notifier).vai(Aba.inicio);
+}
+
+/// Sem conta não há de onde sair: aqui a pessoa apaga tudo e recomeça.
+Future<void> apagaDados(BuildContext context, WidgetRef ref) async {
+  final notas = ref.read(notasProvider).value?.length ?? 0;
+  final lembretes = ref.read(lembretesProvider).value?.length ?? 0;
+  final sim = await confirma(
+    context,
+    titulo: 'Apagar tudo do Deixa?',
+    texto: [
+      if (notas + lembretes > 0) 'Você tem ${contagem(notas, lembretes)}.',
+      'Notas, lembretes, fotos e ajustes saem deste celular, e o app volta pro '
+          'começo. Não dá pra desfazer. Pra guardar uma cópia, exporte antes.',
+    ].join(' '),
+    sim: 'Apagar dados',
+  );
+  if (!sim || !context.mounted) return;
+  final repo = ref.read(repoProvider);
+  final caixa = ProviderScope.containerOf(context, listen: false);
+  Vibra.aviso();
+  await repo.apagaTudo();
+  imageCache
+    ..clear()
+    ..clearLiveImages();
+  caixa
+    ..invalidate(casaProvider)
+    ..invalidate(filtroProvider);
+}
 
 /// O que se ganha com a conta. Usado aqui e no primeiro uso.
 class VantagensDoDrive extends StatelessWidget {

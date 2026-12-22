@@ -12,6 +12,7 @@ import '../../base/pecas/tela_noir.dart';
 import '../../base/pecas/toque.dart';
 import '../../base/tema/tema.dart';
 import '../../base/versao.g.dart';
+import '../../dados/exemplo.dart';
 import '../../dados/repositorio.dart';
 import '../lembretes/confirmar.dart';
 import 'categorias.dart';
@@ -49,9 +50,9 @@ class TelaPerfil extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.cores;
     final a = ref.watch(ajustesProvider).value ?? const Escolhas({});
     final repo = ref.read(repoProvider);
+    final exemplo = ref.watch(exemploProvider) != null;
     final categorias = ref.watch(categoriasProvider).value ?? const [];
     final base = MediaQuery.viewPaddingOf(context).bottom;
 
@@ -89,7 +90,7 @@ class TelaPerfil extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    'Só neste aparelho',
+                    exemplo ? 'Dados de exemplo' : 'Só neste aparelho',
                     style: Textos.apoioTexto.copyWith(color: Paleta.neutral300),
                   ),
                 ],
@@ -201,17 +202,28 @@ class TelaPerfil extends ConsumerWidget {
                 ]),
               ),
               const SizedBox(height: 8),
-              Toque(
-                aoTocar: () => abreSobre(context),
-                rotulo: 'Sobre o Deixa',
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Text(
+              // Com a letra grande, um fica embaixo do outro.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                children: [
+                  _Rodape(
                     'Deixa · versão $versao',
-                    textAlign: TextAlign.center,
-                    style: Textos.apoioTexto.copyWith(color: c.textSecondary),
+                    rotulo: 'Sobre o Deixa',
+                    aoTocar: () => abreSobre(context),
                   ),
-                ),
+                  if (exemplo)
+                    _Rodape(
+                      'Sair do exemplo',
+                      forte: true,
+                      aoTocar: () => trocaExemplo(context, ref),
+                    )
+                  else
+                    _Rodape(
+                      'Apagar dados',
+                      forte: true,
+                      aoTocar: () => apagaDados(context, ref),
+                    ),
+                ],
               ),
             ],
           ),
@@ -219,4 +231,35 @@ class TelaPerfil extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Texto pequeno do fim do Perfil, com área de toque de botão.
+class _Rodape extends StatelessWidget {
+  const _Rodape(
+    this.texto, {
+    required this.aoTocar,
+    this.rotulo,
+    this.forte = false,
+  });
+  final String texto;
+  final String? rotulo;
+  final bool forte;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) => Toque(
+    aoTocar: aoTocar,
+    rotulo: rotulo ?? texto,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Text(
+        texto,
+        style: Textos.apoioTexto.copyWith(
+          color: forte
+              ? context.cores.textPrimary
+              : context.cores.textSecondary,
+        ),
+      ),
+    ),
+  );
 }

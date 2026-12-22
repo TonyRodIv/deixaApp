@@ -168,10 +168,10 @@ object Avisos {
         if (s.optBoolean("lembretes", true)) {
             linhas += when (hoje.size) {
                 0 -> "Hoje seu dia está livre."
-                1 -> "Hoje tem 1 lembrete, às ${Dias.hora(hoje[0].quando)}."
+                1 -> "Hoje tem 1 lembrete, ${Dias.crase(hoje[0].quando)} ${Dias.hora(hoje[0].quando)}."
                 else -> "Hoje são ${hoje.size} lembretes." +
                     (hoje.firstOrNull { it.quando > agora }
-                        ?.let { " O próximo é às ${Dias.hora(it.quando)}." } ?: "")
+                        ?.let { " O próximo é ${Dias.crase(it.quando)} ${Dias.hora(it.quando)}." } ?: "")
             }
         }
         if (s.optBoolean("atrasados", true)) {

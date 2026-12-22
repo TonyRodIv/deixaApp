@@ -1,4 +1,5 @@
 import 'package:deixa_app/base/icones/icone_duotone.dart';
+import 'package:deixa_app/base/pecas/forma_viva.dart';
 import 'package:deixa_app/base/pecas/transicoes.dart';
 import 'package:deixa_app/base/tema/tema.dart';
 import 'package:deixa_app/dados/banco.dart' show Banco;
@@ -93,6 +94,11 @@ void main() {
 
     await _fecha(t);
     await _abre(t);
+    final forma = find.ancestor(
+      of: find.text('Categoria'),
+      matching: find.byType(FormaViva),
+    );
+    expect(t.getSize(forma.first).width, lessThan(200));
     await t.tap(find.text('Categoria'));
     await _anda(t);
     await t.tap(find.text('Projetos'));

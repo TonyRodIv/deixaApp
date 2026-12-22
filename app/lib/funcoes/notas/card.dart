@@ -24,7 +24,7 @@ String fotoDaNota(Nota n) => n.capa.isNotEmpty
     ? n.capa
     : n.desenho != null
     ? ''
-    : Bloco.todasFotos(n.blocos).firstOrNull ?? '';
+    : Bloco.todasFotos(n.lidos).firstOrNull ?? '';
 
 /// Card de nota: com capa, com foto ou com o ícone dela.
 class CardNota extends ConsumerWidget {
@@ -37,7 +37,7 @@ class CardNota extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tema = nota.folha;
     final c = tema.cores(noir ? Cores.noturno : context.cores);
-    final blocos = nota.blocos;
+    final blocos = nota.lidos;
     final fotos = Bloco.todasFotos(blocos);
     final temCapa = nota.capa.isNotEmpty;
     // Quem escolheu um ícone quer ver o ícone, mesmo com foto no texto.
@@ -134,7 +134,8 @@ class CardNota extends ConsumerWidget {
                             flex: 3,
                             child: Text(
                               resumo,
-                              maxLines: temFoto ? 1 : 2,
+                              // No cabeçalho o card é baixo: a segunda linha sairia cortada.
+                              maxLines: temFoto || noir ? 1 : 2,
                               overflow: TextOverflow.ellipsis,
                               style: Textos.apoioTexto.copyWith(
                                 color: c.textSecondary,

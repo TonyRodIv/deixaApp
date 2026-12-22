@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'dados/repositorio.dart';
+import 'funcoes/casa/abertura.dart';
 import 'funcoes/widgets/escolha.dart';
 
 Future<void> _prepara() async {
@@ -22,6 +23,7 @@ Future<void> configuraWidget() async {
 
 Future<void> main() async {
   await _prepara();
+  await Abertura.prepara();
   // As fontes são OFL: a licença precisa ir junto com o app.
   LicenseRegistry.addLicense(() async* {
     for (final fonte in ['GoogleSansFlex', 'GoogleSansCode']) {

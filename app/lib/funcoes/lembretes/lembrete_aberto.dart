@@ -240,7 +240,7 @@ class LembreteAberto extends ConsumerWidget {
             child: LinhaDado(
               icone: iconeDaNota(ref, nota),
               titulo: nota.titulo.isEmpty ? 'Sem título' : nota.titulo,
-              apoio: switch (Bloco.resumo(nota.blocos)) {
+              apoio: switch (Bloco.resumo(nota.lidos)) {
                 '' => 'Nota vazia',
                 final r => r,
               },
@@ -447,7 +447,7 @@ class _EventoAberto extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             LinhaDado(
-              icone: e.icone ?? Duotone.hora,
+              icone: e.diaInteiro ? e.icone ?? Duotone.hora : Duotone.hora,
               titulo: e.feriado
                   ? maiuscula(diasInteiros[diaDaSemana(e.inicio)])
                   : e.diaInteiro

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../icones/icone_duotone.dart';
+import '../icones/icone_vivo.dart';
 import '../movimento.dart';
 import '../tema/tema.dart';
 import 'toque.dart';
@@ -106,7 +107,7 @@ class PilulaNoir extends StatelessWidget {
                 child: AnimatedSwitcher(
                   duration: Movimento.tempo(context, Tempos.troca),
                   layoutBuilder: empilha,
-                  child: IconeDuotone(
+                  child: IconeQueAcorda(
                     icone!,
                     key: ValueKey(icone),
                     tamanho: 32 * e,

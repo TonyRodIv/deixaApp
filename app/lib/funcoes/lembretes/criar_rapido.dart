@@ -120,6 +120,9 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
     if (alvo == 1 && _sobe.value < 1) {
       _teclado = MediaQuery.viewInsetsOf(context).bottom;
       FocusManager.instance.primaryFocus?.unfocus();
+    } else if (alvo == 0 && _sobe.value > 0) {
+      // Recolhido é pra escrever: o teclado volta junto com a descida.
+      _foco.requestFocus();
     }
     if (Movimento.parado(context)) {
       _sobe.value = alvo;

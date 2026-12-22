@@ -29,27 +29,42 @@ class BarraInferior extends ConsumerWidget {
     final base = MediaQuery.viewPaddingOf(context).bottom;
     final nota = e.notas && e.aba == Aba.inicio;
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(24, 28, 24, base + 12),
-      // O fim da lista some atrás da barra, como no Figma.
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [c.surfaceCard.withValues(alpha: 0), c.surfaceCard],
-          stops: const [0, .55],
+    return Stack(
+      children: [
+        // O fim da lista some atrás da barra, como no Figma. O toque passa:
+        // embaixo do esfumado ainda tem coisa pra tocar.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [c.surfaceCard.withValues(alpha: 0), c.surfaceCard],
+                  stops: const [0, .55],
+                ),
+              ),
+            ),
+          ),
         ),
-      ),
-      child: BarraDesenho(
-        emCasa: e.aba == Aba.inicio,
-        noPerfil: e.aba == Aba.perfil,
-        rotuloCriar: nota ? 'Criar nota' : 'Criar lembrete',
-        aoIr: () => casa.vai(e.aba == Aba.inicio ? Aba.calendario : Aba.inicio),
-        aoCriar: () => nota
-            ? abreModelos(context)
-            : abreCriarRapido(context, dia: e.aba == Aba.perfil ? null : e.dia),
-        aoPerfil: casa.perfil,
-      ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(24, 28, 24, base + 12),
+          child: BarraDesenho(
+            emCasa: e.aba == Aba.inicio,
+            noPerfil: e.aba == Aba.perfil,
+            rotuloCriar: nota ? 'Criar nota' : 'Criar lembrete',
+            aoIr: () =>
+                casa.vai(e.aba == Aba.inicio ? Aba.calendario : Aba.inicio),
+            aoCriar: () => nota
+                ? abreModelos(context)
+                : abreCriarRapido(
+                    context,
+                    dia: e.aba == Aba.perfil ? null : e.dia,
+                  ),
+            aoPerfil: casa.perfil,
+          ),
+        ),
+      ],
     );
   }
 }

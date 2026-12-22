@@ -2,59 +2,63 @@
 
 Texto tirado da página Documentação do Figma em 22/12/2026. Se o Figma mudar, vale o Figma.
 
-## Regras de ouro
+## Princípios
 
-- Cor, raio e opacidade vêm de variável. Valor solto no arquivo é erro.
-- Todo componente funciona em Claro e Noturno. O tema troca pelo modo da variável, não por uma cópia pintada à mão.
+- Cor, raio e opacidade vêm de variável. Valores fixos não são permitidos.
+- Todo componente funciona em Claro e Noturno. O tema muda pelo modo da variável, sem cópias do componente.
 - Todo canto arredondado usa a suavização do iOS: 60% (Corner smoothing no Figma).
-- Lucide só em botão, input e na nuvem da nota. Preenchido só em Concluir, Editar e Excluir. O resto é duotone, até dentro da pílula sobre noir.
+- Lucide é usado apenas em botão, input e na nuvem da nota. Ícones preenchidos, apenas em Concluir, Editar e Excluir. Os demais ícones são duotone, inclusive nas pílulas sobre noir.
 - Botões vizinhos com a mesma função formam um grupo conectado.
-- Uma ação principal por painel, em accent/primary. Criar mora só no + da barra: lembrete na agenda, nota nas notas.
+- Uma ação principal por painel, em accent/primary. A criação fica apenas no botão + da barra: lembrete na agenda, nota em Notas.
 
 ## Mapa das telas
 
-| Tela | Pra que serve | Como é montada |
+| Tela | Finalidade | Estrutura |
 | --- | --- | --- |
-| Primeiro uso | Configurar na primeira vez | 7 passos. Tudo que pede permissão pode ficar pra depois |
+| Primeiro uso | Configurar o app no primeiro acesso | 7 passos. Toda permissão pode ser concedida depois |
 | Início | Ver o dia e o próximo lembrete | Topo noir com resumo + painel com a agenda |
 | Início/Notas | Ver as fixadas e as recentes | Topo noir com 2 fixadas + painel com grade |
-| Agenda | Ver a semana e marcar lembretes | Tela cheia: semana, busca e lista. Concluído risca e mostra Desfazer |
-| Calendário | Ver o mês e pular de dia | Topo noir com o mês e um ponto por lembrete que falta, até 3, na cor do ícone + painel com a lista do dia |
-| Notas | Achar uma nota | Tela cheia: filtros, busca e grade de 188 |
+| Agenda | Ver a semana e marcar lembretes | Tela cheia: semana, busca e lista. O item concluído fica riscado e exibe Desfazer |
+| Calendário | Ver o mês e escolher um dia | Topo noir com o mês e um ponto por lembrete pendente, até 3, na cor do ícone + painel com a lista do dia |
+| Notas | Encontrar uma nota | Tela cheia: filtros, busca e grade de 188 |
 | Nota aberta | Ler e escrever | Com ou sem capa. Sincronia no topo, formatação e Me lembrar no rodapé |
-| Busca | Achar nota ou lembrete | Campo ativo, resultados por tipo e teclado. Sem resultado, oferece criar |
-| Lembrete aberto | Consultar e agir | Só leitura e ações. Atrasado troca o dia por aviso e Adiar por Remarcar |
+| Busca | Encontrar nota ou lembrete | Campo ativo, resultados por tipo e teclado. Sem resultados, oferece a criação |
+| Lembrete aberto | Consultar e agir | Somente leitura e ações. Se estiver atrasado, o dia dá lugar a um aviso e Adiar passa a ser Remarcar |
 | Editar lembrete | Mudar os campos | Campos fechados que expandem um por vez |
 | Nova nota | Começar em branco ou por modelo | 10 modelos que abrem uma nota com seções prontas. Lista de compras e Mala de viagem já vêm com itens |
-| Perfil | Ajustes e conta | Topo noir com a pessoa + painel de ajustes. Sobre abre no texto da versão |
+| Perfil | Ajustes e conta | Topo noir com a pessoa + painel de ajustes. O texto da versão abre Sobre |
 | Ajustes do Perfil | Editar, resumo, categorias, Drive | Painel alto por item. Sair é um painel curto que pede confirmação |
-| Widgets | Ver e criar sem abrir o app | 7 famílias, e cada uma troca de formato quando a pessoa redimensiona. Veja Widgets, abaixo |
+| Widgets | Ver e criar sem abrir o app | 7 famílias, e cada uma troca de formato quando a pessoa redimensiona. |
 
 ### Widgets
 
-Linhas × colunas: 1×2, 1×4, 2×2, 2×4 e 4×4. Raio 28. Container de dentro flutua a 10 da borda, com raio 18. O tamanho escolhe o formato: três casas já ganham o de quatro. Claro e escuro seguem a Aparência do app. Em Sistema, o widget troca sozinho quando o celular escurece.
+Linhas × colunas: 1×2, 1×4, 2×2, 2×4 e 4×4. Raio 28. O container interno fica a 10 da borda, com raio 18. O tamanho define o formato: a partir de três colunas, vale o formato de quatro. Claro e escuro seguem a Aparência do app. Em Sistema, o widget acompanha o tema do celular.
+
+Notas, Nota com foto e Agenda têm configuração opcional. Sem escolha, exibem a primeira nota da lista ou o próximo lembrete. A escolha vale para cada widget separadamente. A nota escolhida vem primeiro nos tamanhos com mais de uma. O lembrete escolhido aparece em 1×2, 1×4 e 2×2: depois de concluído, permanece riscado até o fim do dia e dá lugar ao próximo. Lembretes que se repetem avançam para a data seguinte. Se o item for excluído, o widget volta ao padrão. A escolha abre em um painel alto sobre preto, com busca, a opção padrão no início e a atual marcada.
+
+A contagem é a mesma do Início: apenas os lembretes pendentes de hoje.
 
 | Família | 1×2 | 1×4 | 2×2 | 2×4 | 4×4 |
 | --- | --- | --- | --- | --- | --- |
-| Cabeçalho | O próximo horário | Dia, total e próximo | Dia, total e próximo | A frase do topo do app | Frase, data e criar |
+| Seu resumo | O próximo horário | Dia, total e próximo | Dia, total e próximo | A frase do cabeçalho do app | Frase, data e criar |
 | Agenda | Próximo lembrete | Próximo, com concluir | Próximo, com concluir | Lista de hoje | Dia inteiro |
 | Seu dia | Quantos faltam | Quantos faltam e o progresso | Progresso | Progresso | Dia inteiro |
-| Calendário | Data de hoje | Semana | Mês só com números | Semana e o próximo | Mês e o próximo |
-| Notas | A nota do topo | A nota do topo | Uma nota | Duas notas | Até quatro notas |
-| Nota com foto | Não tem | Não tem | Foto | Foto | Foto |
-| Criar | Lembrete e nota | Lembrete e nota | Um em cima do outro | Não tem | Não tem |
+| Calendário | Data de hoje | Semana | Mês, apenas números | Semana e o próximo | Mês e o próximo |
+| Notas | A primeira nota | A primeira nota | Uma nota | Duas notas | Até quatro notas |
+| Nota com foto | Indisponível | Indisponível | Foto | Foto | Foto |
+| Criar | Lembrete e nota | Lembrete e nota | Um acima do outro | Indisponível | Indisponível |
 
 ## Criar lembrete
 
 | Etapa | O que acontece |
 | --- | --- |
-| 1 · Rápido | Digita uma frase. Dia e hora reconhecidos ficam marcados no texto. A seta vai direto pra confirmação. |
-| 2 · Expandido | É o mesmo painel, que cresce junto com o dedo. A frase fica no lugar, os atalhos somem e os campos fechados aparecem. Um puxão curto ou um toque na alça já basta. Puxar pra baixo recolhe. Tocar em um abre só ele, e escolher o dia já fecha. |
-| 3 · Confirmar | A frase completa aparece em pílulas sobre noir. Tocar numa pílula troca só aquela parte. |
+| 1 · Rápido | A pessoa digita uma frase. O dia e a hora reconhecidos são destacados no texto. A seta leva à confirmação. |
+| 2 · Expandido | O mesmo painel cresce conforme o gesto. A frase permanece no lugar, os atalhos são ocultados e os campos aparecem recolhidos. Basta um gesto curto ou um toque na alça. Arrastar para baixo recolhe o painel e reabre o teclado. Tocar em um campo abre somente ele, e a escolha do dia o fecha. |
+| 3 · Confirmar | A frase completa aparece em pílulas sobre noir. Tocar em uma pílula altera somente aquela parte. |
 
 ## Prioridade do cabeçalho do Início
 
-Proposta. Quando mais de um caso vale ao mesmo tempo, mostra só o primeiro da lista:
+Proposta. Quando mais de um caso se aplica, é exibido apenas o primeiro da lista:
 
 1. Reunião começando em até 15 min
 2. Chegada em um local com lembrete
@@ -77,7 +81,7 @@ Proposta. Quando mais de um caso vale ao mesmo tempo, mostra só o primeiro da l
 | feedback/danger-container | #FFC2BF | #6B1914 | Fundo de excluir |
 | feedback/on-danger | #8C201A | #FFA5A0 | Texto e ícone de excluir |
 
-O topo de Início, Calendário e confirmação é noir (neutral/950) nos dois temas. O painel é que muda.
+O topo de Início, Calendário e confirmação é noir (neutral/950) nos dois temas. Somente o painel muda de cor.
 
 ## Raios, cantos e espaços
 
@@ -90,12 +94,12 @@ O topo de Início, Calendário e confirmação é noir (neutral/950) nos dois te
 | radius/2xl | 28 | Botão largo |
 | radius/max | 32 | Limite |
 
-- Única exceção ao limite de 32: o topo do painel usa 42 pra acompanhar o aparelho.
-- Sempre 60%, a curva contínua do iOS. Vale pra todo canto com raio: tela, painel, card, botão, campo, tecla e imagem.
-- No Figma: ícone de canto > Corner smoothing > iOS. Componente novo já nasce com isso.
+- O topo do painel usa 42, para acompanhar a curva da tela do celular. É a única exceção ao limite de 32.
+- A suavização é sempre de 60%, a curva contínua do iOS. Aplica-se a todo canto com raio: tela, painel, card, botão, campo, tecla e imagem.
+- No Figma: ícone de canto > Corner smoothing > iOS. Todo componente novo deve usar esse ajuste.
 - No código: style .continuous no SwiftUI. Não se aplica a raio 0 nem a vetor de ícone.
 - Escala 4, 8, 12, 16, 24.
-- Margem lateral da tela: 24. Vão de grade: 12. Vão de grupo conectado: 2.
+- Margem lateral da tela: 24. Espaço da grade: 12. Espaço do grupo conectado: 2.
 - Área de toque: 44 ou mais. A toolbar usa 46, busca 48 e botão largo 56. Os filtros têm 34 de altura visual e precisam de área de toque estendida.
 
 ## Tipografia
@@ -103,11 +107,11 @@ O topo de Início, Calendário e confirmação é noir (neutral/950) nos dois te
 Os valores estão em `tokens.json`.
 
 - No máximo três estilos por card ou linha.
-- Hierarquia vem primeiro do peso e da cor, depois do tamanho.
-- Texto de leitura usa text/primary. text/secondary é só apoio.
-- Frases em caixa normal. Nada de TUDO MAIÚSCULO, nem nos dias da semana.
+- A hierarquia é definida primeiro pelo peso e pela cor, depois pelo tamanho.
+- Texto de leitura usa text/primary. text/secondary é reservado ao texto de apoio.
+- Apenas a inicial maiúscula. Textos inteiros em maiúsculas não são usados, nem nos dias da semana.
 - Horas no formato 09:00. Datas como 19 de dezembro, ou 19 dez em espaço curto.
-- Títulos quebram em até duas linhas. Em card, a descrição corta na segunda.
+- Títulos quebram em até duas linhas. Em card, a descrição corta na segunda. No cabeçalho, as notas fixadas exibem apenas uma linha.
 
 ## Ícones
 
@@ -115,168 +119,174 @@ São 73 duotone, em `docs/icones/`. No Figma, ficam na página Documentação, s
 
 **Camadas**
 
-| Camada | Claro | Noturno | O que é |
+| Camada | Claro | Noturno | Descrição |
 | --- | --- | --- | --- |
-| Base | 30% | 36% | Uma silhueta cheia, sem contorno |
+| Base | 30% | 36% | Silhueta preenchida, sem contorno |
 | Apoio | 50% | 56% | Traço 1,5 ou forma secundária. Opcional |
-| Detalhe | 100% | 100% | O que explica o ícone. Traço 2 ou forma cheia |
+| Detalhe | 100% | 100% | Elemento que identifica o ícone. Traço 2 ou forma preenchida |
 
 **Regras**
 
 - Quadro de 24, área útil de 20. Antes de desenhar, escolha a forma: quadrado 18×18, retrato 13 a 14×19, paisagem 18×13,5 ou círculo 19.
-- Uma cor só por ícone, com um tom no claro e outro no noturno.
-- Data comemorativa é a exceção: tem duas. A principal manda na forma, a segunda entra só no detalhe. A lista fica em `_segundaCor`, no `gera_base.dart`.
-- Nenhuma parte transparente aparece por baixo de outra. A peça termina reta na borda da vizinha, e só a ponta livre é redonda. Risco ou brilho desenhado inteiro dentro da Base pode.
-- Vão e recorte têm pelo menos 1 px no tamanho 24. Se couber, 1,5.
-- Brilho sempre em cima, à esquerda.
-- No SVG, só M, L, H, V, C e Z, em coordenada absoluta.
+- Cada ícone usa uma cor, com um tom no claro e outro no noturno.
+- Datas comemorativas são a exceção e usam duas cores: a principal na forma e a segunda apenas no detalhe. A lista fica em `_segundaCor`, no `gera_base.dart`.
+- Nenhuma parte transparente aparece por baixo de outra. Cada parte termina reta na borda da vizinha, e somente a ponta livre é arredondada. São permitidos traços e brilhos inteiramente contidos na Base.
+- Espaços e recortes têm no mínimo 1 px no tamanho 24, de preferência 1,5.
+- O brilho fica sempre no canto superior esquerdo.
+- No SVG, use apenas M, L, H, V, C e Z, em coordenadas absolutas.
 
 **Movimento**
 
-- Cada camada tem o seu, em `gestoDe`, no `icone_vivo.dart`. A tampa do lixo abre, a chama do bolo balança, o ponteiro gira.
-- Só uma vez: em estado vazio, no lembrete recém-criado e nas opções do primeiro uso. Em lista parada, não.
-- Entrada e gesto somam 1,4 s. Tocar numa opção repete só o gesto, em 1 s.
-- Camadas transparentes vizinhas andam juntas, pra não aparecer uma por baixo da outra.
-- Na economia de bateria ou com "reduzir movimento", o ícone já aparece parado.
-- A landing usa os mesmos movimentos. Mudou aqui, rode `landing/fonte/duotone.py`.
+- Cada camada tem um movimento próprio, em `gestoDe`, no `icone_vivo.dart`. Por exemplo: a tampa do lixo abre, a chama do bolo oscila e o ponteiro do relógio gira.
+- Ao abrir o app, os ícones do cabeçalho se movem uma vez, assim que a abertura termina. Como ninguém os tocou, o gesto é menor que o normal e um pouco mais lento: o sino oscila até cerca de 10 graus e o relógio acelera e freia aos poucos, em 1,1 segundo.
+- O movimento ocorre uma única vez em estados vazios, no lembrete recém-criado e nas opções do primeiro uso. Ícones em listas não se movem.
+- A entrada e o movimento duram 1,4 s no total. Tocar em uma opção repete apenas o movimento, em 1 s.
+- Camadas transparentes vizinhas se movem juntas, para que não haja sobreposição visível.
+- Na economia de bateria ou com "reduzir movimento", o ícone aparece estático.
+- A landing usa os mesmos movimentos. Após uma alteração, execute `landing/fonte/duotone.py`.
 
 **Como criar um novo**
 
-1. Veja se um dos que existem já resolve.
-2. Desenhe Base, Detalhe e, se faltar leitura, Apoio.
-3. Teste em 24 px, nos dois temas, ao lado dos outros. Se ficou mais pesado que os vizinhos, tire uma parte.
+1. Verifique se algum ícone existente atende à necessidade.
+2. Desenhe Base e Detalhe. Inclua Apoio somente se o ícone não estiver claro.
+3. Teste em 24 px, nos dois temas, ao lado dos outros. Se o peso visual for maior que o dos demais, remova uma parte.
 4. No Figma, crie a variável `categoria/nome` e o componente `Duotone/Nome`.
-5. Salve o SVG em `docs/icones/`, ponha a cor em `docs/tokens.json` e rode `dart run tool/gera_base.dart` dentro de `app/`.
-6. Em `app/lib/base/icones/`, ponha as palavras em `icone_do_texto.dart`, o nome em `nomes.dart` e o gesto em `icone_vivo.dart`.
+5. Salve o SVG em `docs/icones/`, inclua a cor em `docs/tokens.json` e execute `dart run tool/gera_base.dart` dentro de `app/`.
+6. Em `app/lib/base/icones/`, inclua as palavras em `icone_do_texto.dart`, o nome em `nomes.dart` e o gesto em `icone_vivo.dart`.
 
-**Como o app escolhe**
+**Escolha automática**
 
-- Olha as palavras do título. O grupo mais específico vem antes na lista e vence.
-- Sem nenhuma pista, usa o Geral: um papel com um sino. O Lembrete fica pra aviso e destaque na nota.
+- O app analisa as palavras do título. O grupo mais específico tem prioridade.
+- Quando nenhuma palavra é reconhecida, usa o ícone Geral, um papel com um sino. O ícone Lembrete é reservado a avisos e destaques na nota.
 
 ## Componentes
 
 ### Grupo conectado
 
-- Baseado no Material 3. Vão de 2 entre os itens.
+- Baseado no Material 3. Espaço de 2 entre os itens.
 - Cantos das pontas em radius/lg (18). Cantos internos em radius/sm (8).
 - O item ativo usa accent/primary e fica com os quatro cantos em radius/lg.
-- Vale na horizontal, na vertical e em grade. Só agrupe ações da mesma família.
-- Alternador de agenda e notas: dois ícones de 50×46, sempre à direita do título. Lista é agenda, folha é notas. Calendário é só pro mês, na barra.
-- Barra de baixo: o botão da esquerda é o Calendário no Início e a casinha no Calendário e no Perfil. Os dois ícones são text/secondary. A foto é sempre o Perfil e não muda quando ele abre. Com ele aberto, tocar nela volta pra tela de antes, no estado em que estava.
-- Título da tela expandida, em 40 Bold: na agenda, dia, número e mês numa linha (Sáb, 19 dez). Em notas, só Notas, sem contagem.
+- Aplica-se na horizontal, na vertical e em grade. Agrupe somente ações da mesma família.
+- Alternador de agenda e notas: dois ícones de 50×46, sempre à direita do título. O ícone de lista representa a agenda e o de folha, as notas. O de calendário é usado somente na barra, para o mês.
+- Barra de baixo: o botão da esquerda é o Calendário no Início e a casa no Calendário e no Perfil. Os dois ícones são text/secondary. A foto sempre representa o Perfil e não muda quando ele está aberto. Nesse caso, tocar nela retorna à tela anterior, no estado em que estava.
+- Título da tela expandida, em 40 Bold: na agenda, dia, número e mês em uma linha (Sáb, 19 dez). Em Notas, apenas o nome da tela, sem contagem.
 
 ### Editor de texto
 
 | Peça | Regra |
 | --- | --- |
-| Toolbar compacta | Rodapé da nota: negrito, inserir bloco e imagem. O negrito já abre a completa |
-| Toolbar completa | 8 ações e um X na frente, que volta pra compacta. O voltar do celular faz o mesmo |
-| Menu de seleção | Flutua sobre o texto marcado, em accent/primary |
+| Toolbar compacta | Rodapé da nota: negrito, inserir bloco e imagem. O negrito abre a toolbar completa, que se expande para o lado a partir dele |
+| Toolbar completa | 8 ações, precedidas por um X que retorna à compacta. O botão de negrito se transforma no X, e os demais botões são empurrados para a direita. Ao fechar, o movimento é inverso. O botão voltar do celular tem o mesmo efeito |
+| Menu de seleção | Aparece sobre o texto selecionado, em accent/primary |
 | Inserir bloco | Grade 3×3 conectada |
-| Checklist | Caixa de 26 com borda quando vazia, texto riscado quando feita |
+| Checklist | Caixa de 26 com borda quando vazia, texto riscado quando concluída |
 | Callout | Ícone duotone, título em SemiBold |
 | Código | Google Sans Code 14 |
 
 ### Nota aberta
 
-- O corpo usa text/primary. Cinza é só pra apoio.
-- A capa é imagem, sem degradê. Ela aparece em 300 de altura e o painel arredondado sobe por cima. Status bar clara nos dois temas.
-- Foto no texto: raio 24, legenda em 14 e vão de 4 entre fotos. No lembrete, a foto fica entre os dados e o local. Na lista ela entra com margem; a capa vai de borda a borda.
-- Tudo que fica sobre foto (botão, pílula e pin) é de vidro: neutral/950 a 40% + estilo Vidro/Sobre foto, com desfoque 40.
-- A nota salva sozinha, sem botão. No topo, Nota/Sincronia mostra só um ícone e poucas palavras: Sincronizado, Sincronizando ou Só neste aparelho. Sem o nome da categoria.
-- No rodapé, Botão/Me lembrar (150×56) liga um lembrete à nota. Os estados estão logo abaixo.
+- O corpo usa text/primary. O cinza é reservado ao texto de apoio.
+- A capa é imagem, sem degradê. Tem 300 de altura, e o painel arredondado se sobrepõe a ela. Status bar clara nos dois temas.
+- Foto no texto: raio 24, legenda em 14 e vão de 4 entre fotos. No lembrete, a foto fica entre os dados e o local. Na lista, a foto tem margem; a capa ocupa toda a largura.
+- Elementos sobre foto (botão, pílula e pin) usam o efeito de vidro: neutral/950 a 40% + estilo Vidro/Sobre foto, com desfoque 40.
+- A nota é salva automaticamente, sem botão. No topo, Nota/Sincronia exibe um ícone e um texto curto: Sincronizado, Sincronizando ou Só neste aparelho. O nome da categoria não aparece ali.
+- No rodapé, Botão/Me lembrar (150×56) vincula um lembrete à nota. Os estados estão logo abaixo.
 
 ### Ícone e categoria na nota nova
 
-- À esquerda do título fica um quadrado tracejado de 28, com um + dentro. Ele abre Ícone ou capa. Escolheu uma capa, ele some; tirou a capa sem ter ícone nem categoria, ele volta.
-- Nota em branco nasce sem categoria. Com um filtro ligado, nasce nele. O modelo já traz a dele.
-- A etiqueta "Categoria" fica embaixo do título, cinza. Sem escolha, some sozinha depois de 20 segundos: apaga e o texto sobe, em 700 ms. Espera se a pessoa estiver digitando ou com um painel aberto. Depois, só pelos três pontinhos.
-- Escolhida, ela fica: ícone, nome e fundo na família da cor do ícone, tom 50 no claro e 900 a 60% no noturno. Se a nota não tem ícone, o da categoria entra ao lado do título.
-- O painel termina com Sem categoria e Nova categoria. O nome é sempre "categoria", nunca pasta nem filtro.
+- À esquerda do título fica um quadrado tracejado de 28, com um + no centro, que abre Ícone ou capa. Ele é ocultado quando há capa e volta a aparecer quando a capa é removida e não há ícone nem categoria.
+- A nota em branco é criada sem categoria. Se houver um filtro ativo, recebe a categoria do filtro. Cada modelo tem uma categoria definida.
+- A etiqueta "Categoria" fica abaixo do título, em cinza e com a largura do próprio texto. Se nada for escolhido, é ocultada após 20 segundos, em 700 ms, e o texto da nota sobe. A contagem é adiada enquanto a pessoa digita ou mantém um painel aberto. Depois disso, a categoria fica disponível em Mais opções.
+- Quando escolhida, a etiqueta permanece visível, com ícone, nome e fundo na família da cor do ícone, tom 50 no claro e 900 a 60% no noturno. Se a nota não tem ícone, o da categoria aparece ao lado do título.
+- O painel termina com Sem categoria e Nova categoria. O termo usado é sempre "categoria", nunca pasta ou filtro.
 
 ### Tema da nota
 
 - Cada nota tem uma cor e um fundo. O padrão é sem cor e liso.
-- Ícone em nota colorida é claro ou escuro, em text/primary, sem cor: o da nota, o do card, o do lembrete ligado e o da categoria. O pino fixado vira botão cheio. Só a nota sem cor usa ícone colorido.
+- Em nota colorida, os ícones usam a família da cor da nota, no tom 700 no claro e 400 no noturno. A regra vale para o ícone da nota, do card, do lembrete vinculado, da categoria e do pino. A etiqueta da categoria usa a cor de caixa da nota. Somente a nota sem cor mantém a cor própria de cada ícone.
 - Cores, nesta ordem: Sem cor, Amarelo, Laranja, Vermelho, Verde, Menta, Azul e Roxo.
 
 | Parte | Claro | Noturno |
 | --- | --- | --- |
 | Folha | tom 50 | tom 900 a 35% sobre surface/card |
 | Caixa: código, botões do topo, barra de formatação | tom 100 | tom 900 a 60% sobre surface/card |
-| Bolinha no menu | tom 200 | tom 800 |
+| Amostra de cor no menu | tom 200 | tom 800 |
 | Apoio dentro da caixa | neutral/700 em vermelho, azul e roxo | neutral/400 em amarelo, laranja, verde e menta |
 
-- Todo texto tem contraste de 4,5 ou mais, e o pino tem 3. Dia, hora, link e pino escurecem ou clareiam na folha colorida até chegar lá. Um teste mede todas as cores.
-- Fundos: liso, pontos, linhas e quadriculado. text/primary a 7% no claro e 9% no noturno, passo de 28, ponto de 2,5. Começa embaixo do título, rola junto e fica atrás de foto e caixa. Só pinta o que está à vista.
-- Com desenho no fundo, a linha do corpo passa a ter 28 e os blocos fecham em múltiplos de 28. Assim o parágrafo fica sempre em cima da linha. Com letra grande, o passo cresce junto.
-- O card da nota usa a cor, sem o desenho. No banco e no arquivo exportado é um texto só, como `azul/pontos`.
+- Todo texto tem contraste de 4,5 ou mais, e o pino tem 3. Dia, hora, link e pino são ajustados na folha colorida até atingir esse valor. Um teste automático verifica todas as cores.
+- Fundos: liso, pontos, linhas e quadriculado. text/primary a 7% no claro e 9% no noturno, intervalo de 28 e ponto de 2,5. O fundo cobre a folha inteira, acompanha a rolagem e fica atrás de título, foto e caixa. Próximo ao topo da tela, desaparece gradualmente atrás dos botões. Apenas a área visível é desenhada.
+- Com desenho no fundo, a linha do corpo passa a ter 28 e os blocos fecham em múltiplos de 28. Assim, o texto fica sempre alinhado às linhas. Com fonte ampliada, o intervalo aumenta na mesma proporção.
+- O card da nota usa a cor, sem o desenho. No banco de dados e no arquivo exportado, é gravado como um único texto, por exemplo `azul/pontos`.
 
 ### Menu suspenso
 
-- Sai do botão ⋯, cresce do canto de cima à direita e volta pro mesmo lugar, na mola de forma. O botão fica em accent/primary enquanto ele está aberto. Tocar fora ou voltar fecha. A tela de trás não escurece.
-- Largura 264, raio 24, surface/card, borda border/subtle e 8 de respiro.
-- Em cima, três botões com ícone e nome: Tema (64), Ícone ou capa (o resto) e Categoria (76). Embaixo, Excluir nota, com a lixeira preenchida em feedback/on-danger.
-- Tema abre dentro do próprio menu, que cresce. A nota muda na hora, sem Salvar.
+- Abre a partir do botão ⋯, no canto superior direito, e retorna ao mesmo ponto, com a mola de forma. O botão fica em accent/primary enquanto ele está aberto. Tocar fora do menu ou usar o voltar o fecha. A tela anterior não escurece.
+- Largura 264, raio 24, surface/card, borda border/subtle e margem interna de 8.
+- No início, três botões com ícone e nome: Tema (64), Ícone ou capa (largura restante) e Categoria (76). No fim, Excluir nota, com a lixeira preenchida em feedback/on-danger.
+- Tema abre no próprio menu, que aumenta de tamanho. A nota muda imediatamente, sem precisar salvar.
 
 ### Capa e corte
 
-- Segurar na capa abre um painel baixo: Trocar capa, Ajustar e Remover capa. Remover já remove, e o aviso tem Desfazer.
-- Cortar é uma peça só, `ajustaFoto`: arrastar, aproximar, girar 90° e formato. Perfil é quadrado com círculo por cima. Capa tem só o formato dela. Nota e lembrete têm deitada, quadrada e em pé.
-- Aparece logo depois de escolher foto de perfil ou de capa. Nas outras, pelo Ajustar.
-- O corte grava um arquivo novo. O antigo só sai do celular quando nada guardado usa ele.
-- No checklist, o item com o cursor mostra um X que apaga ele inteiro. O cursor passa pro vizinho, então dá pra apagar vários sem mexer o dedo.
+- Manter a capa pressionada abre um painel com Trocar capa, Ajustar e Remover capa. A remoção é imediata, e o aviso oferece Desfazer.
+- O corte permite arrastar, aproximar, girar 90° e escolher o formato. A foto de perfil é quadrada, com guia circular. A capa tem formato fixo. Fotos de nota e de lembrete podem ser horizontais, quadradas ou verticais.
+- O corte abre logo após a escolha da foto de perfil ou de capa. Nas demais fotos, abre em Ajustar.
+- O corte gera um novo arquivo. O original é excluído do celular somente quando não está mais em uso.
+- No checklist, o item com o cursor exibe um X, que o exclui por inteiro. O cursor passa ao item vizinho, o que permite excluir vários em sequência.
 
 ### Cartão de novidades no Perfil
 
-- Aparece depois de atualizar. O cartão inteiro é o botão e abre as Novidades.
-- O X chega 20 segundos depois, no lugar que já era dele. Só conta com o Perfil aberto e o app na frente. Com leitor de tela, ele está lá desde o começo.
-- Abrir ou tocar no X tira o cartão de vez.
+- É exibido após uma atualização. Tocar em qualquer parte do cartão abre as Novidades.
+- O X aparece após 20 segundos, em um espaço já reservado. A contagem ocorre somente com o Perfil aberto e o app em primeiro plano. Com leitor de tela, o X está disponível desde o início.
+- Abrir as Novidades ou tocar no X remove o cartão definitivamente.
 
 ### Estados da nota
 
 **Sincronia, no topo**
 
-| Quando aparece | O que a pessoa faz |
+| Situação | Ação necessária |
 | --- | --- |
-| Tudo já está na nuvem | Nada. É o estado normal |
-| Subindo a última mudança | Nada. Some sozinho |
-| Sem internet ou falhou ao subir | Pode continuar escrevendo. Sobe quando a conexão voltar |
+| Tudo está na nuvem | Nenhuma. É o estado normal |
+| A última alteração está sendo enviada | Nenhuma. O aviso desaparece ao concluir |
+| Sem internet ou falha no envio | Nenhuma. A escrita pode continuar, e o envio ocorre quando a conexão voltar |
 
 **Me lembrar, no rodapé**
 
-| Quando aparece | O que o toque faz |
+| Situação | Resultado do toque |
 | --- | --- |
 | O texto não tem dia nem hora | Abre a escolha de dia e hora |
-| A pessoa escreveu um dia ou uma hora | Marca o lembrete na hora. Nunca marca sozinho |
-| A nota já tem lembrete | Abre o lembrete pra editar ou tirar |
+| A pessoa escreveu um dia ou uma hora | Cria o lembrete imediatamente. O app nunca cria sem o toque |
+| A nota já tem lembrete | Abre o lembrete para editar ou excluir |
 
-O texto reconhecido vira a sugestão do botão, com o dia em azul e a hora em laranja.
+O texto reconhecido aparece como sugestão no botão, com o dia em azul e a hora em laranja.
 
 ### Lembretes
 
-- Consultar e editar são telas separadas. O calendário apaga os dias que já passaram.
-- Excluir usa as cores de feedback/danger e fica sempre por último. Painel alto fica sobre preto (bg/atras), com a tela anterior 12 atrás, a 90% e na cor ou foto dela.
-- Dados e vínculos usam duotone num quadro sem fundo, com borda de 1 em border/subtle. Os campos de edição usam Lucide.
-- Cor tem significado: dia é azul, hora é laranja, aviso é amarelo. Vale pro texto reconhecido, pro relógio e pro sino.
+- Consultar e editar são telas separadas. No calendário, os dias passados ficam esmaecidos.
+- Excluir usa as cores de feedback/danger e é sempre a última opção. O painel alto fica sobre preto (bg/atras), com a tela anterior 12 acima, reduzida a 90%, com sua cor ou foto.
+- Dados e vínculos usam duotone em um quadro sem fundo, com borda de 1 em border/subtle. Os campos de edição usam Lucide.
+- As cores têm significado: azul para dia, laranja para hora e amarelo para aviso. A regra vale para o texto reconhecido, o relógio e o sino.
 
 ### Cards e pílulas
 
-- Card de nota: 188 de largura, raio 24, com capa ou com ícone duotone. Nunca os dois. A pessoa escolhe em Mais opções, Ícone ou capa: escolher um tira o outro. Sem escolha, vale o ícone da categoria.
+- Card de nota: 188 de largura, raio 24, com capa ou ícone duotone, nunca ambos. A escolha é feita em Mais opções > Ícone ou capa, e uma opção substitui a outra. Sem escolha, é usado o ícone da categoria.
 - Nota fixada mostra o pin de 22 no canto superior direito.
 - Pílulas do resumo: 48 de altura, texto 28, sempre sobre noir.
 
 ### Nota aberta
 
-- Enter cria a linha seguinte. Tocar no vazio embaixo do texto também, ou usa a última se ela estiver vazia.
-- A linha do cursor fica sempre entre os botões de cima e a barra de baixo, com o teclado subindo ou já aberto.
+- Enter cria a linha seguinte. Tocar no espaço vazio abaixo do texto tem o mesmo efeito, ou posiciona o cursor na última linha, se ela estiver vazia.
+- A linha do cursor permanece visível entre os botões do topo e a barra inferior, inclusive durante a abertura do teclado.
 
 ### Calendário
 
-- O calendário do celular é só leitura. Feriados do Brasil são do app, já vêm ligados e têm ícone próprio.
-- Data repetida aparece uma vez. Com os feriados do app ligados, os do celular somem.
-- O título diz "Agenda de sexta" nos dias perto. Longe disso, só a data: "30 de janeiro de 26".
+- O calendário do celular é acessado somente para leitura. Os feriados do Brasil são fornecidos pelo app, ficam ativos por padrão e têm ícones próprios.
+- São lidos apenas o mês atual, os dois seguintes e o anterior. A partir do dia 25, o anterior deixa de ser lido. Os demais meses são carregados quando a pessoa os abre no calendário. A busca considera somente os meses carregados.
+- O ícone de cada evento do celular é definido por palavras do título. Sem correspondência, usa-se o ícone de agenda.
+- Adicionar foto exibe a câmera e as 6 fotos mais recentes em uma lista horizontal. O acesso às fotos é solicitado ao abrir o painel. Sem acesso, um botão permite concedê-lo, e a galeria do sistema continua disponível.
+- Sem conta, o Perfil oferece Apagar dados: remove notas, lembretes, fotos e ajustes, mediante confirmação, e reinicia o primeiro uso. Com conta, a opção passa a ser Sair. As duas ficam no rodapé do Perfil, ao lado da versão.
+- Dados de exemplo, em Sobre, preenche o app com notas e lembretes fictícios mantidos apenas na memória. Avisos e widgets continuam com os dados reais, e fechar o app encerra o modo.
+- Datas repetidas aparecem uma única vez. Com os feriados do app ativos, os do celular são ocultados.
+- O título diz "Agenda de sexta" nos dias próximos. Nos demais, exibe apenas a data: "30 de janeiro de 26".
 
 ### Ainda falta definir
 
@@ -287,21 +297,21 @@ O texto reconhecido vira a sugestão do botão, com o dia em azul e a hora em la
 
 ### Casos do cabeçalho
 
-A frase muda conforme o momento. Sempre sobre noir, no Claro e no Noturno. Os quatro últimos são novos.
+A frase varia conforme a situação. O fundo é noir nos dois temas.
 
-- Um lembrete só: a pílula fala o nome dele e mostra o ícone. A partir de dois, ela conta quantos são. Lembrete nunca usa a foto na pílula.
-- Nota em "Parou em": a pílula mostra o ícone dela, ou a capa numa miniatura redonda.
-- O ícone dentro da pílula é duotone na cor do texto dela, nas duas camadas. Com texto de 28, ele tem 32 e fica no meio da altura.
-- A pílula com o nome mostra só o primeiro nome.
-- Sem foto, a pessoa aparece como o ícone Pessoal num círculo. Nunca um personagem.
+- Com um lembrete, a pílula exibe o nome e o ícone dele. Com dois ou mais, exibe a quantidade. A foto do lembrete nunca aparece na pílula.
+- Nota em "Parou em": a pílula exibe o ícone da nota ou uma miniatura circular da capa.
+- O ícone dentro da pílula é duotone, na cor do texto. Com texto de 28, o ícone tem 32 e é centralizado na altura.
+- A pílula com o nome da pessoa exibe apenas o primeiro nome.
+- Sem foto, a pessoa é representada pelo ícone Pessoal em um círculo.
 
 - 01 · Dia livre
 - 02 · Tudo feito
 - 03 · Lembretes urgentes
 - 04 · Fim do dia
 - 05 · Lembrete com local
-- 06 · Chegou no local
-- 07 · Reunião chegando
+- 06 · Chegada ao local
+- 07 · Reunião próxima
 - 08 · Ação pendente
 - 09 · Lembrete atrasado · novo
 - 10 · Acontecendo agora · novo
@@ -310,111 +320,111 @@ A frase muda conforme o momento. Sempre sobre noir, no Claro e no Noturno. Os qu
 
 ## Padrões de fundo
 
-Ficam no fundo preto do cabeçalho: Primeiro uso, Início, Calendário, Perfil e widgets. Um padrão por vez. Agenda, Notas e nota aberta em tela cheia ficam sem. São três: estrelas, geométrico e pontos.
+São três padrões: estrelas, geométrico e pontos. Aparecem no fundo preto do cabeçalho em Primeiro uso, Início, Calendário, Perfil e widgets, um por vez. Agenda, Notas e nota aberta em tela cheia não usam padrão.
 
 ## Movimento
 
-Os tempos e as curvas têm nome em `app/lib/base/movimento.dart`. Nenhuma tela inventa os seus.
+Os tempos e as curvas têm nome em `app/lib/base/movimento.dart`. Todas as telas usam esses valores.
 
-| Nome | Valor | Pra quê |
+| Nome | Valor | Uso |
 | --- | --- | --- |
 | apertar | 0,1 s | Toque |
 | reconhecer | 0,15 s | Cor de um trecho, fade curto |
 | concluir | 0,2 s | Check, risco, chave |
-| troca | 0,3 s | Pedaço que abre, fecha ou muda de tamanho |
-| passo | 0,36 s | Texto que vira outro, passo pro lado |
+| troca | 0,3 s | Área que abre, fecha ou muda de tamanho |
+| passo | 0,36 s | Troca de texto, avanço lateral |
 | tela | 0,44 s | Tela, dia e frase do cabeçalho |
-| chegada | 0,56 s | Busca virando tela |
-| Curva entra | .2, 0, 0, 1 | Quem chega ou muda de tamanho |
-| Curva sai | easeInCubic | Quem vai embora |
-| Curva anda | easeInOutCubicEmphasized | Coisa grande atravessando a tela |
-| Curva salta | easeOutBack | Só pro check |
+| chegada | 0,56 s | Transição da busca para tela cheia |
+| Curva entra | .2, 0, 0, 1 | Elemento que entra ou muda de tamanho |
+| Curva sai | easeInCubic | Elemento que sai |
+| Curva anda | easeInOutCubicEmphasized | Elemento grande que cruza a tela |
+| Curva salta | easeOutBack | Somente no check |
 
-O jeito de cada animação. Mola é rigidez / amortecimento. O protótipo da página Fluxo usa estes mesmos valores nas trocas de tela.
+A tabela descreve cada animação. Os valores de mola indicam rigidez / amortecimento. O protótipo da página Fluxo usa estes mesmos valores nas trocas de tela.
 
 | Momento | O que acontece | Mola ou tempo | Vibração |
 | --- | --- | --- | --- |
-| Abrir painel | Lembrete, editar e telas do Perfil sobem de baixo. A tela de trás encolhe pra 90% e aparece 12 acima. | 260 / 32 | Sem |
-| Fechar painel | Desce junto com o dedo. Fecha se passar de um terço da altura ou se o puxão for rápido. | 260 / 32, na velocidade do dedo | Sem |
-| Expandir a agenda | Puxar o painel do Início leva até a tela cheia. O cabeçalho preto some e o título vira Sáb, 19 dez. | 300 / 34 | Sem |
-| Alternar agenda e notas | O fundo preto desliza de um ícone pro outro. A semana sai e os filtros entram no mesmo lugar, e a busca desliza até a altura nova. A lista velha sai pra um lado e a nova chega em onda. | 300 / 34 | Sem |
-| Criar lembrete rápido | O painel sobe colado no teclado, no mesmo tempo dele. | Tempo do teclado do iOS | Sem |
-| Reconhecer dia e hora | O trecho ganha a cor enquanto a pessoa digita: dia azul, hora laranja. | Fade de 0,15 s | Sem |
-| Concluir | O check se desenha e a linha é riscada. O aviso com Desfazer fica 4 segundos. | 0,2 s | Sucesso |
-| Ícone de concluído | Vai pra preto e branco. Desfazer traz a cor de volta. | 0,3 s | Sem |
-| Trocar de dia | A lista velha desliza pra fora junto com a data e a nova entra em onda, do lado pra onde o dia andou. O título e a semana andam junto. | 0,44 s | Sem |
-| Frase do cabeçalho | Mudou o assunto, cada linha sobe e some, e a nova vem de baixo, uma depois da outra. Mudou só o número ou o nome, a pílula troca o texto. | 0,44 s | Sem |
-| Abrir o app | O nome com o ícone sobre o preto. Quando os dados e a foto estão prontos, a frase chega linha por linha e a folha sobe até o meio, com a barra logo atrás. | 0,9 s | Sem |
-| Excluir | A linha some com fade e as de baixo sobem. | 300 / 34 | Aviso |
-| Abrir o menu da nota | Cresce a partir do botão e volta pra ele. | 380, ratio 0,8 | Sem |
-| Abrir nota | O card cresce até virar a nota. No protótipo ela entra pela direita, porque o Figma não faz essa troca bem. | 260 / 32 | Sem |
-| Passos do primeiro uso | Ao tocar em Começar, o painel branco sobe de baixo e o progresso, o voltar e o título aparecem em cima com fade. Do passo 2 em diante, a tela anda pro lado. | 220 / 30 no primeiro, 260 / 32 nos outros | Sem |
-| Sincronizar | A nuvem troca de ícone com fade. Nunca fica girando. | Fade de 0,2 s | Sem |
-| Apertar um botão | Encolhe pra 97% no toque e volta ao soltar. | 0,1 s | Sem |
+| Abrir painel | Lembrete, editar e telas do Perfil sobem a partir da base. A tela anterior é reduzida a 90% e aparece 12 acima. | 260 / 32 | Sem |
+| Fechar painel | O painel acompanha o gesto. Fecha ao passar de um terço da altura ou com um gesto rápido. | 260 / 32, na velocidade do gesto | Sem |
+| Expandir a agenda | Arrastar o painel do Início leva à tela cheia. O cabeçalho preto é ocultado, e o título passa a ser Sáb, 19 dez. | 300 / 34 | Sem |
+| Alternar agenda e notas | O fundo preto desliza de um ícone ao outro. Os filtros substituem a semana, e a busca se ajusta à nova altura. A lista anterior sai para um lado, e a nova entra item por item. | 300 / 34 | Sem |
+| Criar lembrete rápido | O painel sobe junto com o teclado, no mesmo tempo. | Tempo do teclado do iOS | Sem |
+| Reconhecer dia e hora | O trecho recebe a cor durante a digitação: dia azul, hora laranja. | Fade de 0,15 s | Sem |
+| Concluir | O check é desenhado, e o texto é riscado. O aviso com Desfazer permanece por 4 segundos. | 0,2 s | Sucesso |
+| Ícone de concluído | Passa a preto e branco. Desfazer restaura a cor. | 0,3 s | Sem |
+| Trocar de dia | A lista anterior sai junto com a data, e a nova entra item por item, conforme o sentido da mudança. O título e a semana acompanham o movimento. | 0,44 s | Sem |
+| Frase do cabeçalho | Quando o assunto muda, cada linha sobe e desaparece, e as novas entram de baixo, em sequência. Quando muda apenas o número ou o nome, só o texto da pílula é trocado. | 0,44 s | Sem |
+| Abrir o app | O nome e o ícone aparecem sobre fundo preto. Com os dados e a foto carregados, a frase entra linha por linha, e o painel sobe até o meio da tela, seguido pela barra. Ao final, os ícones do cabeçalho se movem uma vez. | 0,9 s | Sem |
+| Excluir | A linha desaparece com fade, e as seguintes sobem. | 300 / 34 | Aviso |
+| Abrir o menu da nota | Cresce a partir do botão e retorna a ele. | 380, ratio 0,8 | Sem |
+| Abrir nota | O card se expande até ocupar a tela. No protótipo ela entra pela direita, porque o Figma não faz essa troca bem. | 260 / 32 | Sem |
+| Passos do primeiro uso | Ao tocar em Começar, o painel branco sobe, e o progresso, o voltar e o título aparecem no topo com fade. A partir do passo 2, a tela avança lateralmente. | 220 / 30 no primeiro, 260 / 32 nos outros | Sem |
+| Sincronizar | O ícone da nuvem é trocado com fade, sem rotação contínua. | Fade de 0,2 s | Sem |
+| Apertar um botão | É reduzido a 97% durante o toque e volta ao tamanho original ao soltar. | 0,1 s | Sem |
 
-Vibra pouco e fraco, só quando algo muda de verdade: concluir, excluir, ligar uma chave, marcar um item, fixar e começar a arrastar. Abrir painel, trocar de aba e tocar em botão não vibram.
+A vibração é leve e ocorre apenas quando há uma alteração: concluir, excluir, ativar uma chave, marcar um item, fixar e iniciar um arraste. Abrir painel, trocar de aba e tocar em botões não vibram.
 
-Existem dois tipos de folha, e elas não se misturam:
+Há dois tipos de painel, com comportamentos distintos:
 
-- **Parte da tela:** Início, notas, Perfil e Calendário. Rolar ou puxar pra cima leva a folha até o alto, e o fundo preto vira a cor dela.
-- **Por cima da tela:** todo painel que abre e fecha, alto ou baixo, como Novidades, Lembrete e Categorias. Fica do tamanho em que abriu. Rolar só rola a lista. Puxar pra baixo fecha. A única exceção é criar lembrete, que tem a etapa rápida e a completa no mesmo painel.
+- **Parte da tela:** Início, notas, Perfil e Calendário. Rolar ou arrastar para cima leva o painel ao topo, e o fundo preto assume a cor dele.
+- **Por cima da tela:** todo painel que abre e fecha, como Novidades, Lembrete e Categorias. Mantém o tamanho em que abriu. A rolagem move somente a lista, e arrastar para baixo fecha o painel. A única exceção é Criar lembrete, que reúne a etapa rápida e a completa no mesmo painel.
 
-No Perfil, a folha sobe junto com a rolagem até o alto da tela, e o fundo preto vira a cor dela. Se a pessoa solta no meio, a folha vai pro lado mais perto. Se tudo cabe na tela cheia, a lista não rola.
+No Perfil, o painel sobe com a rolagem até o topo da tela, e o fundo preto assume a cor dele. Se o gesto terminar no meio, o painel vai para a posição mais próxima. Se todo o conteúdo couber na tela cheia, a lista não rola.
 
-### Por que cada direção
+### Direção do movimento
 
-A direção do movimento diz onde a tela mora. Se veio de baixo, volta pra baixo. Se veio do lado, volta pro lado.
+A direção indica a posição da tela na navegação. A tela sai sempre pelo mesmo lado em que entrou.
 
-| Movimento | Por que assim | Onde acontece no Fluxo | Como ligar no código |
+| Movimento | Motivo | Onde acontece no Fluxo | Implementação |
 | --- | --- | --- | --- |
-| Sobe de baixo | É uma tarefa rápida por cima do que a pessoa já via. A tela de trás continua ali, então ela sabe que não saiu do lugar. O dedo já está embaixo e puxa pra fechar. | Lembrete aberto, Editar, Criar rápido, Modelos, Adicionar foto e as telas do Perfil. | Folha do sistema, com a tela de trás a 90%. O gesto de puxar controla a posição e entrega a velocidade pra mola. |
-| Cresce no lugar | É a mesma tela com mais espaço, não outra tela. O painel sobe e o que já estava nele continua no mesmo ponto. | Início para Agenda, Início de notas para Notas, Criar rápido para Dia aberto. | O mesmo painel muda de altura visível por posição. Nada é recriado. |
-| Entra pelo lado | É um nível mais fundo: da lista pra dentro de uma nota. Voltar é puxar da borda esquerda, como em todo app de iPhone. | Card para Nota aberta, Modelos para nota nova. | No app, o card cresce até virar a nota. Se não der, entra pela direita. |
-| Anda em passos | O primeiro toque abre o app: o painel sobe e o topo se monta, como uma cortina ao contrário. Depois vira fila com começo e fim, então cada passo anda pro lado e o fundo fica parado. | Os sete passos do Primeiro uso. | Só o conteúdo anda. A barra de progresso cresce no mesmo tempo. |
-| Troca no lugar | São dois lados da mesma coisa. A tela fica no lugar, só o miolo muda. | Alternador entre Agenda e Notas, Calendário, Busca e Perfil. | O fundo preto do alternador desliza. Busca e filtros vão pro lugar novo e a lista troca em onda. |
-| Quase nada | É a ação que mais se repete no dia. Se demorar, irrita na terceira vez. | Concluir, Desfazer. | 0,2 s, sem mola. A pessoa pode marcar várias seguidas sem esperar. |
-| Fade seco | A conta saiu e não tem pra onde voltar. Sem direção de propósito. | Sair da conta para Boas-vindas. | Fade de 0,25 s e a pilha de telas é zerada. |
+| Sobe a partir da base | É uma tarefa rápida, sobreposta à tela atual. A tela anterior continua visível, o que preserva o contexto. O gesto de fechar fica ao alcance do dedo. | Lembrete aberto, Editar, Criar rápido, Modelos, Adicionar foto e as telas do Perfil. | Painel sobreposto, com a tela anterior a 90%. O gesto controla a posição e transfere a velocidade à mola. |
+| Expande no lugar | É a mesma tela com mais espaço. O painel sobe, e o conteúdo existente permanece no mesmo ponto. | Início para Agenda, Início de notas para Notas, Criar rápido para Dia aberto. | O mesmo painel muda de altura visível por posição. Nada é recriado. |
+| Entra pela lateral | É um nível abaixo na navegação: da lista para uma nota. O retorno é feito a partir da borda da tela, como no restante do celular. | Card para Nota aberta, Modelos para nota nova. | No app, o card se expande até ocupar a tela. Quando isso não é possível, a nota entra pela direita. |
+| Avança em passos | No primeiro toque, o painel sobe e o topo é exibido. Os passos seguintes formam uma sequência com início e fim, por isso avançam lateralmente, com o fundo fixo. | Os sete passos do Primeiro uso. | Somente o conteúdo se move. A barra de progresso avança no mesmo tempo. |
+| Troca no lugar | São duas visões do mesmo espaço. A tela permanece, e somente o conteúdo muda. | Alternador entre Agenda e Notas, Calendário, Busca e Perfil. | O fundo preto do alternador desliza. Busca e filtros se reposicionam, e a lista é trocada item por item. |
+| Movimento mínimo | É a ação mais repetida do dia e precisa ser imediata. | Concluir, Desfazer. | 0,2 s, sem mola. É possível concluir vários itens em sequência, sem espera. |
+| Fade | A conta foi desconectada e não há tela anterior. A ausência de direção é intencional. | Sair da conta para Boas-vindas. | Fade de 0,25 s e o histórico de telas é limpo. |
 
 ## Desempenho
 
 | Tema | Regra |
 | --- | --- |
-| Interromper | Toda animação aceita um toque no meio. Nada trava a tela. |
-| O que animar | Só posição, escala e opacidade. Nunca altura, sombra ou desfoque quadro a quadro. |
-| Sem quique nos painéis | Se passar do ponto, abre um vão embaixo da tela. |
-| Parado é parado | Sem animação em repetição. O padrão de fundo é imagem fixa. |
-| Reduzir movimento | Com o ajuste do iPhone ligado, subir, deslizar e encolher viram fade de 0,2 s. |
-| Abrir | Mostra na hora o que está salvo no telefone. A sincronização vem depois, sem tela de espera. |
-| Salvar | Grava no telefone meio segundo depois da última tecla. Pro Drive vai tudo junto, em lote. |
-| Avisos de hora | Ficam agendados no iOS. Tocam com o app fechado e sem internet. |
-| Avisos de local | Usam a região do iOS, que acorda o app só na chegada. Nunca GPS ligado direto. |
-| Fotos | A lista usa miniatura. A foto inteira só carrega ao abrir a nota. |
-| Listas | Só monta o que está na tela, mais uma folga pequena. |
-| Clima | Busca no máximo uma vez por hora, com o app aberto. |
-| Widgets | Atualizam quando um lembrete muda e na virada do dia. |
+| Interromper | Toda animação pode ser interrompida por um toque. Nenhuma bloqueia a tela. |
+| O que animar | Apenas posição, escala e opacidade. Altura, sombra e desfoque não são animados quadro a quadro. Durante a troca de tela, o desfoque é desativado e a tela de trás é exibida como imagem. |
+| Painéis sem oscilação | Ultrapassar a posição final deixaria um espaço vazio na base da tela. |
+| Tela em repouso | Não há animação em repetição. O padrão de fundo é uma imagem fixa. |
+| Reduzir movimento | Com o ajuste do celular ligado, os movimentos são substituídos por um fade de 0,2 s. |
+| Abrir | Exibe imediatamente o conteúdo salvo no celular. A sincronização ocorre em seguida, sem tela de espera. |
+| Salvar | Grava no celular meio segundo após a última tecla. O envio ao Drive é feito em lote. |
+| Avisos de hora | São agendados no sistema. Tocam com o app fechado e sem internet. |
+| Avisos de local | Usam a detecção de região do sistema, que aciona o app somente na chegada. O GPS não fica ativo continuamente. |
+| Fotos | A lista usa miniatura. A foto completa é carregada somente ao abrir a nota. |
+| Listas | Apenas os itens visíveis são montados, com uma pequena margem. |
+| Clima | É consultado no máximo uma vez por hora, com o app aberto. |
+| Widgets | São atualizados quando um lembrete muda e na mudança do dia. |
 
 ## Economia de bateria
 
-Liga sozinho com a economia de bateria do celular e desliga junto, na hora. Sem pop-up.
+O modo acompanha automaticamente a economia de bateria do celular, sem exibir avisos.
 
-| O que | Normal | Economia |
+| Item | Normal | Economia |
 | --- | --- | --- |
-| Lembretes de hora e local | Tocam na hora | Iguais. Isso nunca muda |
-| Salvar no telefone | Meio segundo depois de digitar | Igual |
-| Painéis e telas | Mola | Vêm do mesmo lado, com a mesma mola. A tela de trás só escurece, sem encolher. A nota entra pela direita |
-| Botão, check, lista e alternador | Animados | Iguais, em 70% do tempo |
-| Ícone vivo | Animados | Parados |
-| Taxa da tela | Até 120 Hz | 60 Hz. O celular já limita |
+| Lembretes de hora e local | Tocam no horário | Sem alteração |
+| Salvar no celular | Meio segundo após a digitação | Sem alteração |
+| Painéis e telas | Mola | Mesma direção e mesma mola. A tela anterior escurece, sem reduzir. A nota entra pela direita |
+| Botão, check, lista e alternador | Animados | Animados, em 70% do tempo |
+| Ícones animados | Com movimento | Estáticos |
+| Taxa da tela | Até 120 Hz | 60 Hz, limite do próprio celular |
 | Botões sobre foto | Vidro com desfoque de 40 | Preto a 80%, sem desfoque |
-| Padrão de fundo | Aparece | Igual. É imagem parada, não gasta |
-| Sincronizar com o Drive | Alguns segundos depois de editar | Ao abrir, ao sair e no Sincronizar agora |
-| Enviar fotos | Logo depois da nota | Espera Wi-Fi ou carregador |
-| Clima | Uma vez por hora | Mostra o último que buscou |
-| Widgets | A cada mudança | Só o próximo lembrete e a virada do dia |
-| Vibração | Só quando algo muda | Só ao concluir e excluir |
-| O que a pessoa vê | Nuvem com check | Nuvem parada com o texto Só neste aparelho |
-| Pra programar | PowerManager.isPowerSaveMode | Ouvir ACTION_POWER_SAVE_MODE_CHANGED |
+| Padrão de fundo | Visível | Sem alteração. É uma imagem fixa |
+| Sincronizar com o Drive | Alguns segundos depois de editar | Ao abrir, ao sair e em Sincronizar agora |
+| Enviar fotos | Logo após a nota | Aguarda Wi-Fi ou carregador |
+| Clima | Uma vez por hora | Exibe a última consulta |
+| Widgets | A cada alteração | Apenas o próximo lembrete e a mudança do dia |
+| Vibração | Quando há uma alteração | Somente ao concluir e excluir |
+| Indicação na tela | Nuvem com check | Nuvem com o texto Só neste aparelho |
+| Implementação | PowerManager.isPowerSaveMode | Observar ACTION_POWER_SAVE_MODE_CHANGED |
 
 ## Marca
 
-Duas folhas: a laranja é a nota, a azul atrás é o lembrete que espera a hora. Marca provisória, em teste no app. O vão entre as folhas é vazio, então funciona em qualquer fundo. Dentro do app o ícone acompanha o tema. O símbolo nunca vai dentro de uma caixa ao lado do nome.
+O símbolo tem duas folhas: a laranja representa a nota, e a azul, atrás, o lembrete. Marca provisória, em teste no app. O espaço entre as folhas é transparente, o que permite o uso em qualquer fundo. Dentro do app o ícone acompanha o tema. Ao lado do nome, o símbolo nunca é aplicado dentro de uma caixa.

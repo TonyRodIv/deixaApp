@@ -299,7 +299,11 @@ List<EventoCelular> semRepetidos(
   }
   return [
     for (final e in ficam.values)
-      e.pais.isEmpty ? e : e.com(iconePeloTexto(e.titulo)),
+      // Compromisso sem pista fica com o ícone do calendário.
+      switch (iconePeloTexto(e.titulo)) {
+        Duotone.geral when e.pais.isEmpty => e,
+        final icone => e.com(icone),
+      },
   ];
 }
 

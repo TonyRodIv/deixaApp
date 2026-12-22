@@ -67,6 +67,7 @@ class EtiquetaCategoria extends StatefulWidget {
     required this.icone,
     required this.nova,
     this.corDoIcone,
+    required this.cinza,
     required this.ocupado,
     required this.aoTocar,
   });
@@ -77,8 +78,11 @@ class EtiquetaCategoria extends StatefulWidget {
   final String? nome;
   final Duotone icone;
 
-  /// Na nota colorida, o ícone é neutro e o fundo segue a folha.
+  /// Na nota colorida, o ícone e o fundo são da família da nota.
   final Color? corDoIcone;
+
+  /// Do texto, enquanto não tem categoria.
+  final Color cinza;
 
   /// Só a nota nova convida a escolher.
   final bool nova;
@@ -164,35 +168,38 @@ class _EtiquetaCategoriaState extends State<EtiquetaCategoria>
           child: FormaViva(
             altura: 34,
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            alinha: Alignment.center,
-            cor: nome == null
-                ? c.fundoSuave
-                : widget.corDoIcone != null
+            cor: widget.corDoIcone != null
                 ? c.surfaceContainer
+                : nome == null
+                ? c.fundoSuave
                 : fundoDaCategoria(c, widget.icone),
             cantos: const Quatro.todos(17),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (nome != null) ...[
-                  IconeDuotone(
-                    widget.icone,
-                    tamanho: 20,
-                    cor: widget.corDoIcone,
-                  ),
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  child: Text(
-                    nome ?? 'Categoria',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Textos.apoioTexto.copyWith(
-                      color: nome == null ? c.textSecondary : c.textPrimary,
+            // Só a largura do texto, sem esticar.
+            child: Center(
+              widthFactor: 1,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (nome != null) ...[
+                    IconeDuotone(
+                      widget.icone,
+                      tamanho: 20,
+                      cor: widget.corDoIcone,
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                  Flexible(
+                    child: Text(
+                      nome ?? 'Categoria',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Textos.apoioTexto.copyWith(
+                        color: nome == null ? widget.cinza : c.textPrimary,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

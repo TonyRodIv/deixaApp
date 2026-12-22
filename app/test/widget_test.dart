@@ -1,8 +1,10 @@
+import 'package:deixa_app/base/icones/icone_vivo.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:deixa_app/funcoes/agenda/pontinhos.dart';
 import 'package:deixa_app/funcoes/perfil/novidades.dart';
+import 'package:deixa_app/funcoes/primeiro_uso/tela_primeiro_uso.dart';
 import 'package:deixa_app/base/movimento.dart';
 import 'package:deixa_app/base/pecas/campo.dart';
 import 'package:deixa_app/base/pecas/cortar.dart';
@@ -18,6 +20,7 @@ import 'package:deixa_app/base/frase/datas.dart';
 import 'package:deixa_app/dados/banco.dart' show Banco;
 import 'package:deixa_app/dados/bloco.dart';
 import 'package:deixa_app/dados/markdown.dart';
+import 'package:deixa_app/dados/exemplo.dart';
 import 'package:deixa_app/dados/repositorio.dart';
 import 'package:deixa_app/dados/retrato.dart';
 import 'package:deixa_app/funcoes/busca/tela_busca.dart';
@@ -92,6 +95,28 @@ void main() {
     final (titulo, blocos) = Markdown.le(md);
     expect(titulo, 'Compras');
     expect(Markdown.escreve(titulo, blocos), md);
+  });
+
+  test('exemplo enche só o banco da memória', () async {
+    final b = Banco(NativeDatabase.memory());
+    addTearDown(b.close);
+    await enche(b, DateTime(2026, 12, 22, 12), ajustes: {'nome': 'Tony'});
+    final notas = await b.select(b.notas).get();
+    expect(notas, hasLength(10));
+    for (final n in notas) {
+      expect(n.tema, n.folha.escreve(), reason: n.titulo);
+      expect(n.icone.isEmpty || n.desenho != null, isTrue, reason: n.titulo);
+    }
+    final dia = montaDia(
+      DateTime(2026, 12, 22),
+      await b.select(b.lembretes).get(),
+      const {},
+      const [],
+    );
+    expect(dia.length, greaterThan(3));
+    // Mexer no exemplo não apaga arquivo nem dado de verdade.
+    await Repositorio(b, exemplo: true).apagaTudo();
+    expect(await b.select(b.notas).get(), hasLength(10));
   });
 
   test('retrato leva 60 dias e mostra o adiado uma vez só', () async {
@@ -304,6 +329,12 @@ void main() {
 
       testWidgets('criar cresce no mesmo painel: celular $nome', (t) async {
         await monta(t, comecou: true);
+        // Abriu: os ícones do cabeçalho fazem o gesto uma vez.
+        await anda(t);
+        expect(
+          t.widgetList<IconeVivo>(find.byType(IconeVivo)).map((i) => i.vez),
+          contains(true),
+        );
         final nav = t.state<NavigatorState>(find.byType(Navigator).first);
         abreCriarRapido(
           t.element(find.byType(TelaCasa)),
@@ -334,6 +365,7 @@ void main() {
         expect(find.text('Revisar lembrete'), findsOneWidget);
         expect(find.byType(CamposLembrete), findsOneWidget);
         expect(t.element(find.byType(CampoFrase)), same(campo));
+        expect(t.testTextInput.isVisible, isFalse);
         // Revisar e voltar cai no mesmo painel.
         await t.tap(find.text('Revisar lembrete'));
         await anda(t);
@@ -346,6 +378,8 @@ void main() {
         semErro(t);
         expect(find.byType(CriarRapido), findsOneWidget);
         expect(find.byType(CamposLembrete), findsNothing);
+        // Recolheu, o teclado volta sozinho.
+        expect(t.testTextInput.isVisible, isTrue);
         await t.drag(alca, Offset(0, tamanho.height * .4));
         await anda(t);
         expect(nav.canPop(), isFalse);
@@ -411,7 +445,7 @@ void main() {
         await monta(t, comecou: true);
         abreNovidades(t.element(find.byType(TelaCasa)));
         await anda(t);
-        await t.tap(find.text('1.0.1'));
+        await t.tap(find.text(novidades.last.$1));
         await anda(t);
         final alca = find.descendant(
           of: find.byType(PainelAlto),
@@ -423,7 +457,7 @@ void main() {
         await anda(t);
         expect(t.getTopLeft(alca).dy, y);
         // Volta pro começo da lista e só então puxar fecha.
-        await t.tap(find.text('1.0.3'));
+        await t.tap(find.text(novidades.first.$1));
         await anda(t);
         await t.dragFrom(meio, const Offset(0, 200));
         await anda(t);
@@ -645,6 +679,46 @@ void main() {
         await t.tap(find.bySemanticsLabel('Voltar'));
         await anda(t);
         expect(ref.read(casaProvider).aba, Aba.inicio);
+        semErro(t);
+        await fecha(t);
+      });
+
+      testWidgets('apagar dados volta pro começo: celular $nome', (t) async {
+        await monta(t, comecou: true);
+        final ref = ProviderScope.containerOf(t.element(find.byType(TelaCasa)));
+        final b = ref.read(bancoProvider);
+        await t.tap(find.bySemanticsLabel('Perfil').last);
+        await anda(t);
+        Future<void> pede(String botao) async {
+          for (var i = 0; i < 3; i++) {
+            await t.drag(find.byType(TelaPerfil), const Offset(0, -500));
+            await anda(t);
+          }
+          await t.ensureVisible(find.text('Apagar dados'));
+          await anda(t);
+          await t.tap(find.text('Apagar dados'));
+          await anda(t);
+          await t.tap(find.text(botao).last);
+          await anda(t);
+        }
+
+        Future<int> notas() async =>
+            (await t.runAsync(() => b.select(b.notas).get()))!.length;
+        final antes = await notas();
+        expect(antes, greaterThan(0));
+        await pede('Cancelar');
+        expect(await notas(), antes);
+        await pede('Apagar dados');
+        for (var i = 0; i < 4; i++) {
+          await t.runAsync(() => Future<void>.delayed(Duration.zero));
+          await anda(t);
+        }
+        expect(await notas(), 0);
+        expect(find.byType(TelaPrimeiroUso), findsOneWidget);
+        expect(
+          (await t.runAsync(() => b.select(b.categorias).get()))!,
+          hasLength(7),
+        );
         semErro(t);
         await fecha(t);
       });

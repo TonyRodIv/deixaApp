@@ -202,7 +202,8 @@ class _TelaConfirmarState extends ConsumerState<TelaConfirmar> {
   Widget build(BuildContext context) {
     final c = context.cores;
     final base = MediaQuery.viewPaddingOf(context).bottom;
-    final m = MediaQuery.of(context);
+    final borda = MediaQuery.viewPaddingOf(context);
+    final tamanho = MediaQuery.sizeOf(context);
     final parada = Movimento.parado(context);
     final anima = parada
         ? kAlwaysCompleteAnimation
@@ -311,7 +312,7 @@ class _TelaConfirmarState extends ConsumerState<TelaConfirmar> {
           final p = _saiu ? 1.0 : Curvas.anda.transform(v);
           final alto = widget.altoDoPainel;
           // Até onde a folha ia no painel, e perto de onde ela para.
-          final cheia = alto == null || _saiu ? 0.0 : m.size.height - alto;
+          final cheia = alto == null || _saiu ? 0.0 : tamanho.height - alto;
           return Stack(
             children: [
               Positioned.fill(
@@ -323,7 +324,7 @@ class _TelaConfirmarState extends ConsumerState<TelaConfirmar> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(height: m.viewPadding.top + 16),
+                  SizedBox(height: borda.top + 16),
                   Expanded(
                     child: Opacity(
                       opacity: _saiu ? v : 1,

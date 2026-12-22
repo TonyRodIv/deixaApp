@@ -123,7 +123,6 @@ class PainelDoWidget extends ConsumerStatefulWidget {
 class _PainelDoWidgetState extends ConsumerState<PainelDoWidget> {
   final _texto = TextEditingController();
   late final _agora = DateTime.now();
-  late final bool _foto = widget.pedido.tipo == 'FOTO';
   late final bool _lembrete = widget.pedido.tipo == 'AGENDA';
   late final List<_Item> _itens = _lembrete ? _lembretes() : _notas();
 
@@ -140,22 +139,21 @@ class _PainelDoWidgetState extends ConsumerState<PainelDoWidget> {
 
   List<_Item> _notas() => [
     for (final n in notasNaOrdem(ref.read(notasProvider).value ?? const []))
-      if (!_foto || fotoDoWidget(n) != null)
-        () {
-          final icone = iconeDaNota(ref, n);
-          return _Item(
-            chave: 'nota:${n.id}',
-            icone: icone,
-            titulo: n.titulo.isEmpty ? 'Sem título' : n.titulo,
-            apoio: quandoMexeu(n.mudouEm, _agora),
-            resto: () => n.blocos.map((b) => b.texto).join(' '),
-            dados: () => notaDoRetrato(
-              n,
-              icone: icone.name,
-              caminho: (f) => Fotos.arquivo(f).path,
-            ),
-          );
-        }(),
+      () {
+        final icone = iconeDaNota(ref, n);
+        return _Item(
+          chave: 'nota:${n.id}',
+          icone: icone,
+          titulo: n.titulo.isEmpty ? 'Sem título' : n.titulo,
+          apoio: quandoMexeu(n.mudouEm, _agora),
+          resto: () => n.lidos.map((b) => b.texto).join(' '),
+          dados: () => notaDoRetrato(
+            n,
+            icone: icone.name,
+            caminho: (f) => Fotos.arquivo(f).path,
+          ),
+        );
+      }(),
   ];
 
   /// Os que ainda vêm, do mais perto pro mais longe, e depois os atrasados. O
@@ -226,17 +224,11 @@ class _PainelDoWidgetState extends ConsumerState<PainelDoWidget> {
         ? ('Nada com “$q”', 'Tente outra palavra.')
         : _lembrete
         ? ('Nenhum lembrete', 'Os que você criar no app aparecem aqui.')
-        : _foto
-        ? ('Nenhuma nota com foto', 'Ponha uma foto numa nota e ela aparece.')
         : ('Nenhuma nota ainda', 'As que você criar no app aparecem aqui.');
     return Padding(
       padding: const EdgeInsets.only(top: 40),
       child: EstadoVazio(
-        icone: _lembrete
-            ? Duotone.agenda
-            : _foto
-            ? Duotone.foto
-            : Duotone.nota,
+        icone: _lembrete ? Duotone.agenda : Duotone.nota,
         titulo: titulo,
         texto: texto,
       ),
@@ -292,16 +284,10 @@ class _PainelDoWidgetState extends ConsumerState<PainelDoWidget> {
       filhos: [
         if (q.isEmpty) ...[
           LinhaDoPadrao(
-            icone: _lembrete
-                ? Duotone.agenda
-                : _foto
-                ? Duotone.foto
-                : Duotone.nota,
+            icone: _lembrete ? Duotone.agenda : Duotone.nota,
             titulo: _lembrete ? 'O próximo' : 'A nota do topo',
             apoio: _lembrete
                 ? 'Troca sozinho durante o dia'
-                : _foto
-                ? 'Fixada ou mais recente, com foto'
                 : 'Fixada ou mais recente',
             ativo: _atual == null,
             aoTocar: () => _escolhe(null),

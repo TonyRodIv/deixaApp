@@ -106,7 +106,7 @@ class _TelaBuscaState extends ConsumerState<TelaBusca> {
         for (final n in ref.watch(notasProvider).value ?? const <Nota>[])
           if (bateCom(
             q,
-            '${n.titulo} ${n.blocos.map((b) => b.texto).join(' ')}',
+            '${n.titulo} ${n.lidos.map((b) => b.texto).join(' ')}',
           ))
             n,
     ];

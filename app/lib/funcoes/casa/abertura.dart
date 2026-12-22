@@ -8,12 +8,45 @@ import '../../base/tema/tema.dart';
 class Abertura extends StatelessWidget {
   const Abertura({super.key});
   static const logo = 'assets/marca/logo_no_escuro.svg';
+  static PictureInfo? _desenho;
+
+  /// Lê o logo antes do primeiro quadro. Sem isso, a abertura do Android some
+  /// e a tela fica preta até ele carregar.
+  static Future<void> prepara() async {
+    try {
+      _desenho = await vg.loadPicture(const SvgAssetLoader(logo), null);
+    } catch (_) {
+      // Fica o caminho normal, um instante depois.
+    }
+  }
 
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: Paleta.neutral950,
     child: Center(
-      child: SvgPicture.asset(logo, width: 156, semanticsLabel: 'Deixa'),
+      child: switch (_desenho) {
+        null => SvgPicture.asset(logo, width: 156, semanticsLabel: 'Deixa'),
+        final d => Semantics(
+          label: 'Deixa',
+          child: CustomPaint(
+            size: Size(156, 156 * d.size.height / d.size.width),
+            painter: _Logo(d),
+          ),
+        ),
+      },
     ),
   );
+}
+
+class _Logo extends CustomPainter {
+  const _Logo(this.desenho);
+  final PictureInfo desenho;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas
+    ..scale(size.width / desenho.size.width)
+    ..drawPicture(desenho.picture);
+
+  @override
+  bool shouldRepaint(_Logo antes) => antes.desenho != desenho;
 }

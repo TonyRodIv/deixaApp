@@ -138,12 +138,8 @@ void main() {
           le(corNaFolha(c, x), c.surfaceCard, 'trecho');
           le(corNaFolha(c, x), c.surfaceContainer, 'trecho na caixa');
         }
-        le(
-          corNaFolha(c, base.categoriaNota, minimo: 3),
-          c.surfaceContainer,
-          'pino',
-          3,
-        );
+        le(t.corDoIcone(c)!, c.surfaceCard, 'ícone na folha', 3);
+        le(t.corDoIcone(c)!, c.surfaceContainer, 'ícone na caixa', 3);
       }
     }
   });

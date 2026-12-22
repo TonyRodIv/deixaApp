@@ -270,13 +270,6 @@ void main() {
         await fecha(t);
       });
 
-      testWidgets('foto só mostra quem tem foto: celular $nome', (t) async {
-        await abre(t, (tipo: 'FOTO', atual: '', lista: false));
-        expect(find.byType(LinhaDado), findsOneWidget);
-        expect(find.text('Nota 3'), findsOneWidget);
-        await fecha(t);
-      });
-
       testWidgets('lembretes em aberto, atrasado no fim: $nome', (t) async {
         await abre(t, (tipo: 'AGENDA', atual: '', lista: true));
         expect(find.text('O próximo'), findsOneWidget);
@@ -311,7 +304,7 @@ void main() {
       });
 
       testWidgets('sem nada pra escolher: celular $nome', (t) async {
-        for (final tipo in ['NOTAS', 'FOTO', 'AGENDA']) {
+        for (final tipo in ['NOTAS', 'AGENDA']) {
           await abre(t, (tipo: tipo, atual: '', lista: false), vazio: true);
           expect(find.byType(EstadoVazio), findsOneWidget);
           await fecha(t);
