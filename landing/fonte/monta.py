@@ -7,6 +7,13 @@ def svg(n):return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 import sys
 SEC='sec' in sys.argv
 h=open('viva.html').read()
+# ---- ícones duotone: desenho e movimento vêm de duotone.json
+D=json.load(open('duotone.json'));cz=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
+g0=lambda v:int(v) if isinstance(v,float) and v==int(v) else v
+DTS={n:[i['claro'],i['noturno'],[[d,g0(o),g0(w)] for d,o,w in i['camadas']],[[c,q,p and [g0(x) for x in p],g0(a),g0(b),g0(f)] for c,q,p,a,b,f in i['gesto']]] for n,i in D['icones'].items()}
+def duo(n):
+    c,e,k,_=DTS[n];return f'<svg class="dt" data-ic="{n}" viewBox="0 0 24 24" fill="none" style="--c:{c};--n:{e}" aria-hidden="true">'+''.join('<path'+('' if o==1 else ' class="c2"' if o==.5 else ' class="c1"')+f' d="{d}" '+(f'stroke="currentColor" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"' if w else 'fill="currentColor"')+'/>' for d,o,w in k)+'</svg>'
+h=re.sub(r'\{\{(\w+)\}\}',lambda m:duo(m[1]),h)
 def tr(a,b,n=1):
     global h
     assert h.count(a)>=1,a[:80]
@@ -75,7 +82,7 @@ tr(re.search(r'\.k\.cre\.on \.fone \.tela,\.k\.cre\.on \.fone \.mold\{[^}]*\}',h
 a=h.index('const ob=new IntersectionObserver');b=h.index("document.querySelectorAll('.k').forEach(k=>ob.observe(k));")
 h=h.replace("document.querySelectorAll('.k').forEach(k=>ob.observe(k));","document.querySelectorAll('.k,.sec').forEach(k=>ob.observe(k));");h=h[:a]+"const ob=new IntersectionObserver(es=>es.forEach(e=>{const k=e.target,c=k.classList,r=e.intersectionRatio,ve=Math.max(r,e.intersectionRect.height/innerHeight*.85);if(r>=.18)c.add('on');c.toggle('ja',ve>=.5);if(ve>=.55&&!c.contains('vi')){c.add('vi');if(k.id==='kd')digita()}if(!e.isIntersecting&&e.boundingClientRect.top>0){c.remove('on','vi');if(k.id==='kd'){dg++;$('dig').innerHTML='';k.classList.remove('abriu')}}}),{threshold:[...Array(21)].map((_,i)=>i/20)});"+h[b:]
 a=h.index('<section class="fim"');b=h.index('</section>',a)+10
-h=h[:a]+"""<section class="fim" id="fim" data-f="#ffce8a"><h2>Pode esquecer.</h2><p class="sub">Escreva aqui embaixo, do seu jeito, e veja o que ele entende. No app, o aviso toca na hora.</p><div class="campo"><div class="esp" id="esp" aria-hidden="true"></div><input id="tq" type="text" maxlength="60" autocomplete="off" spellcheck="false" aria-label="Escreva um lembrete para testar" placeholder="Ligar pra Ana amanhã 9h"></div><div class="resp" id="resp" aria-live="off"></div><span class="bt" id="baixa">Em breve</span></section>"""+h[b:]
+h=h[:a]+"""<section class="fim" id="fim" data-f="#ffce8a"><h2>Pode esquecer.</h2><p class="sub">Escreva aqui embaixo, do seu jeito, e veja o que ele entende. No app, o aviso toca na hora.</p><div class="campo"><div class="esp" id="esp" aria-hidden="true"></div><input id="tq" type="text" maxlength="60" autocomplete="off" spellcheck="false" aria-label="Escreva um lembrete para testar" placeholder="Ligar pra Ana amanhã 9h"><i class="ico" id="ico" aria-hidden="true"></i></div><div class="resp" id="resp" aria-live="off"></div><span class="bt" id="baixa">Em breve</span></section>"""+h[b:]
 a=h.index('<footer');b=h.index('</footer>')+9;ft=h[a:b];sv=re.findall(r'<svg.*?</svg>',ft,re.S)[1]
 print('marca',re.findall(r'viewBox="[^"]+"',sv),len(re.findall('<path',sv)),re.findall(r'fill="[^"]+"',sv))
 sv=re.sub(r'<svg [^>]*?viewBox="([^"]+)"[^>]*>',r'<svg class="mg" viewBox="\1" role="img" aria-label="Deixa">',sv,1);sv=re.sub(r'<path(\s+)(?=[^>]*fill="#ff9500")',r'<path class="pg" ',sv,1)
@@ -83,7 +90,7 @@ h=h[:a]+'<footer class="rd" id="rd"><div class="rl"><p>Você escreve. Deixa que 
 tr('@media(prefers-reduced-motion:reduce)',open('fim.css').read()+'@media(prefers-reduced-motion:reduce)')
 x=h.index("if(fi.top<innerHeight){const q=");y=h.index('rotate(${(1-q)*22}deg)`}',x)+len('rotate(${(1-q)*22}deg)`}');h=h[:x]+h[y:]
 h=h.replace("document.querySelectorAll('.k,.sec').forEach(k=>ob.observe(k));","document.querySelectorAll('.k,.sec,.rd').forEach(k=>ob.observe(k));")
-i=h.index('abre();document.fonts');h=h[:i]+open('fim.js').read().replace('/*ENTENDE*/',open('entende.js').read())+h[i:]
+i=h.index('abre();document.fonts');h=h[:i]+open('duotone.js').read().replace('/*DUOTONE*/',cz(DTS)).replace('/*PISTAS*/',cz(D['pistas']))+open('fim.js').read().replace('/*ENTENDE*/',open('entende.js').read())+h[i:]
 # cartão do amanhã às 9h: a tela se monta junto com a digitação
 tr("const ver=v=>tp.style.clipPath=`inset(0 0 ${v}% 0)`;","const ver=v=>tp.style.clipPath=`inset(0 0 ${v}% 0)`;kdZera();")
 tr("const mostra=i=>{ver([72.2,66.1,66.1,40][i]);","const mostra=i=>{ver([72.2,66.1,66.1,40][i]);kdMostra(i);")
@@ -97,7 +104,7 @@ a=h.index('id="duvidas"');b=h.index('</section>',a);MAIS=Li('plus');q=[0]
 def dv(m):
     q[0]+=1;return f'<dt><button aria-expanded="false" aria-controls="dv{q[0]}">{m[1]}{MAIS}</button></dt><dd id="dv{q[0]}"><p>{m[2]}</p></dd>'
 h=h[:a]+re.sub(r'<dt>(.*?)</dt><dd>(.*?)</dd>',dv,h[a:b])+h[b:];print('dúvidas',q[0])
-tr('</style></head>',open('noite.css').read()+open('rolagem.css').read()+open('formas.css').read()+open('rotulos.css').read()+'</style><script>try{if(localStorage.getItem("deixa-tema")==="noite")document.documentElement.classList.add("noite")}catch(e){}</script></head>')
+tr('</style></head>',open('noite.css').read()+open('rolagem.css').read()+open('formas.css').read()+open('rotulos.css').read()+open('duotone.css').read()+'</style><script>try{if(localStorage.getItem("deixa-tema")==="noite")document.documentElement.classList.add("noite")}catch(e){}</script></head>')
 a=h.index('<button',h.index('class="ac"'));LUA=Li('moon').replace('<svg','<svg class="lu"',1)+Li('sun').replace('<svg','<svg class="so"',1);b=h.index('</button>',h.index('id="roda"'))+9
 h=h[:b]+'<button class="roda lua" id="lua" aria-label="Usar modo noturno" title="Usar modo noturno">'+LUA+'</button>'+h[b:]
 tr("if(cor!==nav._c){","cor=cf(cor);if(cor!==nav._c){");tr("const es=cor==='#0c0c0c';","const es=escuraCor(cor);")

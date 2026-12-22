@@ -105,6 +105,39 @@ for E in('','e_'):
             else:
                 n['b'][1]-=38;n['b'][3]=60;n['s'][0][0]='Fomos ver o mar antes de escurecer. Os gatos do quiosque vieram junto, como sempre.'
                 q=copy.deepcopy(n);q['b'][1]+=76;q['b'][3]=30;q['s'][0][0]='Voltar lá na lua cheia e levar a câmera boa.';Tl[E+'capa'][0]['h'].append(q)
+# ícones duotone: o desenho vem de docs/icones, e o de cada lembrete segue o texto dele, como no app
+TROCA_TEXTO={'Organizar ideias do projeto':'Pagar a conta de luz','Organizar ideias':'Pagar a luz','Planejar a próxima semana':'Buscar o bolo da Lara','Enviar feedback do design':'Jantar na casa da vó','Separar fotos pro site':'Tirar o lixo'}
+POR_TEXTO={'agenda':'Revisar notas da semana|Revisão semanal|Reservar a sala de sexta','dinheiro':'Pagar a conta de luz|Pagar a luz|Pagar o condomínio','aniversario':'Buscar o bolo da Lara|Ideias pra festa da Lara','comida':'Jantar na casa da vó|Separar receitas|Testar a receita de pão|Salvar a receita','lixo':'Tirar o lixo','treino':'Correr no parque','leitura':'Escolher a capa do livro','saude':'Marcar o dentista|Consulta com a doutora Lia|Vacina dos gatos|Exames de rotina','documento':'Mandar o contrato|Pegar o crachá novo|Enviar a nota fiscal|Imprimir os contratos','checklist':'Revisar o texto da Bia','viagem':'Guardar fotos da viagem|Comprar as passagens','reuniao':'Reunião com Ana e Bruno','projetos':'Fechar o cronograma|Comentar o projeto da Bia','estudo':'Avaliar o curso de inglês','foto':'Separar fotos do evento','carro':'Levar o carro na oficina','pessoal':'Buscar as crianças','planta':'Regar as plantas','presente':'Pensar no presente do pai','onibus':'Ler no ônibus','local':'Guardar o endereço','telefone':'Ligar pra Ana'}
+POR_TEXTO={t:i for i,l in POR_TEXTO.items() for t in l.split('|')}
+NOME_ICONE={'Pessoal':'pessoal','Projetos':'projetos','Ideias':'ideias','Agenda':'agenda','Feedback':'feedback','Leitura':'leitura','Referências':'referencias','Nota':'nota','Hora':'hora','Lembrete':'lembrete','Manhã':'manha','Tarde':'tarde','Noite':'noite'}
+DT=json.load(open('duotone.json'))['icones']
+def desenho(i,modo,lado,P):
+    h=[];c=DT[i][modo][1:].upper()
+    for d,o,w in DT[i]['camadas']:
+        P.append(d);n={'t':'VE','b':[0,0,lado,lado]}
+        if w:n['l']=[c,w,[len(P)-1],'R']
+        else:n['p']=[len(P)-1];n['f']=[c]
+        if o<1:n['o']=o if modo=='claro' else {.3:.36,.5:.56}[o]
+        h.append(n)
+    return h
+def textos(n):return [q[0] for q in n['s']] if n['t']=='TE' else [x for c in n.get('h',[]) for x in textos(c)]
+usados={}
+def icones(n,P,pais):
+    if n['t']=='TE':
+        for q in n['s']:q[0]=TROCA_TEXTO.get(q[0],q[0])
+        return
+    for c in n.get('h',[]):icones(c,P,pais+[n])
+    velho=NOME_ICONE.get(n.get('n','').replace('Duotone/',''));b=n.get('b')
+    if not velho or n['t']!='IN' or not b or abs(b[2]-b[3])>1 or not 18<=b[2]<=70:return
+    if any('ic' in c for c in n['h']):return
+    ts=next((t for a in reversed(pais[-4:]) if (t:=textos(a))),[]);ts=[t for t in ts if not re.match(r'\d\d:\d\d$',t)][:1]
+    novo=POR_TEXTO.get(TROCA_TEXTO.get(ts[0],ts[0]),velho) if ts else velho
+    cs=json.dumps(n['h']).upper();tem=[m for m in('claro','noturno') if DT[velho][m][1:].upper() in cs]
+    if len(tem)!=1:print('sem tema certo',velho,ts,tem)
+    modo=tem[0] if tem else 'claro'
+    n['h']=desenho(novo,modo,b[2],P);n['ic']=(novo,b[2]/24);usados[novo,modo]=usados.get((novo,modo),0)+1
+for v,P in Tl.values():icones(v,P,[])
+print('ícones',sorted(usados.items()))
 def grupo(n):
     for c in n.get('h',[]):
         if n['t']=='GR' and 'b' in c:c['b'][0]=round(c['b'][0]-n['_a'][0],2);c['b'][1]=round(c['b'][1]-n['_a'][1],2)
@@ -150,6 +183,7 @@ def puro(n):
     return not any(isinstance(f,list) and f[0]=='I' for f in n.get('f',[]))
 def junta(n,P,raiz=True):
     s=''.join(junta(c,P,False) for c in n['h']) if n['t'] in('FR','IN','CO','GR') else vet(n,P)
+    if 'ic' in n:s=f'<g data-ic="{n["ic"][0]}" transform="scale({n["ic"][1]:.4g})">{s}</g>'
     if n.get('o'):s=f'<g opacity="{n["o"]}">{s}</g>'
     if raiz:return s
     x,y=n['b'][:2];m=n.get('m')

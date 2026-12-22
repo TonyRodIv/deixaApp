@@ -51,7 +51,7 @@ else if(/Scrim|Tela anterior|Fundo/.test(nm)||(o.v&&o.w>300))vai(u,[{opacity:0},
 else if(o.i&&o.w>90)vai(u,[{opacity:0,transform:'translateY(26px) scale(.94)'},{opacity:1,transform:'none'}],720,nome==='foto'&&A?at+400:t);
 else if(o.f&&/Widget|Card|App/.test(nm))vai(u,[{opacity:0,transform:base+'scale(.6)'},{opacity:1,offset:.45},{opacity:1,transform:base||'none'}],620,t,EP);
 else vai(u,[{opacity:0,transform:base+`translateY(${u._y>780?44:20}px)`},{opacity:1,transform:base||'none'}],560,t)}
-if(this.calmo){B.getAnimations({subtree:true}).forEach(x=>x.playbackRate=.72);return}return this.vive(n,B)}
+setTimeout(()=>{if(n===this.n)iconesDaTela(B)},A?620:900);if(this.calmo){B.getAnimations({subtree:true}).forEach(x=>x.playbackRate=.72);return}return this.vive(n,B)}
 async vive(n,B){const V=VIDA[this.nome];if(V){const c={r:B,ok:()=>n===this.n,cel:this,acha:(x,q)=>[...B.querySelectorAll('div')].filter(e=>e._o&&(q?e._o.s&&x.test(e.textContent):x.test(e._o.n||'')))};try{await V(c)}catch(e){if(e!=='fim')console.error(e)}}}
 // mudou o tema: a mesma tela, no outro tom, sem chegar de novo
 repinta(){if(!this.nome)return;const n=++this.n,[id]=raiz(this.nome),B=faz(id,0,0),cor=TL.N[id].f||'#fff';B.style.background='none';B.style.overflow='hidden';this.c.getAnimations().forEach(a=>a.cancel());this.c.style.transition='none';this.c.style.background=cor;this.c.replaceChildren(B);this.a=B;if(!this.calmo&&!parado()&&this.h.offsetWidth)this.vive(n,B)}}
@@ -69,7 +69,7 @@ async feito(c){const k=c.acha(/^Caixa de sele/);k.forEach(e=>e.style.visibility=
 async urgente(c){await esp(c,1000);const p=c.acha(/2 urgentes/)[0];if(p)sacode(p)},async atraso(c){await esp(c,1000);const p=c.acha(/1 lembrete/)[0];if(p)sacode(p)},
 async local(c){await esp(c,900);const p=c.acha(/Escrit/)[0];if(p)pula(p)},
 async reuniao(c){const e=c.acha(/^15 min$/,1)[0];if(!e)return;const s=e.querySelector('span');s.textContent='17 min';for(const v of['16 min','15 min']){await esp(c,1100);s.textContent=v;vai(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],320)}},
-async livre(c){await esp(c,900);const e=c.acha(/^Duotone\/Agenda/)[0];if(e)e.animate([{transform:'none'},{transform:'translateY(-12px) rotate(-6deg)'},{transform:'none'}],{duration:620,easing:EA})},
+
 async offline(c){await esp(c,850);const a=c.acha(/wifi-off/)[0];if(a)a.animate([{opacity:1},{opacity:.2},{opacity:1},{opacity:.2},{opacity:1}],{duration:900});await esp(c,900);const b=c.acha(/No celular/)[0];if(b)pula(b,1.08)},
 async sinc(c){const b=c.acha(/^Barra$/)[0]?.lastElementChild;if(b){b.style.transformOrigin='0 50%';vai(b,[{transform:'scaleX(0)'},{transform:'none'}],1100,500)}},
 async capa(c){await esp(c,2600);const R=[...c.r.children],P=R.find(e=>/^Painel/.test(e._o.n||'')),F=R.find(e=>/^Foto de fundo/.test(e._o.n||'')),S=R.find(e=>e._o.t==='S'),B=R.filter(e=>/^(Botão|Pílula)/.test(e._o.n||'')),T=R.filter(e=>e._o.s);

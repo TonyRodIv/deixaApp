@@ -1,6 +1,10 @@
 /*ENTENDE*/
+// o ícone que o app escolheria. O geral só entra se a pessoa parar de escrever sem dar pista
+let icoN='',icoT=0;function poeIcone(t){clearTimeout(icoT);const n=t.trim().length<4?'':iconeDo(t);if(n==='geral'){icoT=setTimeout(()=>trocaIcone(n),900);return}trocaIcone(n)}
+function trocaIcone(n){if(n===icoN)return;icoN=n;const h=$('ico');for(const o of[...h.children]){if(parado())o.remove();else o.animate([{},{opacity:0,transform:'scale(.6)'}],{duration:160,easing:'ease-in',fill:'forwards'}).onfinish=()=>o.remove()}
+if(!n)return;h.insertAdjacentHTML('beforeend',duo(n));const s=h.lastElementChild;if(!parado()){vai(s,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],380,60,EP);anima(s,300)}}
 const tq=$('tq'),esz=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-function entende(t){const x=lerFrase(t);let o='',p=0;for(const[i,n,c]of x.M){if(i<p)continue;o+=esz(t.slice(p,i))+`<mark class="${c}">${esz(t.slice(i,i+n))}</mark>`;p=i+n}$('esp').innerHTML=o+esz(t.slice(p));
+function entende(t){const x=lerFrase(t);let o='',p=0;for(const[i,n,c]of x.M){if(i<p)continue;o+=esz(t.slice(p,i))+`<mark class="${c}">${esz(t.slice(i,i+n))}</mark>`;p=i+n}$('esp').innerHTML=o+esz(t.slice(p));poeIcone(t);
 const D=(x.rep||x.dia)&&`<span class="nb1"><span class="pil ${x.rep?'ve':'az'}">${x.rep||x.dia}</span></span>`,H=x.hora&&`<span class="nb1">${x.art} <span class="pil">${x.hora}</span></span>`;
 let r=!t.trim()?'':x.passou?`Hoje ${x.art} <span class="pil">${x.hora}</span> já passou. Deixo pra amanhã?`:D&&H?`Deixa comigo. Te lembro ${D} ${H}`:D?`Te lembro ${D}. A que horas?`:t.trim().length>5?'E quando eu te lembro?':'';clearTimeout(tq._t);if(r[0]==='E'&&!tq._pode){tq._t=setTimeout(()=>{tq._pode=1;entende(tq.value);tq._pode=0},900);r=tq._r&&tq._r[0]==='E'?tq._r:''}if(r!==tq._r){tq._r=r;trocaTexto($('resp'),r)}$('esp').scrollLeft=tq.scrollLeft}
 let meu=false,ex=0;const EXS=['Buscar o bolo sábado 16h','Tomar o remédio todo dia às 8h','Ligar pro Toninho amanhã à noite','Renovar a CNH dia 15 de janeiro às 10h','Tirar o lixo daqui a 20 min'];tq.oninput=()=>{meu=true;entende(tq.value)};tq.onscroll=()=>$('esp').scrollLeft=tq.scrollLeft;tq.onfocus=()=>{if(!meu){meu=true;tq.value='';entende('')}};
