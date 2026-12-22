@@ -1,0 +1,186 @@
+import io
+def open(p,m='r'):return io.open(p,m,encoding='utf-8',newline='\n' if 'w' in m else None)
+import glob,json,base64,re
+D='telas-figma/'
+def ler(f):
+    s=open(f).read().strip()
+    try:
+        if s[0] in '"{': 
+            v=json.loads(s);return json.loads(v) if isinstance(v,str) else v
+    except Exception: pass
+    s=s.strip('"');n,z=s.split('|',1);b=base64.b64decode(z+'='*(-len(z)%4));C=[b[i]*256+b[i+1] for i in range(0,len(b)-1,2)]
+    T=[chr(i) for i in range(128)];p=T[C[0]];o=[p]
+    for c in C[1:]:
+        if c<len(T):e=T[c]
+        elif c==len(T):e=p+p[0]
+        else:break
+        o.append(e)
+        if len(T)<65536:T.append(p+e[0])
+        p=e
+    return json.loads(''.join(o)[:int(n)])
+Tl={}
+for f in glob.glob(D+'toolu_*.txt'):
+    s=open(f).read(120)
+    if not(re.match(r'"?\d+\|A',s) or '"P"' in s or '\\"P\\"' in s):continue
+    try:d=ler(f)
+    except Exception as e:print(f,e);continue
+    for k,v in d['T'].items():Tl[k]=(v,d['P'])
+print(sorted(Tl))
+# versão escura de cada tela: a mesma árvore, com as cores lidas do tema escuro do Figma
+import copy
+ES=json.load(open('escuro.json'))['T'];ES.update(json.load(open('escurow.json')));perd=[]
+def escurece(n,D,k,p=''):
+    d=D.get(p)
+    if d:
+        if 'c' in d:n['c']=d['c']
+        if 's' in d:
+            if n['t']!='TE':perd.append(k+p)
+            elif len(d['s'])==len(n['s']):
+                for a,b in zip(n['s'],d['s']):
+                    if b:a[3]=b
+            else:
+                for a in n['s']:a[3]=d['s'][0]
+        if 'f' in d:
+            v=[x if not(isinstance(x,list) and x[0]=='I') else next(y for y in n['f'] if isinstance(y,list) and y[0]=='I') for x in d['f']]
+            if v:n['f']=v
+            else:n.pop('f',0)
+        if 'w' in d and d['w']:
+            if 'l' in n:n['l'][0]=d['w']
+            elif 'q' in n:n['q'][0]=d['w']
+            elif 'w' in n:n['w'][0]=d['w']
+            else:perd.append(k+p+' traço')
+        if 'o' in d:n['o']=d['o']
+    for i,c in enumerate(n.get('h',[])):escurece(c,D,k,f'{p}.{i}')
+def quem(n):
+    if n['t']=='TE':
+        for q in n['s']:q[0]=q[0].replace('Gabriel','Antony').replace('gabriel@','antony@')
+    for c in n.get('h',[]):quem(c)
+for k in list(Tl):
+    if ES.get(k) or 'Gabriel' in json.dumps(Tl[k][0]):
+        v,P=Tl[k];v=copy.deepcopy(v);escurece(v,ES.get(k,{}),k);quem(v);Tl['e_'+k]=(v,list(P))
+print('escuras',len([k for k in Tl if k[:2]=='e_']),'perdidos',perd[:12],len(perd))
+# imagens
+for a,n in(('*','gatos'),):pass
+import subprocess
+# a nota com capa conta a mesma história da nota com foto
+def troca(n,p=''):
+    if n['t']=='TE':
+        x=n['s'][0][0];m={'Pasta no Drive':'Pasta privada','Numa pasta só sua':'Numa pasta privada','O app cria a pasta Deixa no seu Drive':'O app só acessa ela, nada mais do Drive'}
+        if x in m:n['s'][0][0]=m[x];n['z']='W'
+        elif x=='Deixa' and 'Pasta' in p:n['s'][0][0]='Só do Deixa';n['b'][0]-=44;n['b'][2]=85;print('drive ok')
+    for c in n.get('h',[]):troca(c,p+n.get('n',''))
+for k in('sinc','conta','e_sinc','e_conta'):troca(Tl[k][0])
+import copy
+# busca por palavra parecida
+BM={'briefing':'médico','Atualizar o briefing':'Consulta com a doutora Lia','15:30':'14:00','Briefing do site':'Exames de rotina','Páginas, prazos e quem aprova.':'Levar os resultados do ano passado.'}
+def achar(n,nome):
+    if n.get('n','')==nome:return n
+    for c in n.get('h',[]):
+        r=achar(c,nome)
+        if r:return r
+for E in('','e_'):
+    bt,bp=Tl[E+'busca'];ft,fp=Tl[E+'feito'];pes=copy.deepcopy(achar(ft,'Pasta · Pessoal'));print('pessoal',bool(pes))
+    def rei(n):
+        for k in('p',):
+            if k in n:
+                nv=[]
+                for i in n[k]:bp.append(fp[i]);nv.append(len(bp)-1)
+                n[k]=nv
+        if 'l' in n:
+            nv=[]
+            for i in n['l'][2]:bp.append(fp[i]);nv.append(len(bp)-1)
+            n['l'][2]=nv
+        for c in n.get('h',[]):rei(c)
+    rei(pes)
+    def bus(n):
+        if n['t']=='TE' and n['s'][0][0] in BM:n['s'][0][0]=BM[n['s'][0][0]]
+        if n.get('n')=='Cursor':n['b'][0]=122
+        if re.search('Projetos$',n.get('n','')) and n['b'][2]==24:n['h']=copy.deepcopy(pes['h']);n['n']='Pessoal';print('ícone');return
+        for c in n.get('h',[]):bus(c)
+    bus(bt)
+for E in('','e_'):
+    for n in list(Tl[E+'capa'][0]['h']):
+        if n['t']=='TE':
+            if n['s'][0][1]>20:n['s'][0][0]='Fim de tarde na praia';n['b'][3]=38
+            else:
+                n['b'][1]-=38;n['b'][3]=60;n['s'][0][0]='Fomos ver o mar antes de escurecer. Os gatos do quiosque vieram junto, como sempre.'
+                q=copy.deepcopy(n);q['b'][1]+=76;q['b'][3]=30;q['s'][0][0]='Voltar lá na lua cheia e levar a câmera boa.';Tl[E+'capa'][0]['h'].append(q)
+def grupo(n):
+    for c in n.get('h',[]):
+        if n['t']=='GR' and 'b' in c:c['b'][0]=round(c['b'][0]-n['_a'][0],2);c['b'][1]=round(c['b'][1]-n['_a'][1],2)
+    for c in n.get('h',[]):
+        if c['t']=='GR':c['_a']=[c['b'][0]+(n['_a'][0] if n['t']=='GR' else 0),c['b'][1]+(n['_a'][1] if n['t']=='GR' else 0)]
+        grupo(c)
+for v,_ in Tl.values():grupo(v)
+N=[];NI={}
+def cor(c):
+    if '/' not in c:return'#'+c
+    h,a=c.split('/');return'rgba(%d,%d,%d,%s)'%(int(h[:2],16),int(h[2:4],16),int(h[4:],16),a)
+gid=[0]
+GR={}
+def grad(g):
+    k=json.dumps(g)
+    if k in GR:return GR[k]
+    GR[k]=grad_(g);return GR[k]
+def grad_(g):
+    _,t,st,m,op=g;a,b,tx,c,d,ty=m;det=a*d-b*c;ia,ib,ic,id_=d/det,-b/det,-c/det,a/det;itx=-(ia*tx+ib*ty);ity=-(ic*tx+id_*ty);gid[0]+=1;i=f'fg{gid[0]}'
+    s=''.join(f'<stop offset="{p}" stop-color="#{h}" stop-opacity="{round(o*op,3)}"/>' for p,h,o in st);M=' '.join(str(round(v,4)) for v in(ia,ic,ib,id_,itx,ity))
+    return i,(f'<radialGradient id="{i}" cx=".5" cy=".5" r=".5" gradientTransform="matrix({M})">{s}</radialGradient>' if t=='R' else f'<linearGradient id="{i}" x1="0" y1=".5" x2="1" y2=".5" gradientTransform="matrix({M})">{s}</linearGradient>')
+def pt(P,ids):
+    for i in ids:
+        d=P[i];yield (d[1:],' fill-rule="evenodd"') if d[0]=='!' else (d,'')
+def vet(n,P):  # svg interno
+    o='';f=n.get('f')
+    if f:
+        c=f[-1];
+        if isinstance(c,list):
+            if c[0]!='G':return None
+            i,df=grad(c);o+=df;c=f'url(#{i})'
+        else:c=cor(c)
+        if n.get('r')=='c':o+=f'<ellipse cx="{n["b"][2]/2:g}" cy="{n["b"][3]/2:g}" rx="{n["b"][2]/2:g}" ry="{n["b"][3]/2:g}" fill="{c}"/>'
+        elif 'p' in n:o+=''.join(f'<path d="{d}" fill="{c}"{e}/>' for d,e in pt(P,n['p']))
+    if 'l' in n:o+=''.join(f'<path d="{d}" fill="none" stroke="{cor(n["l"][0])}" stroke-width="{n["l"][1]:g}" stroke-linecap="{"round" if n["l"][3]=="R" else "butt"}" stroke-linejoin="round"/>' for d,e in pt(P,n['l'][2]))
+    if 'q' in n:o+=''.join(f'<path d="{d}" fill="{cor(n["q"][0])}"{e}/>' for d,e in pt(P,n['q'][1]))
+    return o
+def puro(n):
+    if n['t'] in('S','H','TE') or n.get('k') or n.get('e'):return False
+    if n['t'] in('FR','IN','CO','RE','GR'):
+        if any(k in n for k in'fwqr'):return False
+        return bool(n.get('h')) and all(puro(c) for c in n['h'])
+    return not any(isinstance(f,list) and f[0]=='I' for f in n.get('f',[]))
+def junta(n,P,raiz=True):
+    s=''.join(junta(c,P,False) for c in n['h']) if n['t'] in('FR','IN','CO','GR') else vet(n,P)
+    if n.get('o'):s=f'<g opacity="{n["o"]}">{s}</g>'
+    if raiz:return s
+    x,y=n['b'][:2];m=n.get('m')
+    if m:return f'<g transform="matrix({m[0]} {m[1]} {m[2]} {m[3]} {x} {y})">{s}</g>'
+    return f'<g transform="translate({x:g} {y:g})">{s}</g>' if x or y else s
+def pool(o):
+    k=json.dumps(o,ensure_ascii=False,sort_keys=True)
+    if k not in NI:NI[k]=len(N);N.append(o)
+    return NI[k]
+def no(n,P):
+    if n['t'] in('S','H'):return[pool({'t':n['t'],'c':n['c'],'x':n.get('x','')}),0,0]
+    x,y,w,h=n['b'];o={'w':w,'h':h};
+    for a in('n','m','o','c'):
+        if a in n:o[a]=n[a]
+    if puro(n):o['v']=junta(n,P);o.pop('c',0);return[pool(o),x,y]
+    if n['t']=='TE':
+        o['a']=n['a'];o['z']=n['z'];o['s']=[[s[0],s[1],{'Bold':700,'SemiBold':600,'Semibold':600,'Medium':500,'Regular':400}.get(s[2][1:],500),cor(s[3]) if isinstance(s[3],str) else '#111',s[4],s[5],s[6],1 if s[2][0]=='S' else 0] for s in n['s']];return[pool(o),x,y]
+    f=n.get('f',[]);cs=[c for c in f if isinstance(c,str)];
+    if cs:o['f']=cor(cs[-1])
+    for c in f:
+        if isinstance(c,list):
+            if c[0]=='I':o['i']=[c[1],c[2],c[3]]
+            else:i,df=grad(c);o['g']=f'{df}<rect width="{w}" height="{h}" fill="url(#{i})"/>'
+    if 'w' in n:o['b']=[cor(n['w'][0]),n['w'][1],n['w'][2]]
+    if 'q' in n:o['q']=''.join(f'<path d="{d}" fill="{cor(n["q"][0])}"{e}/>' for d,e in pt(P,n['q'][1]))
+    if 'r' in n:o['r']=n['r'] if n['r']!='c' else [999]*4
+    if 'e' in n:o['e']=n['e']
+    if n.get('h'):o['k']=[no(c,P) for c in n['h']]
+    return[pool(o),x,y]
+R={k:no(v,P) for k,(v,P) in Tl.items()}
+hashes=set(o['i'][0] for o in N if 'i' in o);print(hashes)
+js='window.TELAS='+json.dumps({'N':N,'R':R},ensure_ascii=False,separators=(',',':'))+';'
+import gzip
+open('../site/telas.js','w').write('window.TELASZ="'+base64.b64encode(gzip.compress(js[13:-1].encode(),9)).decode()+'"');print(len(js),len(N))

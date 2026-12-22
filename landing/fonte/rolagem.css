@@ -1,0 +1,5 @@
+/* barra de rolagem: fina, translúcida e por cima da página, sem trilho. No toque fica a do sistema */
+.rola{scrollbar-width:none}.rola{scrollbar-gutter:auto}
+.rb{position:fixed;z-index:21;top:0;left:0;width:16px;touch-action:none;opacity:.6;transition:opacity .25s}.rb[hidden]{display:none}
+.rb::after{content:"";position:absolute;right:4px;top:0;bottom:0;width:5px;border-radius:4px;background:rgb(128 128 128/.6);transition:width .2s}
+.rb.mexe,.rb:hover,.rb.pega{opacity:1}.rb:hover::after,.rb.pega::after{width:8px}
