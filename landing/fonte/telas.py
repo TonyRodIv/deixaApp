@@ -138,6 +138,39 @@ def icones(n,P,pais):
     n['h']=desenho(novo,modo,b[2],P);n['ic']=(novo,b[2]/24);usados[novo,modo]=usados.get((novo,modo),0)+1
 for v,P in Tl.values():icones(v,P,[])
 print('ícones',sorted(usados.items()))
+# pílulas sobre preto: duotone na cor do texto, com as medidas do app (PilulaNoir). Pra texto de 28: 8 antes do ícone, 32 de ícone, 6 até o texto e 12 no fim
+NA_PILULA={'check':'feito','cal':'agenda','warn':'aviso','clock':'hora','rel':'hora','pin':'local','map-pin':'local','user':'pessoal','ppl':'reuniao','wifi-off':'internet','lista':'lembrete','rep':'repetir'}
+NOIR={'1c1c1e','ffce8a','8ac2ff','a2e5b3','a0dbe5','ffa5a0'}
+def tinta(i,c,escuro,lado,P,b):
+    h=[]
+    for d,o,w in DT[i]['camadas']:
+        P.append(d);n={'t':'VE','b':[0,0,24,24]}
+        if w:n['l']=[c,w,[len(P)-1],'R']
+        else:n['p']=[len(P)-1];n['f']=[c]
+        if o<1:n['o']={.3:.36,.5:.56}.get(o,o) if escuro and i!='lembrete' else o
+        h.append(n)
+    return{'t':'FR','n':'Duotone na pílula','b':b,'esc':lado/24,'h':h}
+feitas={}
+def pilulas(n,P,k):
+    hs=n.get('h',[]);f=n.get('f');nm=n.get('n','')
+    if f and isinstance(f[0],str) and f[0] in NOIR and len(hs)==2 and hs[1]['t']=='TE' and re.match(r'Lucide · |Badge · ',hs[0].get('n','')) and re.match(r'Pílula|Destaque|Chip/Frase|Local$|Pessoa$',nm):
+        q,t=hs;s=t['s'][0];alto=n['b'][3]
+        i='lembrete' if 'Tarefas' in nm else 'hora' if nm[:8]=='Destaque' else NA_PILULA[q['n'][9:]]
+        if k in('atraso','e_atraso'):  # um lembrete só fala o nome dele, e a hora é que fica vermelha
+            if i=='aviso':i='carro';s[0]='Levar o carro';t['b'][2]=LEVAR;n['f']=['1c1c1e'];s[3]='ffffff'
+            elif i=='hora':n['f']=['ffa5a0'];s[3]='6b1914'
+        if nm in('Local','Pessoa'):l=22;x=13
+        else:
+            e=s[1]/28;l=32*e;x=8*e;t['b'][0]=round(46*e,2);n['b'][2]=round(t['b'][2]+58*e,2)
+        hs[0]=tinta(i,s[3],n['f'][0]=='1c1c1e',l,P,[round(x,2),round((alto-l)/2,2),round(l,2),round(l,2)]);feitas[i]=feitas.get(i,0)+1
+        return
+    if k in('atraso','e_atraso') and n['t']=='TE' and n['s'][0][0]=='Levar o carro na oficina':n['s'][0][0]='Levar o carro'
+    for c in hs:pilulas(c,P,k)
+    # a linha e a frase crescem se a pílula nova for mais larga
+    if nm in('Linha','Frase'):n['b'][2]=max(n['b'][2],*(c['b'][0]+c['b'][2] for c in hs))
+LEVAR=168
+for k,(v,P) in Tl.items():pilulas(v,P,k)
+print('pílulas',sorted(feitas.items()))
 def grupo(n):
     for c in n.get('h',[]):
         if n['t']=='GR' and 'b' in c:c['b'][0]=round(c['b'][0]-n['_a'][0],2);c['b'][1]=round(c['b'][1]-n['_a'][1],2)
@@ -184,6 +217,7 @@ def puro(n):
 def junta(n,P,raiz=True):
     s=''.join(junta(c,P,False) for c in n['h']) if n['t'] in('FR','IN','CO','GR') else vet(n,P)
     if 'ic' in n:s=f'<g data-ic="{n["ic"][0]}" transform="scale({n["ic"][1]:.4g})">{s}</g>'
+    if 'esc' in n:s=f'<g transform="scale({n["esc"]:.4g})">{s}</g>'
     if n.get('o'):s=f'<g opacity="{n["o"]}">{s}</g>'
     if raiz:return s
     x,y=n['b'][:2];m=n.get('m')
