@@ -26,7 +26,7 @@ if(!x)return;const n=document.createElement('span');n.innerHTML=x;h.append(n);if
 // reserva a altura do texto mais longo, pro celular não mudar de tamanho a cada aba
 function reserva(){const p=$('vp'),c=CARDS[qual]?.[2];p.style.minHeight='';if(!vm.open||!c)return;const s=document.createElement('span');s.style.visibility='hidden';p.hidden=false;p.append(s);let a=0;for(const v of c){s.textContent=v[3];a=Math.max(a,s.offsetHeight)}s.remove();p.style.minHeight=a+'px'}
 function fala(t){const p=$('vp');p.hidden=!t;trocaTexto(p,t)}
-function modelo(i,dir){const[,c,t,se]=MODS[i];$('ncat').textContent=c+' · sincronizada';
+function modelo(i,dir){const[,,t,se]=MODS[i];
 for(const o of [...vt.children]){if(parado())o.remove();else o.animate([{},{opacity:0,transform:`translateY(${-dir*22}px)`}],{duration:200,easing:'ease-in',fill:'forwards'}).onfinish=()=>o.remove()}
 const n=document.createElement('div');n.className='nt';n.innerHTML=`<div class="ti">${duo(mbs[i].querySelector('.dt').dataset.ic)}<b${t.length>20?' class="mn"':''}>${t}</b></div>`+se.map(bloco).join('');vt.append(n);
 if(!parado()){n.querySelector('.ti svg').animate([{opacity:0,transform:'scale(.4) rotate(-25deg)'},{opacity:1,transform:'none'}],{duration:560,delay:150,easing:MB,fill:'backwards'});[n.querySelector('.ti b'),...[...n.children].slice(1)].forEach((e,j)=>e.animate([{opacity:0,transform:`translateY(${dir*28}px)`},{opacity:1,transform:'none'}],{duration:560,delay:180+j*55,easing:MB,fill:'backwards'}))}}

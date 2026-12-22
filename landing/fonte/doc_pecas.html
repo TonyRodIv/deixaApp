@@ -12,12 +12,12 @@ Botão que não tem o que mostrar leva data-diz, um aviso curto do que ele faz n
 <div class="fil" data-um role="group" aria-label="Filtrar notas"><button aria-pressed="true"><span>Todas</span></button><button aria-pressed="false"><span>Fixadas</span></button><button aria-pressed="false"><span>Projetos</span></button><button aria-pressed="false"><span>Ideias</span></button></div>
 === busca | Busca
 <label class="bus">{i:search}<input type="search" autocomplete="off" placeholder="Buscar notas e lembretes" aria-label="Buscar notas e lembretes"></label>
-=== barra | Barra inferior
-<div class="lin sep"><button class="rdo" data-diz="Abre o calendário" aria-label="Calendário">{i:calendar-days}</button><button class="mais" data-diz="Cria lembrete na agenda e nota nas notas" aria-label="Criar">{i:plus}</button><button class="rdo eu" data-diz="Abre o perfil" aria-label="Perfil"><img src="{foto}" alt="" loading="lazy"></button></div>
+=== barra | Barra de baixo · toque no botão da esquerda pra sair do Início
+<div class="lin sep bar" data-n="0"><button class="rdo" data-roda><span>{i:calendar-days}<i class="so-l">Calendário</i></span><span hidden>{i:home}<i class="so-l">Voltar pro Início</i></span></button><button class="mais" data-diz="Cria lembrete na agenda e nota nas notas" aria-label="Criar">{i:plus}</button><button class="rdo eu" data-diz="Abre o perfil" aria-label="Perfil"><img src="{foto}" alt="" loading="lazy"></button></div>
 === cabecalho-data | Cabeçalho com data · sempre sobre noir
 <div class="noir baixo"><div class="data"><b>Sáb</b>{d:praia}<span>19 de dezembro<br>2026</span></div></div>
 === pilulas | Pílulas do resumo · sempre sobre noir
-<div class="noir pils">{eu}<span class="pl">{d:checklist}7 lembretes</span><span class="pl laranja">{d:hora}14:00</span></div>
+<div class="noir pils">{eu}<span class="pl">{d:lembrete}7 lembretes</span><span class="pl laranja">{d:hora}14:00</span></div>
 === item-agenda | Item da agenda
 <div class="ita"><span>14:00</span>{d:pessoal}<b>Revisar notas da semana</b><button class="cx" role="checkbox" aria-checked="false" aria-label="Concluir: Revisar notas da semana">{i:check}</button></div>
 === cards | Cards de nota · capa e ícone
@@ -45,7 +45,7 @@ Botão que não tem o que mostrar leva data-diz, um aviso curto do que ele faz n
 === me-lembrar | Me lembrar · toque no botão pra ver os três estados
 <div class="rd mel" data-n="1"><p class="rec">Ligar pra Ana<span class="qd"> <mark class="azul">amanhã</mark> <mark class="laranja">9h</mark></span></p><button data-roda><span hidden>{i:bell-plus}Me lembrar</span><span>{i:bell-plus}Amanhã, 9h?</span><span hidden>{i:bell-ring}Amanhã, 9h</span></button></div>
 === cabecalho-nota | Cabeçalho da nota · toque na nuvem pra ver os três estados
-<div class="lin sep"><button class="q48" data-diz="Volta pra lista de notas" aria-label="Voltar">{i:arrow-left}</button><div class="rd sinc" data-n="0"><button data-roda><span>{i:cloud-check}Ideias · sincronizada</span><span hidden>{i:cloud-upload}Ideias · sincronizando…</span><span hidden>{i:cloud-off}Ideias · só neste aparelho</span></button></div><div class="gc par" role="group" aria-label="Nota"><button class="fixa" data-liga aria-pressed="true" aria-label="Fixar">{i:pin}</button><button data-diz="Abre mais opções da nota" aria-label="Mais opções">{i:ellipsis}</button></div></div>
+<div class="lin sep"><button class="q48" data-diz="Volta pra lista de notas" aria-label="Voltar">{i:arrow-left}</button><div class="rd sinc" data-n="0"><button data-roda><span>{i:cloud-check}Sincronizado</span><span hidden>{i:cloud-upload}Sincronizando</span><span hidden>{i:cloud-off}Só neste aparelho</span></button></div><div class="gc par" role="group" aria-label="Nota"><button class="fixa" data-liga aria-pressed="true" aria-label="Fixar">{i:pin}</button><button data-diz="Abre mais opções da nota" aria-label="Mais opções">{i:ellipsis}</button></div></div>
 === menu-selecao | Menu de seleção · aparece sobre o texto marcado
 <div class="sel"><div class="msel" role="group" aria-label="Texto marcado"><button data-marca="ne" aria-pressed="false" aria-label="Negrito">{i:bold}</button><button data-marca="it" aria-pressed="false" aria-label="Itálico">{i:italic}</button><button data-marca="lk" aria-pressed="false" aria-label="Link">{i:link}</button><button data-copia aria-label="Copiar">{i:copy}</button><button data-diz="Apaga o trecho marcado" aria-label="Excluir">{i:trash}</button><button data-diz="Abre a barra de formatos" aria-label="Mais formatos">Aa</button></div><p class="b-tx">Ir de carro na <span class="mk">sexta cedo</span>, antes do trânsito.</p></div>
 === callout | Bloco · Callout

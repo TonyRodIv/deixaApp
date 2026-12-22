@@ -169,6 +169,21 @@ def pilulas(n,P,k):
     # a linha e a frase crescem se a pílula nova for mais larga
     if nm in('Linha','Frase'):n['b'][2]=max(n['b'][2],*(c['b'][0]+c['b'][2] for c in hs))
 LEVAR=168
+# barra de baixo: fora do Início, o botão da esquerda é a casinha, neutro. No topo da nota, só ícone e "Sincronizado"
+CASA=re.findall(r'<path d="([^"]+)"',open('icones/home.svg').read())
+def dentro(n,nome):
+    if n.get('n')==nome:yield n
+    for c in n.get('h',[]):yield from dentro(c,nome)
+for k in('calendario','e_calendario'):
+    v,P=Tl[k];b,=dentro(v,'Botão · Calendário');c='f5f5f5' if k[0]=='e' else '111111';h=[]
+    for d in CASA:P.append(d);h.append({'t':'VE','b':[0,0,24,24],'l':[c,2,[len(P)-1],'R']})
+    b.update(n='Botão · Início',f=['1c1c1e' if k[0]=='e' else 'f2f2f0'],r=[18]*4,h=[{'t':'FR','n':'Lucide · home','b':[14,14,20,20],'esc':20/24,'h':h}])
+SINC=88
+for k in('capa','e_capa','foto','e_foto'):
+    for s in dentro(Tl[k][0],'Nota/Sincronia'):
+        t=s['h'][1];assert 'sincronizada' in t['s'][0][0];t['s'][0][0]='Sincronizado';t['b'][2]=SINC;s['b'][2]=24+SINC
+        if 'foto' in k:s['b'][0]=(440-s['b'][2])/2
+    for p in dentro(Tl[k][0],'Pílula · Sincronia'):p['b'][2]=38+SINC;p['b'][0]=(440-p['b'][2])/2
 for k,(v,P) in Tl.items():pilulas(v,P,k)
 print('pílulas',sorted(feitas.items()))
 def grupo(n):
