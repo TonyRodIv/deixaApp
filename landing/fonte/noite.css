@@ -11,6 +11,7 @@
 .noite .sai.dia,.noite .sai.dia .palco{background:#17171a}.noite .sai .lado{color:#fff}.noite .lado p{color:#aeaeb2}
 .noite .bento{background:#17171a}.noite .k{background:#242428}.noite .k p{color:#aeaeb2}
 .noite .k.esc{background:#0c0c0c}.noite .k.lar{background:#6b3f00;color:#ffe6c2}.noite .k.azu{background:#00336b;color:#cfe4ff}.noite .k.cre{background:#3d2600;color:#ffce8a}.noite .k.ros{background:#5f1610;color:#ffdad7}.noite .k.ver{background:#0f4a22;color:#d0f0d8}.noite .k.men2{background:#005450;color:#b0eeeb}.noite .k.rox{background:#4a225d;color:#e6c9f5}.noite .k:is(.lar,.azu,.cre,.ros,.ver,.men2,.rox) p{color:inherit}
+.noite .mo button{background:#323237}.noite .mo button:hover{background:#3d3d43}
 .noite .duv{background:#1d1d20}.noite .duv dl>div{border-color:#3a3a3e}.noite .duv dd,.noite .duv dt svg{color:#aeaeb2}.noite .duv dt button:hover svg{color:#fff}
 .noite .fim{background:#3d2600;color:#ffce8a}.noite .fim .sub{color:#e8c391}.noite .campo{background:#0c0c0c;color:#fff}.noite .campo:focus-within{outline-color:#ffce8a}.noite .campo input::placeholder{color:#8e8e93}
 .noite .resp .pil{background:#ffce8a;color:#6b3f00}.noite .resp .pil.az{background:#8ac2ff;color:#00336b}.noite .resp .pil.ve{background:#a4e5b2;color:#0f4a22}.noite .fim .bt{background:#fff;color:#111}
