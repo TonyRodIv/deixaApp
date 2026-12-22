@@ -12,7 +12,7 @@ slug=lambda t:re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFD',t.lower()).en
 # ---- o que não vai pro público. Uma frase com um destes termos sai; se for a primeira do item, sai o item
 INTERNO=re.compile(r'Figma|protótipo|página Fluxo|provisóri|_segundaCor|\b[\w/-]+\.(?:dart|py|md|json)\b|\b(?:docs|app|landing)/')
 TROCAS=[(' (Corner smoothing no Figma)',''),('TUDO MAIÚSCULO','tudo em maiúsculas'),('Onde acontece no Fluxo','Onde acontece'),(', em `gestoDe`, no `icone_vivo.dart`',''),('têm nome em `app/lib/base/movimento.dart`','têm nome'),
- ('Proposta. Quando','Quando'),(' Os quatro últimos são novos.',''),(', como em todo app de iPhone',''),(', como uma cortina ao contrário',''),('o Modo Pouca Energia do iPhone','o modo de pouca energia do celular'),('o ajuste do iPhone','o ajuste do celular'),('Veja Widgets, abaixo','Veja Widgets, logo abaixo'),(' Os estados estão logo abaixo.','')]
+ ('Proposta. Quando','Quando'),(' Os quatro últimos são novos.',''),(', como em todo app de iPhone',''),(', como uma cortina ao contrário',''),('o ajuste do iPhone','o ajuste do celular'),('Veja Widgets, abaixo','Veja Widgets, logo abaixo'),(' Os estados estão logo abaixo.','')]
 OMITE={'Ainda falta definir','Ícones','Ícones/Como criar um novo','Componentes','Estados da nota'}
 fora={}
 def publica(t):
