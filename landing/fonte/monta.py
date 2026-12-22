@@ -97,10 +97,10 @@ a=h.index('id="duvidas"');b=h.index('</section>',a);MAIS=Li('plus');q=[0]
 def dv(m):
     q[0]+=1;return f'<dt><button aria-expanded="false" aria-controls="dv{q[0]}">{m[1]}{MAIS}</button></dt><dd id="dv{q[0]}"><p>{m[2]}</p></dd>'
 h=h[:a]+re.sub(r'<dt>(.*?)</dt><dd>(.*?)</dd>',dv,h[a:b])+h[b:];print('dúvidas',q[0])
-tr('</style></head>',open('noite.css').read()+open('rolagem.css').read()+open('formas.css').read()+'</style><script>try{if(localStorage.getItem("deixa-tema")==="noite")document.documentElement.classList.add("noite")}catch(e){}</script></head>')
+tr('</style></head>',open('noite.css').read()+open('rolagem.css').read()+open('formas.css').read()+open('rotulos.css').read()+'</style><script>try{if(localStorage.getItem("deixa-tema")==="noite")document.documentElement.classList.add("noite")}catch(e){}</script></head>')
 a=h.index('<button',h.index('class="ac"'));LUA=Li('moon').replace('<svg','<svg class="lu"',1)+Li('sun').replace('<svg','<svg class="so"',1);b=h.index('</button>',h.index('id="roda"'))+9
 h=h[:b]+'<button class="roda lua" id="lua" aria-label="Usar modo noturno" title="Usar modo noturno">'+LUA+'</button>'+h[b:]
 tr("if(cor!==nav._c){","cor=cf(cor);if(cor!==nav._c){");tr("const es=cor==='#0c0c0c';","const es=escuraCor(cor);")
 a=h.index('<div class="ac"');h=h[:a]+'<button class="men" id="men" aria-label="Abrir menu" aria-expanded="false" aria-controls="ac"><i></i><i></i></button>'+h[a:].replace('<div class="ac"','<div class="ac" id="ac"',1)
-i=h.index('abre();document.fonts');h=h[:i]+open('noite.js').read()+open('rolagem.js').read()+h[i:]
+i=h.index('abre();document.fonts');h=h[:i]+open('noite.js').read()+open('rolagem.js').read()+open('rotulos.js').read()+h[i:]
 open('secoes.html' if SEC else '../site/index.html','w').write(h)

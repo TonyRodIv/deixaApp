@@ -38,7 +38,7 @@ São cinco partes, nesta ordem.
 
 A barra do topo tem a marca, o botão que roda a página sozinha e o botão de tema. O Em breve da barra está fora por enquanto: pra voltar, ponha `<a class="bt nb" id="nb" href="#fim"><span>Em breve</span></a>` depois do botão `id="roda"`, no fim da `div` `ac` de `fonte/viva.html`. O estilo e o script dele continuam lá.
 
-No celular, esses botões ficam no menu. Ao tocar nele, a marca sai da barra e os botões entram na mesma linha. O X, um toque fora ou a rolagem fecham.
+No celular, esses botões ficam no menu. Ao tocar nele, a marca sai da barra e os botões entram na mesma linha. O X, um toque fora ou a rolagem fecham. No modo automático, o menu mostra o nome do botão e se fecha sozinho.
 
 ## Cores nos dois temas
 
@@ -94,7 +94,10 @@ Nada se mexe fora da vista: cada cartão só anima quando está na tela, e tudo 
 | Widgets | Trocam a cada 3,4 s. Os que ficam deslizam, os outros se dissolvem |
 | Topo do app | Sete situações, uma a cada 2,4 s |
 | Troca de tema | O tema novo abre em círculo a partir do botão, em 0,62 s |
-| Rodar sozinha | Desce a página inteira, com parada em cada fileira, nas dúvidas e no final |
+| Modo automático | Desce a página inteira, com parada em cada fileira, nas dúvidas e no final |
+| Nome do modo automático | Ao tocar, o botão abre, mostra o nome por 2,4 s e volta a ser só o ícone. No computador, isso também acontece uma vez, 1 s depois da abertura |
+| Rever animação | O nome aparece depois de 6 s parado na abertura, ou meio segundo depois de voltar pra ela |
+| Barra do navegador | Acompanha a cor da barra do topo em cada parte, pelo `theme-color` |
 
 Texto que muda (modal e resposta do final) usa `trocaTexto`, em `fonte/modal.js`. O ícone de rodar e o destaque das abas usam a mola `--salta`, em `fonte/formas.css`. A ideia veio do [Fluid UI](https://fluidui.willradoux.com/pt/), que é em React, refeita aqui sem dependência.
 

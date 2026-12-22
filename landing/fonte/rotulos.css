@@ -1,0 +1,9 @@
+/* botões redondos que abrem, mostram o nome e voltam a ser só o ícone */
+.exp{display:flex;align-items:center;justify-content:flex-start;overflow:hidden;white-space:nowrap}
+.exp svg{flex:none;margin-left:calc((44px - var(--i))/2)}.roda.exp{--i:18px}.de-novo.exp{--i:20px}
+.exp span{padding:0 18px 0 8px;font-size:15px;font-weight:600;line-height:1;opacity:0;transform:translateX(10px);transition:opacity .15s,transform .5s var(--mola)}
+.exp.ab{width:var(--l)}.exp.ab span{opacity:1;transform:none;transition:opacity .3s .12s,transform .5s var(--mola) .06s}
+.roda.exp{transition:width .55s var(--mola),background-color .2s}
+.de-novo.exp{transition:width .55s var(--mola),opacity .4s,color .2s,background-color .2s,visibility 0s .4s}.de-novo.exp.v{transition-delay:0s}.de-novo.exp.ab{color:#fff;background:#1c1c1e}
+@media(max-width:899px){nav .ac .roda.exp{transition:width .55s var(--mola),opacity .2s,transform .5s var(--mola)}nav .ac .roda.exp.ab{width:var(--l)}}
+@media(prefers-reduced-motion:reduce){html:not(.anima) .exp,html:not(.anima) .exp span{transition:none}}
