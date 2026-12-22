@@ -25,8 +25,8 @@ Se editar o `index.html` direto, a próxima geração apaga a mudança. Escolha 
 
 `python monta_doc.py` escreve `../site/docs/`. Rode quando mudar `docs/design.md`, `docs/tokens.json` ou um ícone.
 
-- `doc.md` é o índice: a ordem das 9 seções, os cartões e onde entra cada exemplo. `## Título <- Nome` puxa o texto de "Nome" em `docs/design.md`, e `<- landing: Nome` puxa do README da landing. O texto não é copiado: vem de lá na hora.
-- `doc_pecas.html` tem os exemplos do app, como botões, campos e blocos. `@dois nome` mostra no claro e no noturno.
+- `doc.md` é o índice: a ordem das 8 seções, os cartões e onde entra cada exemplo. `## Título <- Nome` puxa o texto de "Nome" em `docs/design.md`, e `<- landing: Nome` puxa do README da landing. O texto não é copiado: vem de lá na hora.
+- `doc_pecas.html` tem os exemplos do app, como botões, campos e blocos. `@dois nome` mostra no claro e no noturno. Todo botão faz alguma coisa: funciona, ou leva `data-diz` com um aviso curto do que ele faz no app.
 - `doc.html`, `doc.css` e `doc.js` são a página. A fonte, o tema, os ícones e a barra de rolagem são os mesmos da landing.
 - `doc_icones.json` tem as palavras e o gesto de cada ícone. `padroes/` tem os fundos do cabeçalho.
 

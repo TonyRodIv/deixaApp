@@ -12,7 +12,7 @@ slug=lambda t:re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFD',t.lower()).en
 # ---- o que não vai pro público. Uma frase com um destes termos sai; se for a primeira do item, sai o item
 INTERNO=re.compile(r'Figma|protótipo|página Fluxo|provisóri|_segundaCor|\b[\w/-]+\.(?:dart|py|md|json)\b|\b(?:docs|app|landing)/')
 TROCAS=[(' (Corner smoothing no Figma)',''),('TUDO MAIÚSCULO','tudo em maiúsculas'),('Onde acontece no Fluxo','Onde acontece'),(', em `gestoDe`, no `icone_vivo.dart`',''),('têm nome em `app/lib/base/movimento.dart`','têm nome'),
- ('Proposta. Quando','Quando'),(' Os quatro últimos são novos.',''),(', como em todo app de iPhone',''),(', como uma cortina ao contrário',''),('o Modo Pouca Energia do iPhone','o modo de pouca energia do celular'),('o ajuste do iPhone','o ajuste do celular'),('Veja Widgets, abaixo','Veja Widgets, logo abaixo')]
+ ('Proposta. Quando','Quando'),(' Os quatro últimos são novos.',''),(', como em todo app de iPhone',''),(', como uma cortina ao contrário',''),('o Modo Pouca Energia do iPhone','o modo de pouca energia do celular'),('o ajuste do iPhone','o ajuste do celular'),('Veja Widgets, abaixo','Veja Widgets, logo abaixo'),(' Os estados estão logo abaixo.','')]
 OMITE={'Ainda falta definir','Ícones','Ícones/Como criar um novo','Componentes','Estados da nota'}
 fora={}
 def publica(t):
@@ -68,6 +68,7 @@ def puxa(nome):
 def hexa(h):return f'<button class="hx" data-cor="{h.lower()}" style="--s:{h.lower()}"><i></i>{h.lower()}</button>'
 def linha(t):
     t=E(t,quote=False);t=re.sub(r'`([^`]+)`',r'<code>\1</code>',t);t=re.sub(r'\*\*([^*]+)\*\*',r'<b>\1</b>',t)
+    t=re.sub(r'\b\w{24,}\b',lambda m:re.sub(r'(?<=[a-z])(?=[A-Z])','<wbr>',m[0]),t)  # nome comprido de código pode quebrar
     return re.sub(r'#[0-9A-Fa-f]{6}\b',lambda m:hexa(m[0]),t)
 def tabela(L,classe=''):
     c,*ls=L
@@ -98,25 +99,22 @@ CLIMA=re.sub(r'<svg','<svg class="clima" aria-hidden="true"',open('padroes/clima
 # ---- exemplares
 def dias():
     cel=''.join(f'<button data-d="{n}" aria-label="{n} de dezembro"'+(' disabled' if n<19 else '')+(' class="hj"' if n==19 else '')+f' aria-pressed="{"true" if n==20 else "false"}"'+(' style="grid-column:3"' if n==1 else '')+f'>{n}</button>' for n in range(1,32))
-    return f'<div class="mes"><b>dezembro de 2026</b><span class="gc par"><button aria-label="Mês anterior">{svg("chevron-left")}</button><button aria-label="Próximo mês">{svg("chevron-right")}</button></span></div><div class="sem" aria-hidden="true">'+''.join(f'<span>{x}</span>' for x in 'dom seg ter qua qui sex sáb'.split())+f'</div><div class="dias" role="group" aria-label="Dias de dezembro">{cel}</div>'
+    return f'<div class="mes"><b>dezembro de 2026</b><span class="gc par"><button data-mes="-1" disabled aria-label="Mês anterior">{svg("chevron-left")}</button><button data-mes="1" aria-label="Próximo mês">{svg("chevron-right")}</button></span></div><div class="sem" aria-hidden="true">'+''.join(f'<span>{x}</span>' for x in 'dom seg ter qua qui sex sáb'.split())+f'</div><div class="dias" role="group" aria-label="Dias de dezembro">{cel}</div>'
 def hora():return f'<div data-hora><div class="pas"><button data-passo="-15" aria-label="15 minutos antes">{svg("minus")}</button><output>09:00</output><button data-passo="15" aria-label="15 minutos depois">{svg("plus")}</button></div><div class="gc" data-um role="group" aria-label="Atalhos de hora">'+''.join(f'<button aria-pressed="{"true" if i==0 else "false"}">{h}</button>' for i,h in enumerate('09:00 14:00 18:00 20:00'.split()))+'</div></div>'
-def campos(ab):
-    at='<div class="gc" data-um role="group" aria-label="Atalhos de dia">'+''.join(f'<button data-vai="{n}" aria-pressed="{"true" if n==20 else "false"}">{t}</button>' for t,n in(('Hoje',19),('Amanhã',20),('Segunda',21),('Em 7 dias',26)))+'</div>'
-    dentro={'dia':f'<div class="ab-in" data-dia>{at}{dias()}</div>','hora':f'<div class="ab-in">{hora()}</div>'}
-    L=[('dia','calendar','Dia','Amanhã'),('hora','clock','Hora','09:00'),('','bell','Avisar','10 min antes'),('','repeat','Repetir','Nunca'),('','map-pin','Local','Nenhum'),('','file','Nota ligada','Nenhuma')]
-    return '<div class="cps">'+''.join(f'<div class="cp{" ab" if k and k==ab else ""}"><button'+(f' aria-expanded="{"true" if k==ab else "false"}"' if k else '')+f'>{svg(i)}<b>{r}</b><span'+(' class="nd"' if v[:2] in('Nu','Ne') else '')+f'>{v}</span>{svg("chevron-down")}</button>'+(f'<div class="ab-fora">{dentro[k]}</div>' if k else '')+'</div>' for k,i,r,v in L)+'</div>'
-def teclado():
-    t=lambda x,c='':f'<i{c and f" class={c}"}>{x}</i>'
-    fs=[''.join(map(t,'qwertyuiop')),''.join(map(t,'asdfghjkl')),t(svg('arrow-big-up'),'l1')+''.join(map(t,'zxcvbnm'))+t(svg('delete'),'l1'),t('123','l2')+t('','l3')+t(svg('corner-down-left'),'l2')]
-    return '<div class="tec" role="img" aria-label="Teclado em português">'+''.join(f'<div>{f}</div>' for f in fs)+f'<div class="fim-t">{svg("smile")}{svg("mic")}</div></div>'
+def campos():
+    grupo=lambda L,q,x='':'<div class="gc" data-um role="group" aria-label="'+q+'">'+''.join(f'<button{x and f" {x}={n!r}"} aria-pressed="{"true" if i==1 else "false"}">{t}</button>' for i,(t,n) in enumerate(L))+'</div>'
+    so=lambda q,*T:f'<div class="ab-in" data-vale>{grupo([(t,0) for t in T],q)}</div>'
+    dentro={'Dia':'<div class="ab-in" data-dia>'+grupo((('Hoje',19),('Amanhã',20),('Segunda',21),('Em 7 dias',26)),'Atalhos de dia','data-vai')+dias()+'</div>','Hora':f'<div class="ab-in">{hora()}</div>','Avisar':so('Avisar','Na hora','10 min','1 hora','1 dia'),'Repetir':so('Repetir','Nunca','Todo dia','Dias úteis').replace('"false">Nunca','"true">Nunca').replace('"true">Todo','"false">Todo')}
+    L=[('calendar','Dia','Amanhã'),('clock','Hora','09:00'),('bell','Avisar','10 min'),('repeat','Repetir','Nunca'),('map-pin','Local','Nenhum'),('file','Nota ligada','Nenhuma')]
+    DIZ={'Local':'Abre a escolha de local','Nota ligada':'Abre a escolha de nota'}
+    return '<div class="cps">'+''.join('<div class="cp"><button'+(' aria-expanded="false"' if r in dentro else f' data-diz="{DIZ[r]}"')+f'>{svg(i)}<b>{r}</b><span'+(' class="nd"' if v[:2] in('Nu','Ne') else '')+f'>{v}</span>{svg("chevron-down")}</button>'+(f'<div class="ab-fora">{dentro[r]}</div>' if r in dentro else '')+'</div>' for i,r,v in L)+'</div>'
 MODELO={}
 for b in re.split(r'^=== ',open('doc_pecas.html').read(),flags=re.M)[1:]:
     c,_,h=b.partition('\n');n,_,r=c.partition('|');MODELO[n.strip()]=(r.strip(),h.strip())
 def exemplar(n,modo='claro'):
-    foto,nome,tema=('../img/coruja.webp','Gabriel','Claro') if modo=='claro' else('../img/coelho.webp','Antony','Escuro')
-    h=MODELO[n][1].replace('{eu}',eu(foto,nome)).replace('{foto}',foto).replace('{nome}',nome).replace('{tema}',tema).replace('{pin}',PIN).replace('{d:praia}',CLIMA)
-    h=h.replace('{dias}',dias()).replace('{hora}',hora()).replace('{teclado}',teclado())
-    h=re.sub(r'\{campos:(\w*)\}',lambda m:campos(m[1]),h)
+    foto,nome=('../img/coruja.webp','Gabriel') if modo=='claro' else('../img/coelho.webp','Antony')
+    h=MODELO[n][1].replace('{eu}',eu(foto,nome)).replace('{foto}',foto).replace('{nome}',nome).replace('{pin}',PIN).replace('{d:praia}',CLIMA)
+    h=h.replace('{campos}',campos())
     return re.sub(r'\{([idp]):([\w-]+)\}',lambda m:{'i':svg,'d':d,'p':cheio}[m[1]](m[2]),h)
 eu=lambda foto,nome:f'<span class="pl eu"><img src="{foto}" alt="" loading="lazy">{nome}</span>'
 vistos=set()
@@ -137,9 +135,9 @@ def casos(_,L):
     assert Ns==list(T),'os casos do cabeçalho mudaram em design.md';return f'<div class="casos">{o}</div>'
 def padroes(_,__):
     ag=[('14:00','pessoal','Revisar notas da semana'),('15:30','projetos','Atualizar o briefing'),('17:00','ideias','Organizar ideias do projeto'),('18:30','agenda','Planejar a próxima semana'),('19:30','feedback','Enviar feedback do design'),('20:15','leitura','Ler 20 páginas antes de dormir'),('21:00','referencias','Separar fotos pro site')]
-    frase=topo('Sáb','19',CLIMA,['Boa tarde, @eu','Hoje são @7','O próximo é às @14']).replace('@7',f'<span class="pl">{svg("list-checks")}7 lembretes</span>').replace('@14',f'<span class="pl laranja">{svg("clock")}14:00</span>')
+    frase=topo('Sáb','19',CLIMA,['Boa tarde, @eu','Hoje são @7','O próximo é às @14']).replace('@7',f'<span class="pl">{d("checklist")}7 lembretes</span>').replace('@14',f'<span class="pl laranja">{d("hora")}14:00</span>')
     tela='<div class="tl-p claro"><i class="alca"></i><div class="tl-c"><b>Agenda de hoje</b><span class="gc alt"><i class="corre"></i><u>'+svg('list-checks')+'</u><u>'+svg('file-text')+f'</u></span></div><div class="bus">{svg("search")}<span>Buscar notas e lembretes</span></div>'+''.join(f'<div class="ita"><span>{h}</span>{d(i)}<b>{t}</b><i class="cx"></i></div>' for h,i,t in ag)+f'<div class="lin sep"><i class="rdo">{svg("calendar-days")}</i><i class="mais">{svg("plus")}</i><i class="rdo eu"><img src="../img/coruja.webp" alt="" loading="lazy"></i></div></div>'
-    return '<div class="pads">'+''.join(f'<figure><figcaption>{t}</figcaption><div class="u"><div class="noir so-p" style="--pad:url(padroes/{a}.svg)"></div></div><div class="u"><div class="noir tl" style="--pad:url(padroes/{a}.svg)" role="img" aria-label="Início com o padrão {t.lower()}"><div class="st"><b>9:41</b></div>{frase}{tela}</div></div></figure>' for t,a in(('Estrelas','estrelas'),('Geométrico','geometrico'),('Pontos','pontos')))+'</div>'
+    return '<div class="pads"><div class="pad-e" data-um role="group" aria-label="Padrão de fundo">'+''.join(f'<button data-pad="{a}" aria-pressed="{"true" if a=="estrelas" else "false"}"><span class="u"><span class="noir so-p" style="--pad:url(padroes/{a}.svg)"></span></span><b>{t}</b></button>' for t,a in(('Estrelas','estrelas'),('Geométrico','geometrico'),('Pontos','pontos')))+f'</div><div class="u"><div class="noir tl" id="pad-t" role="img" aria-label="Início com o padrão escolhido"><div class="st"><b>9:41</b></div>{frase}{tela}</div></div></div>'
 
 # ---- fundamentos
 def raios(_,__):
@@ -173,7 +171,7 @@ def paleta(_,__):
 # ---- ícones: biblioteca, teste, grade
 def biblioteca(_,__):
     b=lambda n,i:f'<button class="ic" data-n="{n}" data-t="{E(" ".join([n,i["nome"],i["exemplos"],i["gesto"]]))}">{par(n)}<b>{i["nome"]}</b><small>{tons(n)}</small>'+(f'<span>{i["exemplos"]}</span>' if i['exemplos'] else '')+(f'<em>{i["gesto"]}</em>' if i['gesto'] else '')+'</button>'
-    return f'<div class="acha"><label>{svg("search")}<input type="search" id="acha" autocomplete="off" placeholder="Buscar por nome ou palavra" aria-label="Buscar ícone por nome ou palavra"></label><button class="bt-d" id="todos">Animar os que aparecem</button><output id="conta" aria-live="polite">{len(DT)} ícones</output></div><div class="ics" id="ics">'+''.join(b(n,INFO[n]) for n in ORDEM)+'</div><p class="nada" id="nada" hidden>Nenhum ícone com essa palavra.</p>'
+    return f'<div class="acha"><label>{svg("search")}<input type="search" id="acha" autocomplete="off" placeholder="Buscar por nome ou palavra" aria-label="Buscar ícone por nome ou palavra"></label><button class="bt-d" id="todos">Animar os que aparecem</button><button class="gde" id="gde" aria-label="Aumentar os ícones">{svg("grid-2x2")}{svg("grid-3x3")}</button><output id="conta" class="so-l" aria-live="polite">{len(DT)} ícones</output></div><div class="ics" id="ics">'+''.join(b(n,INFO[n]) for n in ORDEM)+'</div><p class="nada" id="nada" hidden>Nenhum ícone com essa palavra.</p>'
 def testador(_,__):return '<div class="teste"><input id="frase" type="text" maxlength="60" autocomplete="off" aria-label="Escreva um lembrete pra ver o ícone" placeholder="Levar o gato no veterinário"><div id="saiu" aria-live="polite"></div></div><div class="sug" role="group" aria-label="Exemplos">'+''.join(f'<button>{x}</button>' for x in('Remédio do gato','Comprar panetone pro Natal','Ligar pra vó','Pagar o boleto','Regar as plantas','Revisar isso aí'))+'</div>'
 def grade(_,__):
     g='<g class="gr1">'+''.join(f'<path d="M{i} 0V24M0 {i}H24"/>' for i in range(0,25,2))+'</g><path class="gr2" d="M2 2H22V22H2Z"/>'
@@ -181,7 +179,6 @@ def grade(_,__):
 def camadas(_,__):
     s=d('agenda');ps=re.findall(r'<path[^>]*/>',s);a=s[:s.index('<path')];g=lambda c:a.replace('data-ic="agenda"','')+''.join(p for p in ps if c(p))+'</svg>'
     return '<div class="grade cam">'+''.join(f'<figure><div>{x}</div><figcaption>{t}</figcaption></figure>' for x,t in((g(lambda p:'c1' in p),'Base'),(g(lambda p:'c2' in p),'Apoio'),(g(lambda p:'class' not in p),'Detalhe'),(s,'As três juntas')))+'</div>'
-def cores_icones(_,__):return tabela([['Ícone','Nome','Tom no claro','Tom no noturno','Uso']]+[[par(n),i['nome'],*tons(n).split(' / '),i['uso']] for n,i in INFO.items() if 'uso' in i])
 def cores_landing(_,__):return tabela([['Onde','Claro','Noturno']]+[[k.replace('/',': '),v['claro'],v['noturno']] for k,v in LAND.items()],'tl2')
 
 # ---- movimento
@@ -219,7 +216,7 @@ def demos(_,__):
 def marca(_,__):
     f=lambda a,t,c='':f'<figure class="{c}"><figcaption>{t}</figcaption><img src="marca/{a}.svg" alt="{t}"></figure>'
     return '<div class="mrc">'+f('icone_do_app_claro','Ícone no claro')+f('icone_do_app_escuro','Ícone no escuro')+f('simbolo','Símbolo solto')+f('logo_no_claro','Logo no claro','lg1')+f('logo_no_escuro','Logo no escuro','lg1 esc')+'</div>'
-PECA={f.__name__:f for f in(dois,peca,casos,padroes,raios,cantos,familia,escala,paleta,biblioteca,testador,grade,camadas,cores_icones,cores_landing,movimento,demos,marca)}
+PECA={f.__name__:f for f in(dois,peca,casos,padroes,raios,cantos,familia,escala,paleta,biblioteca,testador,grade,camadas,cores_landing,movimento,demos,marca)}
 
 # ---- monta: # é seção, ## é cartão, ### é subtítulo dentro do cartão
 T=re.sub(r'<!--.*?-->','',open('doc.md').read(),flags=re.S).replace('@n_icones@',str(len(DT)))

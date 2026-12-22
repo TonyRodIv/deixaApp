@@ -12,23 +12,36 @@ let tAvi;const avisa=t=>{$('avi').textContent=t;$('avi').classList.add('v');clea
 // ícones: busca, movimento e teste de frase
 const lisa=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),NOMES=/*NOMES*/,ics=$$('.ic').map(b=>[b,lisa(b.dataset.t)]),mexe=(e,a=0)=>$$('.dt',e).forEach(g=>anima(g,a));
 $('acha').oninput=()=>{const q=lisa($('acha').value.trim());let n=0;for(const[b,t]of ics){b.hidden=!t.includes(q);n+=!b.hidden}$('conta').textContent=n===1?'1 ícone':n+' ícones';$('nada').hidden=n>0};
+// grade: 6 ou 4 por linha, e no celular 4 ou 2. A escolha fica guardada
+const poeG=g=>{$('ics').classList.toggle('maior',g);$('gde').classList.toggle('ab',g);$('gde').setAttribute('aria-label',g?'Diminuir os ícones':'Aumentar os ícones')};let gr=null;try{gr=localStorage.getItem('deixa-grade')}catch(e){}poeG(gr?gr==='1':innerWidth<900);
+$('gde').onclick=()=>{const g=!$('ics').classList.contains('maior');poeG(g);try{localStorage.setItem('deixa-grade',g?'1':'0')}catch(e){}};
 $('todos').onclick=()=>{let i=0;for(const[b]of ics){const r=b.getBoundingClientRect();if(!b.hidden&&r.bottom>0&&r.top<innerHeight)mexe(b,i++*40)}};
 addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest?.('.ic,.mods button,.grade figure,.fam>div,.casos figure');if(b&&!b.contains(e.relatedTarget))mexe(b)});
 const testa=()=>{const t=$('frase').value.trim()||$('frase').placeholder,n=iconeDo(t);if($('saiu').dataset.n===n)return;$('saiu').dataset.n=n;$('saiu').innerHTML=duo(n)+NOMES[n];mexe($('saiu'))};$('frase').oninput=testa;$$('.sug button').forEach(b=>b.onclick=()=>{$('frase').value=b.textContent;$('saiu').dataset.n='';testa()});testa();
 // exemplares: um ouvido só pra tudo que se toca
-const dois=n=>String(n).padStart(2,'0'),poeDia=(c,n)=>{$$('.dias button',c).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===n));$$('[data-vai]',c).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vai===n));const cp=c.closest('.cp');if(cp){cp.querySelector('span').textContent=({19:'Hoje',20:'Amanhã'})[n]||n+' de dezembro';abre(cp,false)}},
+const dois=n=>String(n).padStart(2,'0'),MES='janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'.split(' '),DEZ=2026*12+11,
+// c._m é o mês à vista e c._s o dia escolhido. Começa em dezembro de 2026, com hoje no dia 19
+poeMes=(c,t)=>{const a=t/12|0,m=t%12,[sm,sd]=c._s||[DEZ,20];c._m=t;c.querySelector('.mes b').textContent=MES[m]+' de '+a;c.querySelector('[data-mes]').disabled=t<=DEZ;const g=c.querySelector('.dias');g.setAttribute('aria-label','Dias de '+MES[m]);g.innerHTML=Array.from({length:new Date(a,m+1,0).getDate()},(_,i)=>{const n=i+1,h=t===DEZ;return`<button data-d="${n}" aria-label="${n} de ${MES[m]}"${h&&n<19?' disabled':''}${h&&n===19?' class="hj"':''} aria-pressed="${sm===t&&sd===n}"${i?'':` style="grid-column:${new Date(a,m,1).getDay()+1}"`}>${n}</button>`}).join('')},
+poeDia=(c,n,t)=>{c._s=[t,n];poeMes(c,t);$$('[data-vai]',c).forEach(b=>b.setAttribute('aria-pressed',t===DEZ&&+b.dataset.vai===n));const cp=c.closest('.cp');if(cp){cp.querySelector('span').textContent=t===DEZ&&{19:'Hoje',20:'Amanhã'}[n]||n+' de '+MES[t%12];abre(cp,false)}},
 poeHora=(c,h)=>{c.querySelector('output').textContent=h;$$('[data-um] button',c).forEach(b=>b.setAttribute('aria-pressed',b.textContent===h));const cp=c.closest('.cp');if(cp)cp.querySelector('span').textContent=h},
 abre=(cp,v)=>{for(const o of cp.parentNode.children){const a=o===cp&&v;o.classList.toggle('ab',a);o.firstElementChild.hasAttribute('aria-expanded')&&o.firstElementChild.setAttribute('aria-expanded',a)}};
 addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,c=b.parentNode;
 if(b.matches('.ic,.mods button'))mexe(b);
 if(D.cor)copia(D.cor,D.cor+' copiado');
-if('copia'in D)copia(c.querySelector('code').textContent,'Código copiado');
+if('copia'in D){const m=c.parentNode.querySelector('.mk');m?copia(m.textContent,'Trecho copiado'):copia(c.querySelector('code').textContent,'Código copiado')}
+if(D.diz)avisa(D.diz);
+if(D.marca)b.setAttribute('aria-pressed',b.closest('.sel').querySelector('.mk').classList.toggle(D.marca));
+if('roda'in D){const L=[...b.children],i=(L.findIndex(x=>!x.hidden)+1)%L.length;L.forEach((x,j)=>x.hidden=j!==i);c.dataset.n=i}
+if(D.pad)$('pad-t').style.setProperty('--pad',`url(padroes/${D.pad}.svg)`);
+if('barra'in D){const e=b.closest('.edt'),v=e.classList.toggle('ab');e.querySelector(v?'.fecha':'.ed-c button').focus({preventScroll:true})}
+if(D.bloco){const e=b.closest('.blo');$$('[data-bloco]',e).forEach(o=>o.setAttribute('aria-pressed',o===b));[...e.querySelector('.blv').children].forEach((x,i)=>x.hidden=i!=D.bloco)}
 if('liga'in D)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
-if(b.role==='checkbox'||b.getAttribute('role')==='checkbox')b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');
+if(/checkbox|switch/.test(b.getAttribute('role')))b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');
 if(b.hasAttribute('aria-expanded')&&c.matches('.cp'))abre(c,!c.classList.contains('ab'));
-if(D.d||D.vai)poeDia(b.closest('[data-dia]'),+(D.d||D.vai));
+if(D.mes){const x=b.closest('[data-dia]');poeMes(x,(x._m||DEZ)+ +D.mes)}
+if(D.d||D.vai){const x=b.closest('[data-dia]');poeDia(x,+(D.d||D.vai),D.vai?DEZ:x._m||DEZ)}
 else if(D.passo){const h=b.closest('[data-hora]'),[x,y]=h.querySelector('output').textContent.split(':').map(Number),m=(x*60+y+ +D.passo+1440)%1440;poeHora(h,dois(m/60|0)+':'+dois(m%60))}
-else if('um'in c.dataset){const h=b.closest('[data-hora]');if(h)poeHora(h,b.textContent);else for(const o of c.querySelectorAll('button'))o.setAttribute('aria-pressed',o===b)}
+else if('um'in c.dataset){const h=b.closest('[data-hora]');if(b.closest('[data-vale]')){const x=b.closest('.cp');x.querySelector('span').textContent=b.textContent;x.querySelector('span').classList.toggle('nd',b.textContent==='Nunca');abre(x,false)}if(h)poeHora(h,b.textContent);else for(const o of c.querySelectorAll('button'))o.setAttribute('aria-pressed',o===b)}
 if(b.matches('.ver'))mostra(b);if(D.demo)DEMO[D.demo](b)});
 // movimento: os tempos e as curvas de verdade
 const CURVAS=/*CURVAS*/,[MOLA,MOLA_MS]=/*MOLA*/,vai=(e,k,d,z,a=0)=>parado()?null:e.animate(k,{duration:d,easing:z,delay:a,fill:'backwards'}),espera=t=>new Promise(r=>setTimeout(r,parado()?0:t));

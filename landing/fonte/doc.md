@@ -12,10 +12,6 @@ O que é o Deixa, quais telas existem e as regras que valem pra tudo.
 
 ## Widgets <- Widgets
 
-## Criar lembrete <- Criar lembrete
-
-## Prioridade do cabeçalho <- Prioridade do cabeçalho do Início
-
 ## Cores por tema <- Cores por tema
 
 Toque num código pra copiar.
@@ -51,12 +47,6 @@ Botão/Rótulo | Salvar alterações | Botão, chip e pílula pequena
 Apoio/Texto | Avisa quando você chegar | Legenda e detalhe
 Apoio/Mínimo | Hoje · 16:40 | Data em card e dia da semana. Menor que isso, não
 
-### Google Sans Code
-
-@peca codigo-solto
-
-Só no bloco de código da nota. Estilo Código/Bloco, 14.
-
 ### Regras <- Tipografia
 
 ## Paleta
@@ -71,15 +61,15 @@ Quando usar cada família e como desenhar um duotone novo no mesmo padrão. São
 
 ## Biblioteca
 
-Passe o mouse, toque ou use o Enter pra ver o movimento. A cor da esquerda é a do claro e a da direita, a do noturno.
+Passe o mouse, toque ou use o Enter pra ver o movimento. A cor da esquerda é a do claro e a da direita, a do noturno. O botão da grade aumenta os ícones.
 
 @biblioteca
 
-## Teste uma frase
+## Como o app escolhe
 
 @testador
 
-## Como o app escolhe <- Ícones/Como o app escolhe
+<- Ícones/Como o app escolhe
 
 - Não importa acento nem letra maiúscula.
 - O mais específico vence: "Remédio do gato" fica com Remédio.
@@ -93,36 +83,30 @@ Passe o mouse, toque ou use o Enter pra ver o movimento. A cor da esquerda é a 
 
 | Família | Use em | Não use em |
 | --- | --- | --- |
-| Lucide | Botão, input, pílula e nuvem de sincronia. Sempre o desenho oficial do Lucide, traço 2. À mão, só o duotone | Categoria, informação ou card |
+| Lucide | Botão, input e nuvem de sincronia. Sempre o desenho oficial do Lucide, traço 2. À mão, só o duotone | Pílula, categoria, informação ou card |
 | Preenchido | Concluir, Editar e Excluir no lembrete aberto. 26, forma cheia | Qualquer outro botão |
-| Duotone | Categoria, dado do lembrete, card, modelo, vínculo e callout | Dentro de botão, input ou pílula. Sobre foto de capa |
+| Duotone | Categoria, dado do lembrete, pílula, card, modelo, vínculo e callout. Na pílula, usa a cor do texto dela | Dentro de botão ou input. Sobre foto de capa |
 
 @peca familias
 
-## Grade e formas-chave
+## Como desenhar um novo
 
 @grade
 
-- Quadro 24×24, inspirado na lógica do Keyline Icons. O desenho é nosso, feito à mão.
-- A linha tracejada é a área útil de 20×20. Sobra pequena só pra corrigir o peso óptico.
-- Escolha uma forma-chave antes de desenhar. Canto da base: 3,4.
+- A linha tracejada é a área útil. Sobra pequena só pra corrigir o peso óptico.
+- O desenho é nosso, feito à mão, inspirado na lógica do Keyline Icons. Canto da base: 3,4.
 
-## Três camadas <- Ícones/Camadas
+### Três camadas <- Ícones/Camadas
 
 @camadas
 
 - A profundidade vem da opacidade, que fica na camada e segue a variável `icone/opacidade`.
 - Pontas e junções arredondadas. Pequenas correções ópticas são bem-vindas, contorno preto não.
+- O noturno sobe um tom, só pra manter o contraste. Lembrete é a exceção: a Base vai a 50%, porque amarelo some no branco.
 
-## Ao desenhar <- Ícones/Regras
+### Regras <- Ícones/Regras
 
-## Cores no claro e no noturno
-
-A diferença é leve de propósito: o noturno sobe um tom, só pra manter o contraste. A exceção é Lembrete, com Base a 50% porque amarelo some no branco.
-
-@cores_icones
-
-## Como criar um novo
+### Passo a passo
 
 1. Veja se um dos que existem já resolve.
 2. Escolha a forma-chave e desenhe a Base.
@@ -131,17 +115,13 @@ A diferença é leve de propósito: o noturno sobe um tom, só pra manter o cont
 5. Nomeie as camadas Base, Apoio e Detalhe. O componente se chama Duotone/Nome.
 6. Teste em 24 px, nos dois temas, ao lado dos outros. Se ficar mais pesado que os vizinhos, tire uma parte.
 
-## Pin e alça do painel
-
-@peca pins
-
 # Componentes
 
-Como as peças se comportam. As de lembrete e de nota têm seção própria, logo abaixo. Boa parte dos exemplos funciona, pode tocar.
+Como as peças se comportam. As de lembrete e de nota têm seção própria. Pode tocar: cada botão funciona ou diz o que faz no app.
 
 ## Grupo conectado <- Grupo conectado
 
-@dois tres-botoes avisar
+@dois alternador avisar
 
 ## Casos do cabeçalho <- Casos do cabeçalho
 
@@ -159,75 +139,63 @@ Como as peças se comportam. As de lembrete e de nota têm seção própria, log
 11 | Dom | 20 | noite | Boa noite, @eu | Parou em [neutra presente Presentes] | Mexeu nela [neutra hora Ontem] | arrow-right Continuar nota
 12 | Qui | 17 | manha | Bom dia, @eu | Você está [neutra internet Offline] | Tudo salvo [verde feito No celular] | refresh-cw Tentar de novo
 
-## Peças das telas
+### Qual frase aparece <- Prioridade do cabeçalho do Início
 
-As peças que se repetem de tela em tela.
-
-@dois alternador botoes-barra filtros busca barra cabecalho-data pilulas item-agenda cards linha-ajuste
-
-### Em reserva
-
-Ainda não aparecem nas telas.
-
-@dois composer navegacao
-
-## Cards e pílulas <- Cards e pílulas
-
-## Calendário <- Calendário
-
-# Lembretes
-
-Consultar, editar e escolher dia e hora.
-
-## Regras dos lembretes <- Lembretes
-
-## Consultar
-
-O painel aberto: ações, dados, local, vínculos e confirmação.
-
-@dois cabecalho-painel acoes dados mapa vinculos contagem botoes-largos confirmacao
-
-## Campos e dia
-
-Os campos ficam fechados e abrem um por vez. Escolher o dia já fecha.
-
-@dois campos-fechados campos-dia
-
-## Hora e aviso
-
-A hora anda de 15 em 15 minutos e tem quatro atalhos. Tocar no número abre o seletor do sistema.
-
-@dois campos-hora partes hora avisar
-
-# Notas
-
-O que aparece na nota além do texto, e as barras do editor.
-
-## Nota aberta <- Nota aberta
-
-## Modelos e teclado
-
-@dois modelos teclado
-
-## Estados da nota
-
-### Sincronia, no topo <- Estados da nota/Sincronia, no topo
-
-@dois sincronia
-
-### Me lembrar, no rodapé <- Estados da nota/Me lembrar, no rodapé
-
-@dois me-lembrar reconhecido
-
-## Editor de texto <- Editor de texto
-
-@dois cabecalho-nota toolbar tres-botoes menu-selecao inserir-bloco checklist citacao callout codigo
-
-# Padrões de fundo
+## Fundo do cabeçalho
 
 <- Padrões de fundo
 
 @padroes
+
+## Peças das telas
+
+As peças que se repetem de tela em tela.
+
+@dois filtros busca barra cards pilulas linha-ajuste
+
+### Cards e pílulas <- Cards e pílulas
+
+# Lembretes
+
+Ver, criar e mudar um lembrete.
+
+## Agenda e calendário
+
+@dois cabecalho-data item-agenda
+
+<- Calendário
+
+## Lembrete aberto
+
+@dois acoes dados mapa vinculos contagem
+
+### Regras <- Lembretes
+
+## Criar e editar
+
+<- Criar lembrete
+
+@dois cabecalho-painel campos botoes-largos confirmacao
+
+# Notas
+
+A nota aberta, as barras e os blocos do editor.
+
+## Nota aberta <- Nota aberta
+
+@dois cabecalho-nota me-lembrar
+
+### Sincronia, no topo <- Estados da nota/Sincronia, no topo
+
+### Me lembrar, no rodapé <- Estados da nota/Me lembrar, no rodapé
+
+## Editor de texto <- Editor de texto
+
+@dois barra-texto menu-selecao blocos callout
+
+## Modelos
+
+@dois modelos
 
 # Movimento e bateria
 
@@ -239,19 +207,17 @@ Como o app se move, como ele roda e o que muda quando a bateria está acabando.
 
 @movimento
 
-## Veja funcionando
+## Como o app se move
 
 @demos
-
-## Como o app se move
 
 <- Movimento#2
 
 ## Por que cada direção <- Por que cada direção
 
-## Como o app roda <- Desempenho
+## Desempenho e bateria <- Desempenho
 
-## Economia de bateria <- Economia de bateria
+### Economia de bateria <- Economia de bateria
 
 # Marca
 
@@ -269,7 +235,7 @@ A ordem das partes e o que cada uma faz. Vale pro claro e pro noturno.
 
 | Parte | O que faz |
 | --- | --- |
-| Barra do topo | Marca, rodar sozinha, tema e Em breve. Só um Em breve aparece por vez |
+| Barra do topo | Marca, botão que roda a página sozinha e botão de tema |
 | Barra no celular | Marca e menu. Ao abrir, a marca sai e os mesmos botões entram na linha. O X fecha |
 | Abertura | Presa à rolagem, em três momentos: começo, você escreve e ele toca |
 | Cartões | Oito cartões em grade de 12 colunas. Cada um abre um modal |
