@@ -1,6 +1,6 @@
 # Fonte da landing
 
-O `index.html` e o `telas.js` de `../site/` são gerados daqui. As imagens de `../site/img/` não: são arquivos prontos. Precisa de Python 3.
+O `index.html` e o `telas.js` de `../site/` são gerados daqui. As imagens `app-*` de `../site/img/` vêm do app, veja "Capturas". As outras são arquivos prontos. Precisa de Python 3.
 
 ```powershell
 cd landing/fonte
@@ -15,11 +15,27 @@ node t.js
 - `comum.py` tem o que os dois usam: ler arquivo, Lucide de `icones/` e ícone duotone.
 - `telas.py` lê `telas-figma/`, `escuro.json` e `escurow.json` e escreve `../site/telas.js`.
 - `entende.js` entende dia, hora e repetição numa frase. `t.js` testa 47 frases.
+- `temas.py` lê as cores das notas em `app/lib/base/tema/tokens.g.dart` e escreve o CSS delas.
+- `abertura.js` monta as telas da abertura em peças e prende cada uma à rolagem.
 - `motor.js` monta e anima as telas dentro dos celulares. `modal.js` tem os textos dos modais.
 
 Se editar o `index.html` direto, a próxima geração apaga a mudança. Escolha um caminho só.
 
 `telas-figma/` é uma cópia das telas do Figma em 22/12/2026. O leitor que tira essas telas de lá não está aqui: se uma tela mudar no Figma, ele precisa ser refeito.
+
+## Capturas
+
+As telas de notas, calendário, lembrete e tablet são fotos do app rodando com os dados de exemplo, no claro e no noturno. Mudou o design do app, tire de novo:
+
+```powershell
+cd app
+$env:TELAS = "C:/pasta/das/fotos"
+flutter test tool/capturas_test.dart
+cd ../landing/fonte
+python capturas.py C:/pasta/das/fotos
+```
+
+Se uma tela mudar de altura, acerte os cortes em `const APP`, no `motor.js`.
 
 ## Documentação
 
@@ -38,11 +54,11 @@ Os ícones duotone têm o mesmo desenho e o mesmo movimento do app. Cada camada 
 
 **Onde aparecem**
 
-- **Modelos prontos:** Ideia (lâmpada), Projeto (alça e fecho), Reunião (argolas e dias), Feedback (linhas), Leitura (página vira) e Referência (marcador desce). No cartão, mexem só com o mouse em cima ou no toque. No modal, mexe o da opção escolhida, quando a caixa branca chega nele.
+- **Modelos com a sua cara:** os seis ícones, na cor da nota de cada modelo. No cartão, mexem só com o mouse em cima ou no toque. No modal, mexe o da opção escolhida, quando a caixa branca chega nele.
 - **Telas dos celulares:** o ícone segue o texto do lembrete. Mexe uma vez, quando a tela chega.
 - **Campo do final:** mostra o ícone que o app escolheria pra frase. Sem pista, mostra o Geral.
 - **Pílulas sobre preto:** duotone na cor do texto, parado, como no app. `pilulas()`, em `telas.py`, troca o ícone que vem do Figma e acerta as medidas. Na abertura, os dois ícones estão no svg de `viva.html` e se mexem uma vez, quando a linha deles chega (`GESTO`). O fim do gesto pega o começo do recuo do celular. As imagens prontas de `../site/img/` foram retocadas à mão: se a pílula mudar, elas mudam junto.
-- **Barra e topo da nota:** `telas.py` também põe a casinha na barra do Calendário e "Sincronizado" no topo da nota. `calendario.webp` e `foto.webp` ainda são do desenho antigo.
+- **Barra e topo da nota:** `telas.py` também põe a casinha na barra do Calendário e "Sincronizado" no topo da nota.
 
 Nada fica repetindo, e com "reduzir movimento" ligado tudo fica parado.
 

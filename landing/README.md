@@ -21,6 +21,7 @@ Dentro de `site/`, com as imagens em `site/img/`:
 | `telas.js` | Telas do app nos dois temas, comprimidas |
 | `inicio.webp`, `painel.webp` | Celular da abertura no claro |
 | `inicio-escuro.webp`, `painel-escuro.webp`, `frase-escuro.webp`, `avatar-escuro.webp` | Celular da abertura no noturno |
+| `app-*.webp` | Fotos do app de verdade nos dois temas, usadas nos cartões e nos modais. Vêm de `fonte/capturas.py` |
 | `toca.webp`, `frase.webp`, `avatar.webp`, `moldura.webp` | Outras peças da abertura e a moldura dos celulares |
 | `gatos.webp`, `coruja.webp`, `coelho.webp` | Fotos usadas dentro das telas |
 | Demais `.webp` | Imagens de reserva dos cartões, enquanto as telas carregam |
@@ -32,8 +33,8 @@ A única coisa que vem de fora é a fonte Google Sans Flex, do Google Fonts. Sem
 São cinco partes, nesta ordem.
 
 1. **Abertura** (`#cena`): “Seu dia começa numa frase.” O celular recua, a frase é digitada, o app entende e o lembrete toca.
-2. **Cartões** (`#bento`): “E tem mais.” Oito cartões, cada um com um modal.
-3. **Dúvidas** (`#duvidas`): seis perguntas que abrem e fecham, uma por vez.
+2. **Cartões** (`#bento`): “E tem mais.” Dez cartões. Todos têm modal, menos o do tablet.
+3. **Dúvidas** (`#duvidas`): sete perguntas que abrem e fecham, uma por vez.
 4. **Final** (`#fim`): “Pode esquecer.” Um campo em que a pessoa escreve e vê o que o app entenderia.
 5. **Rodapé** (`#rd`): quatro links, um deles pra documentação, e a marca grande.
 
@@ -57,6 +58,8 @@ As telas dos celulares também mudam: no claro aparece o Gabriel, com a coruja, 
 | Widgets | `#ff9500` | `#6b3f00` |
 | Notas | `#8ac2ff` | `#00336b` |
 | Aviso ao chegar | `#ffce8a` | `#3d2600` |
+| Nota ligada ao lembrete | `#b0eeeb` | `#005450` |
+| Tablet | `#e6c9f5` | `#4a225d` |
 | Dados | `#ffc2bd` | `#5f1610` |
 | Topo do app | `#a4e5b2` | `#0f4a22` |
 | Dúvidas | `#f2f2f0` | `#1d1d20` |
@@ -90,7 +93,7 @@ Nada se mexe fora da vista: cada cartão só anima quando está na tela, e tudo 
 
 | Animação | Como funciona |
 | --- | --- |
-| Abertura | Presa à rolagem. Subir a página desfaz |
+| Abertura | Presa à rolagem. Subir a página desfaz. As telas são em peças: a agenda sobe linha por linha, a frase é digitada tecla a tecla e o alarme se monta em ordem. Está em `fonte/abertura.js` |
 | “Vou te lembrar amanhã às 9h” | Cada palavra digitada traz a parte dela no celular |
 | Widgets | Trocam a cada 3,4 s. Os que ficam deslizam, os outros se dissolvem |
 | Topo do app | Sete situações, uma a cada 2,4 s |
@@ -108,17 +111,20 @@ A curva padrão é `cubic-bezier(.2,.9,.25,1)`. Com “reduzir movimento” liga
 
 O modal não rola: em tela estreita, o celular encolhe pra caber embaixo do texto.
 
-As telas dentro dos celulares são HTML montado a partir do Figma, não fotos. Por isso cada parte entra e sai sozinha, e o tema troca na hora.
+As telas dentro dos celulares são de dois tipos. As do Figma são HTML, e cada parte entra e sai sozinha. As de notas, calendário e lembrete são fotos do app, cortadas em faixas que entram uma depois da outra (`const APP`, em `fonte/motor.js`).
+
+No modal dos modelos, a régua ao lado do celular troca a cor e o fundo da nota. As cores são as do app, lidas por `fonte/temas.py`.
 
 | Cartão | Título do modal | Abas |
 | --- | --- | --- |
 | Vou te lembrar amanhã às 9h | Escreveu, ele entendeu | Você escreve · Ele confirma · Você corrige |
 | Seu dia na tela inicial | Seu dia na tela inicial | Seu dia · Suas notas · Sua semana |
-| Modelos prontos | Modelos prontos | Ideia · Projeto · Reunião · Feedback · Leitura · Referência |
-| Notas do seu jeito | Notas do seu jeito | Tudo à vista · Busca inteligente · Com foto |
-| Junto com o seu calendário | Junto com o seu calendário | O mês · O dia · Antes da reunião |
-| Chegou, avisou | Avisa na hora certa | Hora de sair · Tá na hora · Ficou pra trás |
-| Suas notas são suas | Suas notas são suas | No seu Drive · Sem conta · Sem internet · Trazer e levar |
+| Modelos com a sua cara | Modelos com a sua cara | Compras · Viagem · Receita · Projeto · Reunião · Ideia |
+| Notas do seu jeito | Notas do seu jeito | Tudo à vista · Busca por assunto · Com foto |
+| Junto com o seu calendário | Junto com o seu calendário | O mês · Feriados · Antes da reunião |
+| A lista vai junto | A nota vai junto com o lembrete | Na nota · No lembrete · No trabalho |
+| Chegou, avisou | Avisa na hora certa | Pra onde ir · Tá na hora · Ficou pra trás |
+| Suas notas são suas | Suas notas são suas | Sem conta · Sem internet · No seu Drive · Trazer e levar |
 | O app muda com o seu dia | O app muda com o seu dia | Dia livre · Dia corrido · Dia feito |
 
 O modal fecha no X, no Esc ou clicando fora. As setas do teclado trocam de aba.
@@ -130,7 +136,7 @@ Tudo aparece no `site/index.html`, mas ele é gerado: mude nas peças de `fonte/
 | Quero mudar | Procure por | Detalhe |
 | --- | --- | --- |
 | Texto de um modal | `const CARDS` | Cor, título e abas, na ordem |
-| Conteúdo dos modelos | `const MODS` | `[x]` é feito, `[ ]` é a fazer, `-` é tópico |
+| Conteúdo dos modelos | `const MODS` | Cor, fundo, ícone, nome, título, categoria e blocos. `[x]` é feito, `[ ]` é a fazer, `-` é tópico |
 | Perguntas | `id="duvidas"` | Cada pergunta é um par `dt` e `dd` |
 | Frases de exemplo do final | `const EXS` | Uma frase por item |
 | Cores do noturno | `.noite` no CSS e `const NF` no script | Mude nos dois lugares |
@@ -144,6 +150,6 @@ As telas do app mudam primeiro no Figma e depois são geradas de novo em `telas.
 
 - [ ] Pra onde vai o botão quando o app sair, hoje “Em breve”: lojas ou lista de espera
 - [ ] Se vão existir as páginas Contato e Privacidade
-- [ ] Se o app vai mesmo dizer a hora de sair, como o modal “Avisa na hora certa” mostra
+- [ ] Se o app vai calcular a hora de sair. A página não promete mais isso: mostra o lugar e a hora do compromisso
 - [ ] Se o nome Deixa está livre no INPI, nas lojas e em domínio
 - [ ] Trocar as fotos de gatinho, que são provisórias

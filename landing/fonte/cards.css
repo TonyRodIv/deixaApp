@@ -7,3 +7,12 @@
 @media(min-width:900px) and (max-width:1159px){.k.lar,.k.cre,.k.ros{height:560px;grid-column:span 6}.k.ros .ap{left:50%;right:auto;margin-left:-140px;width:280px;top:190px}.k.ros h3,.k.ros p{max-width:none}}
 @media(min-width:1160px) and (max-width:1260px){.duo .tx{width:30%}.k.duo .ap{width:188px;right:278px}.k.duo .ap2{right:74px}}
 .tela.pr>:not(.cel):not(.pulso){display:none!important}
+/* abertura: as peças no lugar das fotos */
+.montada>:is(.baixo,.painel,.toca,.veu){display:none}.toque .badala{animation:badala 1.5s ease-in-out infinite;transform-origin:50% 10%}@keyframes badala{0%,55%,100%{rotate:0deg}8%,24%{rotate:-15deg}16%,32%{rotate:13deg}42%{rotate:-6deg}}
+.men2{background:#b0eeeb;color:#005450}.rox{background:#e6c9f5;color:#4a225d}.k:is(.men2,.rox) p{color:inherit}.rox p{max-width:34em}@media(min-width:1160px){.k.duo .tx{width:29%}.k.duo .ap{width:236px;right:290px;top:132px}.k.duo .ap2{right:42px;top:84px}}
+/* o tablet aparece inteiro na largura e some embaixo, como os celulares */
+.tab{position:absolute;left:34px;right:34px;top:176px;aspect-ratio:1194/834;padding:11px;border-radius:34px;background:#0c0c0c;transform:translateY(40%);transition:transform 1.1s var(--mola) .22s;-webkit-user-select:none;user-select:none}.tab img{display:block;width:100%;height:100%;border-radius:24px}.k.on .tab{transform:none}
+.aut .mo{margin-top:30px}.aut .mo li{height:86px}.aut .mo button{position:relative;overflow:hidden;background:var(--fo)!important;box-shadow:inset 0 0 0 1px rgba(17,17,17,.06)}.aut .mo button::before{content:"";position:absolute;inset:0;font-size:6px;--p:rgba(17,17,17,.1);background-size:2.8em 2.8em;background-position:1.4em 1.4em}.aut .mo button>*{position:relative}.aut .mo .dt{color:var(--ic)}
+.noite .aut .mo button{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}.noite .aut .mo button::before{--p:rgba(245,245,245,.12)}
+@media(max-width:899px){.tab{left:22px;right:auto;width:440px;top:206px;padding:9px;border-radius:28px}.tab img{border-radius:20px}.k.rox{height:480px}.k.duo .ap{top:206px}.k.duo .ap2{top:182px}.k.aut{height:auto}.aut .mo li{height:72px}}
+@media(min-width:560px) and (max-width:899px){.tab{width:calc(100% - 44px);top:136px}.k.rox{height:540px}.k.duo .ap{left:auto;right:calc(50% + 10px);top:154px}.k.duo .ap2{left:calc(50% + 10px);right:auto;top:130px}}

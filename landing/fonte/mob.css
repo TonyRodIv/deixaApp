@@ -1,6 +1,6 @@
 .k .ap{top:190px}.s8 .ap{top:44px}#kd .ap{right:92px;top:36px}.k.cal .ap{right:84px}
 /* o que acontece dentro do cartão só roda quando ele está mesmo à vista */
-.k.vi .revela{transform:none;opacity:1;transition-delay:.2s}.k.vi .cb{transform:none;transition-delay:.15s}.k.cre.vi .fone .tela,.k.cre.vi .fone .mold{animation:treme .5s linear .45s 2}
+.k.vi .cb{transform:none;transition-delay:.15s}.k.cre.vi .fone .tela,.k.cre.vi .fone .mold{animation:treme .5s linear .45s 2}
 @media(prefers-reduced-motion:reduce){html:not(.anima) .pulso{display:none!important}}
 @media(max-width:899px){.k .ap,.s8 .ap{top:160px}.k.cal .ap{right:auto;top:236px}.k.alto .leg{display:block}#kd .dig{font-size:min(33px,8.8vw);min-height:2.6em;padding-right:0;max-width:8.4em}.sai .h1{font-size:clamp(34px,11vw,52px)}#kd .leg{margin-top:10px}#kd .ap{right:auto;top:228px}#kd.alto{height:724px}#kd .tx{width:auto}.k.ros{height:480px}}
 @media(max-width:374px){#kd .dig{font-size:7.6vw}.ex{width:40px;height:40px}.k .ap{top:184px}#kd .ap{top:246px}}
