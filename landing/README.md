@@ -16,6 +16,7 @@ Dentro de `site/`, com as imagens em `site/img/`:
 | Arquivo | O que tem |
 | --- | --- |
 | `index.html` | Página inteira: marcação, estilos e scripts |
+| `favicon.svg`, `favicon.ico`, `img/icone-180.png` | Ícone da aba e do atalho no celular, feitos de `docs/marca/icone_do_app_claro.svg`, sem a grade do fundo |
 | `telas.js` | Telas do app nos dois temas, comprimidas |
 | `inicio.webp`, `painel.webp` | Celular da abertura no claro |
 | `inicio-escuro.webp`, `painel-escuro.webp`, `frase-escuro.webp`, `avatar-escuro.webp` | Celular da abertura no noturno |
