@@ -4,3 +4,6 @@ Thumbs.db
 *.iml
 
 __pycache__/
+
+# instruções locais do Claude
+CLAUDE.md
