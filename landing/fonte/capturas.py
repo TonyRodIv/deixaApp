@@ -9,3 +9,6 @@ for n,w in {'notas':704,'mercado':704,'gatinhos':704,'padaria':704,'lembrete':70
     for fim in('','-escuro'):
         i=Image.open(os.path.join(de,n+fim+'.png')).convert('RGB');i=i.resize((w,round(i.height*w/i.width)),Image.LANCZOS)
         s=f'../site/img/app-{n}{fim}.webp';i.save(s,quality=84,method=6);print(s,i.size,os.path.getsize(s)//1024,'KB')
+
+# as fotos saem com o bonequinho do app. Aqui entra a foto de perfil
+import perfil;perfil.aplica()

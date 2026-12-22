@@ -23,6 +23,13 @@ Se editar o `index.html` direto, a próxima geração apaga a mudança. Escolha 
 
 `telas-figma/` é uma cópia das telas do Figma em 22/12/2026. O leitor que tira essas telas de lá não está aqui: se uma tela mudar no Figma, ele precisa ser refeito.
 
+## Foto de perfil
+
+A mesma foto aparece em vários mockups, e em alguns ela já está impressa na imagem. Pra trocar em todos:
+
+1. Substitua `perfil/claro.webp` (Gabriel) e `perfil/escuro.webp` (Antony). Qualquer tamanho serve, com o rosto no meio.
+2. Rode `python perfil.py`.
+
 ## Capturas
 
 As telas de notas, calendário, lembrete e tablet são fotos do app rodando com os dados de exemplo, no claro e no noturno. Mudou o design do app, tire de novo:
@@ -54,7 +61,7 @@ Os ícones duotone têm o mesmo desenho e o mesmo movimento do app. Cada camada 
 
 **Onde aparecem**
 
-- **Modelos com a sua cara:** os seis ícones, na cor da nota de cada modelo. No cartão, mexem só com o mouse em cima ou no toque. No modal, mexe o da opção escolhida, quando a caixa branca chega nele.
+- **Modelos prontos:** os seis ícones, na cor da nota de cada modelo. No cartão, mexem só com o mouse em cima ou no toque. No modal, mexe o da opção escolhida, quando a caixa branca chega nele.
 - **Telas dos celulares:** o ícone segue o texto do lembrete. Mexe uma vez, quando a tela chega.
 - **Campo do final:** mostra o ícone que o app escolheria pra frase. Sem pista, mostra o Geral.
 - **Pílulas sobre preto:** duotone na cor do texto, parado, como no app. `pilulas()`, em `telas.py`, troca o ícone que vem do Figma e acerta as medidas. Na abertura, os dois ícones estão no svg de `viva.html` e se mexem uma vez, quando a linha deles chega (`GESTO`). O fim do gesto pega o começo do recuo do celular. As imagens prontas de `../site/img/` foram retocadas à mão: se a pílula mudar, elas mudam junto.

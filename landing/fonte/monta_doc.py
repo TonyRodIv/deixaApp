@@ -112,7 +112,7 @@ MODELO={}
 for b in re.split(r'^=== ',open('doc_pecas.html').read(),flags=re.M)[1:]:
     c,_,h=b.partition('\n');n,_,r=c.partition('|');MODELO[n.strip()]=(r.strip(),h.strip())
 def exemplar(n,modo='claro'):
-    foto,nome=('../img/coruja.webp','Gabriel') if modo=='claro' else('../img/coelho.webp','Antony')
+    foto,nome=('../img/avatar.webp','Gabriel') if modo=='claro' else('../img/avatar-escuro.webp','Antony')
     h=MODELO[n][1].replace('{eu}',eu(foto,nome)).replace('{foto}',foto).replace('{nome}',nome).replace('{pin}',PIN).replace('{d:praia}',CLIMA)
     h=h.replace('{campos}',campos())
     return re.sub(r'\{([idp]):([\w-]+)\}',lambda m:{'i':svg,'d':d,'p':cheio}[m[1]](m[2]),h)
@@ -125,7 +125,7 @@ def peca(a,_):vistos.add(a[0]);return f'<div class="so claro-auto">{exemplar(a[0
 def pilula(m):
     c,i,t=m[1].split(' ',2);return f'<span class="pl duo {c}">{d(i)}{E(t)}</span>'
 def topo(dia,data,ic,frases,botao=''):
-    fr=''.join('<p>'+re.sub(r'\[([^\]]+)\]',pilula,E(f)).replace('@eu',eu('../img/coruja.webp','Gabriel'))+'</p>' for f in frases)
+    fr=''.join('<p>'+re.sub(r'\[([^\]]+)\]',pilula,E(f)).replace('@eu',eu('../img/avatar.webp','Gabriel'))+'</p>' for f in frases)
     return f'<div class="data"><b>{dia}</b>{ic}<span>{data} de dezembro<br>2026</span></div><div class="fr">{fr}</div>{botao}'
 def casos(_,L):
     T=dict(re.findall(r'^- (\d\d) · (.*?)(?: · novo)?$',FONTES['design']['Casos do cabeçalho'],re.M));o='';Ns=[]
@@ -136,7 +136,7 @@ def casos(_,L):
 def padroes(_,__):
     ag=[('14:00','pessoal','Revisar notas da semana'),('15:30','projetos','Atualizar o briefing'),('17:00','ideias','Organizar ideias do projeto'),('18:30','agenda','Planejar a próxima semana'),('19:30','feedback','Enviar feedback do design'),('20:15','leitura','Ler 20 páginas antes de dormir'),('21:00','referencias','Separar fotos pro site')]
     frase=topo('Sáb','19',CLIMA,['Boa tarde, @eu','Hoje são @7','O próximo é às @14']).replace('@7',f'<span class="pl">{d("lembrete")}7 lembretes</span>').replace('@14',f'<span class="pl laranja">{d("hora")}14:00</span>')
-    tela='<div class="tl-p claro"><i class="alca"></i><div class="tl-c"><b>Agenda de hoje</b><span class="gc alt"><i class="corre"></i><u>'+svg('list-checks')+'</u><u>'+svg('file-text')+f'</u></span></div><div class="bus">{svg("search")}<span>Buscar notas e lembretes</span></div>'+''.join(f'<div class="ita"><span>{h}</span>{d(i)}<b>{t}</b><i class="cx"></i></div>' for h,i,t in ag)+f'<div class="lin sep"><i class="rdo">{svg("calendar-days")}</i><i class="mais">{svg("plus")}</i><i class="rdo eu"><img src="../img/coruja.webp" alt="" loading="lazy"></i></div></div>'
+    tela='<div class="tl-p claro"><i class="alca"></i><div class="tl-c"><b>Agenda de hoje</b><span class="gc alt"><i class="corre"></i><u>'+svg('list-checks')+'</u><u>'+svg('file-text')+f'</u></span></div><div class="bus">{svg("search")}<span>Buscar notas e lembretes</span></div>'+''.join(f'<div class="ita"><span>{h}</span>{d(i)}<b>{t}</b><i class="cx"></i></div>' for h,i,t in ag)+f'<div class="lin sep"><i class="rdo">{svg("calendar-days")}</i><i class="mais">{svg("plus")}</i><i class="rdo eu"><img src="../img/avatar.webp" alt="" loading="lazy"></i></div></div>'
     return '<div class="pads"><div class="pad-e" data-um role="group" aria-label="Padrão de fundo">'+''.join(f'<button data-pad="{a}" aria-pressed="{"true" if a=="estrelas" else "false"}"><span class="u"><span class="noir so-p" style="--pad:url(padroes/{a}.svg)"></span></span><b>{t}</b></button>' for t,a in(('Estrelas','estrelas'),('Geométrico','geometrico'),('Pontos','pontos')))+f'</div><div class="u"><div class="noir tl" id="pad-t" role="img" aria-label="Início com o padrão escolhido"><div class="st"><b>9:41</b></div>{frase}{tela}</div></div></div>'
 
 # ---- fundamentos

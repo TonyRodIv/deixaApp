@@ -23,7 +23,8 @@ Dentro de `site/`, com as imagens em `site/img/`:
 | `inicio-escuro.webp`, `painel-escuro.webp`, `frase-escuro.webp`, `avatar-escuro.webp` | Celular da abertura no noturno |
 | `app-*.webp` | Fotos do app de verdade nos dois temas, usadas nos cartões e nos modais. Vêm de `fonte/capturas.py` |
 | `toca.webp`, `frase.webp`, `avatar.webp`, `moldura.webp` | Outras peças da abertura e a moldura dos celulares |
-| `gatos.webp`, `coruja.webp`, `coelho.webp` | Fotos usadas dentro das telas |
+| `gatos.webp` | Foto usada dentro das notas |
+| `avatar.webp`, `avatar-escuro.webp` | Foto de perfil nos mockups. Pra trocar, veja `fonte/README.md`, em "Foto de perfil" |
 | Demais `.webp` | Imagens de reserva dos cartões, enquanto as telas carregam |
 
 A única coisa que vem de fora é a fonte Google Sans Flex, do Google Fonts. Sem internet, a página cai na fonte do sistema.
@@ -113,14 +114,14 @@ O modal não rola: em tela estreita, o celular encolhe pra caber embaixo do text
 
 As telas dentro dos celulares são de dois tipos. As do Figma são HTML, e cada parte entra e sai sozinha. As de notas, calendário e lembrete são fotos do app, cortadas em faixas que entram uma depois da outra (`const APP`, em `fonte/motor.js`).
 
-No modal dos modelos, a régua ao lado do celular troca a cor e o fundo da nota. As cores são as do app, lidas por `fonte/temas.py`.
+Em Notas do seu jeito, a pessoa monta uma nota só. Cada aba muda uma coisa: a cor, o fundo ou a foto, e a escolha continua na aba seguinte. As opções da aba ficam ao lado do celular. As cores são as do app, lidas por `fonte/temas.py`.
 
 | Cartão | Título do modal | Abas |
 | --- | --- | --- |
 | Vou te lembrar amanhã às 9h | Escreveu, ele entendeu | Você escreve · Ele confirma · Você corrige |
 | Seu dia na tela inicial | Seu dia na tela inicial | Seu dia · Suas notas · Sua semana |
-| Modelos com a sua cara | Modelos com a sua cara | Compras · Viagem · Receita · Projeto · Reunião · Ideia |
-| Notas do seu jeito | Notas do seu jeito | Tudo à vista · Busca por assunto · Com foto |
+| Modelos prontos | Modelos prontos | Compras · Viagem · Receita · Projeto · Reunião · Ideia |
+| Notas do seu jeito | Notas do seu jeito | Cor · Fundo · Foto · Busca |
 | Junto com o seu calendário | Junto com o seu calendário | O mês · Feriados · Antes da reunião |
 | A lista vai junto | A nota vai junto com o lembrete | Na nota · No lembrete · No trabalho |
 | Chegou, avisou | Avisa na hora certa | Pra onde ir · Tá na hora · Ficou pra trás |

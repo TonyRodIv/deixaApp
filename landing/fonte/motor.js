@@ -1,5 +1,5 @@
 // ---- telas do app montadas em HTML, a partir da estrutura do Figma
-let TL=null;const FOTO={d7a9ac:'img/gatos.webp','1b8654':'img/coruja.webp'};
+let TL=null;const GATOS='img/gatos.webp',PERFIL='1b8654';
 const pegaTelas=(()=>{let p;return()=>p||(p=new Promise((ok,no)=>{const s=document.createElement('script');s.src='telas.js';s.onload=ok;s.onerror=no;document.head.append(s)}).then(async()=>{const b=Uint8Array.from(atob(window.TELASZ),c=>c.charCodeAt(0));TL=JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text());delete window.TELASZ;
 // telas iniciais com os widgets de cada tamanho
 const novo=o=>TL.N.push(o)-1,S=novo({t:'S',c:'111111',x:'9:41'}),H=novo({t:'H',c:'111111'});
@@ -10,7 +10,7 @@ m2:[['b4',0,0],['b5',200,0],['c3',0,200],['b2',0,400],['a3',200,400],['a1',200,5
 m3:[['c4',0,0],['a1',0,200],['a3',0,300],['b3',200,200],['c1',0,400],['b2',0,600],['b4',200,600]]})){TL.R[k]=[novo({w:440,h:956,f:'#8ac2ff',k:[...q.map(v=>E1(...v)),[S,0,0],[H,0,0]]}),0,0];TL.R['e_'+k]=[novo({w:440,h:956,f:'#00264f',k:[...q.map(v=>E1(...v,1)),[SE,0,0],[HE,0,0]]}),0,0]}
 // telas feitas de fotos do app: cada faixa entra sozinha. [faixas], cor do fundo e, se houver, painel [y, cor]
 const clr=['ffffff','141414'],APP={notas:[[0,142,210,272,452,634,956],clr,0],mercado:[[0,122,222,386,514,606,840,956],['ebf9ee','152a1a'],0],padaria:[[0,122,222,318,458,550,840,956],['f7eefc','271829'],0],
-gatinhos:[[0,300],['000000','000000'],[300,['e6f2ff','0d1f32'],[300,422,464,492,520,548,840,956]]],lembrete:[[0,70],['000000','000000'],[70,clr,[70,178,282,386,506,610,840,956]]],
+lembrete:[[0,70],['000000','000000'],[70,clr,[70,178,282,386,506,610,840,956]]],
 mes:[[0,124,198,246,294,342,407],['0c0c0c','0c0c0c'],[407,clr,[407,476,529,582,636,689,742,795,846,956]]],natal:[[0,124,198,246,294,342,407],['0c0c0c','0c0c0c'],[407,clr,[407,476,529,582,636,689,846,956]]]};
 for(const n in APP)for(const e of[0,1]){const[fx,f,p]=APP[n],src=`img/app-${n}${e?'-escuro':''}.webp`,corta=(q,y0)=>q.slice(1).map((y,i)=>[novo({w:440,h:y-q[i],p:[src,q[i]],n:'Faixa'}),0,q[i]-y0]),k=corta(fx,0);if(p)k.push([novo({w:440,h:956-p[0],f:'#'+p[1][e],r:[42,42,0,0],c:1,n:'Folha',k:corta(p[2],p[0])}),0,p[0]]);TL.R[(e?'e_':'')+n]=[novo({w:440,h:956,f:'#'+f[e],foto:src,k:[...k,[e||p?SE:S,0,0],[e?HE:H,0,0]]}),0,0]}
 // o app mostra a hora do compromisso, não a de sair
@@ -29,10 +29,12 @@ s.left=x+'px';s.top=y+'px';s.width=o.w+'px';s.height=o.h+'px';if(o.m)s.transform
 if(o.p){s.background=`url(${o.p[0]}) 0 ${-o.p[1]}px/440px 956px no-repeat`;return e}
 if(o.v){e.append(svgEl(o.w,o.h,o.v));return e}
 if(o.s){s.whiteSpace=o.z==='W'?'pre':'pre-wrap';if(o.z==='W')s.width='max-content',o.a[0]!=='L'&&(s.width=o.w+'px',s.overflow='visible',s.display='flex',s.justifyContent=o.a[0]==='C'?'center':'flex-end');else s.width=o.w+1+'px';s.textAlign={L:'left',C:'center',R:'right'}[o.a[0]];const d=document.createElement('div');for(const[t,z,p,c,r,l,k,sf]of o.s){const q=document.createElement('span');q.textContent=t;q.style.cssText=`font-size:${z}px;font-weight:${p};color:${c};letter-spacing:${k}px;${l?`line-height:${l}px;`:''}${r?'text-decoration:line-through;':''}${sf?'font-family:-apple-system,system-ui,sans-serif;':''}`;d.append(q)}const u=o.s[0];d.style.cssText=`font-size:${u[1]}px;line-height:${u[5]?u[5]+'px':'normal'}`;if(o.a[1]==='C'){s.display='flex';s.flexDirection='column';s.justifyContent='center'}e.append(d);return e}
-if(o.f)s.background=o.f;if(o.r)s.borderRadius=o.r.map(v=>v+'px').join(' ');if(o.c)s.overflow='hidden';if(o.b)s.boxShadow=`inset 0 0 0 ${o.b[1]}px ${o.b[0]}`;
-if(o.i){const[h,t,m]=o.i;s.backgroundImage=`url(${noite&&h==='1b8654'?'img/coelho.webp':FOTO[h]})`;if(t==='C'&&m)s.backgroundSize=`${o.w/m[0]}px ${o.h/m[4]}px`,s.backgroundPosition=`${-m[2]*o.w/m[0]}px ${-m[5]*o.h/m[4]}px`;else s.backgroundSize='cover',s.backgroundPosition='center'}
-if(o.e)for(const f of o.e){if(f[0]==='D')s.boxShadow=`${f[1]}px ${f[2]}px ${f[3]}px rgba(${[0,2,4].map(i=>parseInt(f[4].slice(i,i+2),16))},${f[5]})`;else if(f[0]==='B'){if(f[2]){const b=document.createElement('div');b.style.cssText=`position:absolute;inset:0;backdrop-filter:blur(${f[1]/2}px);-webkit-backdrop-filter:blur(${f[1]/2}px);mask:linear-gradient(transparent,#000 70%);-webkit-mask:linear-gradient(transparent,#000 70%)`;e.append(b)}else s.backdropFilter=s.webkitBackdropFilter=`blur(${f[1]/2}px)`}}
+if(o.f)s.background=o.f;if(painel(o)&&/^#|^rgb\(/.test(o.f))chao=o.f;if(o.r)s.borderRadius=o.r.map(v=>v+'px').join(' ');if(o.c)s.overflow='hidden';if(o.b)s.boxShadow=`inset 0 0 0 ${o.b[1]}px ${o.b[0]}`;
+if(o.i){const[h,t,m]=o.i;s.backgroundImage=`url(${h===PERFIL?`img/avatar${noite?'-escuro':''}.webp`:GATOS})`;if(t==='C'&&m&&h!==PERFIL)s.backgroundSize=`${o.w/m[0]}px ${o.h/m[4]}px`,s.backgroundPosition=`${-m[2]*o.w/m[0]}px ${-m[5]*o.h/m[4]}px`;else s.backgroundSize='cover',s.backgroundPosition='center'}
+if(o.e)for(const f of o.e){if(f[0]==='D')s.boxShadow=`${f[1]}px ${f[2]}px ${f[3]}px rgba(${[0,2,4].map(i=>parseInt(f[4].slice(i,i+2),16))},${f[5]})`;else if(f[0]==='B'){if(f[2]){const b=document.createElement('div');b.style.cssText=`position:absolute;inset:0;background:linear-gradient(transparent,color-mix(in srgb,${chao} 70%,transparent) 30%,${chao} 62%)`;e.append(b)}else s.backdropFilter=s.webkitBackdropFilter=`blur(${f[1]/2}px)`}}
 if(o.g)e.append(svgEl(o.w,o.h,o.g));if(o.q)e.append(svgEl(o.w,o.h,o.q));for(const c of o.k||[])e.append(faz(c[0],c[1],c[2],e._x,e._y));return e}
+// a cor do último painel desenhado: a barra de baixo some nela, em fade
+let chao='#fff';
 const painel=o=>o.f&&o.w>=430&&o.h>150&&!/Teclado|Scrim|Fundo|Topo/.test(o.n||'');
 // desce pelas caixas sem desenho próprio até achar o que se mexe sozinho
 function pecas(r){const U=[],P=[];const d=(e,raiz)=>{for(const c of e.children){const o=c._o;if(!o)continue;if(o.t)continue;if(painel(o)){P.push(c);d(c);continue}const nua=!(o.p||o.f||o.i||o.g||o.q||o.b||o.v||o.s||o.e);if(nua&&o.k&&!o.m&&!/Alternador|Tela anterior|Dia e per|Dia e ícone|Toolbar compacta|Dias da semana|^Lembrete|^Tarefa|^Semana \d|^Barra inferior/.test(o.n||'')){if(o.h<300)c.style.overflow='visible';d(c)}else U.push(c)}};d(r);return{U,P}}

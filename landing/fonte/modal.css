@@ -28,9 +28,9 @@
 .nota{position:absolute;inset:0;background:var(--fo);transition:background-color .45s}
 .nota::before{content:"";position:absolute;inset:0;font-size:calc(100cqw/44);--p:rgba(17,17,17,.09);background-size:2.8em 2.8em;background-position:.6em 0;-webkit-mask:linear-gradient(transparent 6em,#000 26em);mask:linear-gradient(transparent 6em,#000 26em)}
 .noite .nota::before{--p:rgba(245,245,245,.1)}
-[data-fundo=linhas]::before{background-image:linear-gradient(var(--p) max(1px,.1em),transparent 0)}
-[data-fundo=quadriculado]::before{background-image:linear-gradient(var(--p) max(1px,.1em),transparent 0),linear-gradient(90deg,var(--p) max(1px,.1em),transparent 0)}
-[data-fundo=pontos]::before{--p:rgba(17,17,17,.16);background-image:radial-gradient(circle at .15em .15em,var(--p) .14em,transparent .16em)}.noite [data-fundo=pontos]::before{--p:rgba(245,245,245,.18)}
+[data-fundo=linhas]::before,[data-fundo=linhas] .fl::before{background-image:linear-gradient(var(--p) max(1px,.1em),transparent 0)}
+[data-fundo=quadriculado]::before,[data-fundo=quadriculado] .fl::before{background-image:linear-gradient(var(--p) max(1px,.1em),transparent 0),linear-gradient(90deg,var(--p) max(1px,.1em),transparent 0)}
+[data-fundo=pontos]::before,[data-fundo=pontos] .fl::before{--p:rgba(17,17,17,.16);background-image:radial-gradient(circle at .15em .15em,var(--p) .14em,transparent .16em)}.noite [data-fundo=pontos]::before,.noite [data-fundo=pontos] .fl::before{--p:rgba(245,245,245,.18)}
 .no{position:absolute;inset:0;font-size:calc(100cqw/44);font-weight:500;color:#111}
 .no>*{position:absolute}.no .sb{inset:0 0 auto}.sb svg{display:block;width:100%}
 .no :is(.bq,.par i,.tri i,.ctg,.av,.ml){background:var(--cx);transition:background-color .45s}
@@ -47,11 +47,18 @@
 .av{display:flex;align-items:center;gap:1.6em;border-radius:2.2em;padding:0 1.8em;height:7em}.av svg{width:2.6em;height:2.6em;flex:none}.av span{font-size:1.4em;line-height:1.45;color:#50504d}.av b{display:block;font-size:1.143em;color:#111;font-weight:600}
 .no .tb{left:2.4em;right:2.4em;bottom:4em;height:5.6em;display:flex;align-items:center;justify-content:space-between}.tri svg{width:2em}.ml{display:flex;align-items:center;gap:.6em;font-size:1.6em;font-weight:600;height:3.5em;padding:0 1.25em;border-radius:1.75em}.ml svg{width:1.3em}
 .no u{left:50%;bottom:.8em;width:14.4em;height:.5em;margin-left:-7.2em;border-radius:.3em;background:#111}
-/* cor e fundo da nota: régua fina ao lado do celular */
-.es:not([hidden]){--av:var(--fm);position:absolute;left:calc(100% + 16px);top:0;bottom:0;width:40px;display:flex;flex-direction:column;justify-content:center;gap:18px}.es>div{display:flex;flex-direction:column;min-height:0}
-.es button{flex:0 1 36px;min-height:0;width:40px;height:36px;background:none;display:grid;place-items:center}
-.es button::before{content:"";width:22px;height:22px;border-radius:50%;background-color:var(--bo);box-shadow:0 0 0 1px rgba(17,17,17,.12);transition:transform .4s var(--mola),box-shadow .2s}.es button:hover::before{transform:scale(1.14)}.es button:active::before{transform:scale(.86)}
-#vm .papel::before{font-size:2.6px;background-color:var(--fo);--p:rgba(17,17,17,.36);background-size:2.8em 2.8em;background-position:.3em .3em}
+/* a nota que a pessoa monta: a foto fica embaixo da folha, e a aba Foto desce a folha. 30,8 é múltiplo de 2,8, pra linha continuar no lugar */
+.nota:not(.minha) :is(.fc,.fl){display:none}.minha::before{display:none}.nota .fc{position:absolute;inset:0 0 auto;height:36%;background:url(img/gatos.webp) 50% 62%/cover}
+.fl{position:absolute;inset:0;font-size:calc(100cqw/44);background:var(--fo);transition:background-color .45s,translate .8s var(--mola),border-radius .5s;overflow:hidden}.capa .fl{translate:0 30.8em;border-radius:4.2em 4.2em 0 0}
+.fl::before{content:"";position:absolute;inset:0;--p:rgba(17,17,17,.09);background-size:2.8em 2.8em;background-position:.6em 0;-webkit-mask:linear-gradient(transparent 2em,#000 20em);mask:linear-gradient(transparent 2em,#000 20em)}.noite .fl::before{--p:rgba(245,245,245,.1)}
+.minha .nt>*{transition:translate .8s var(--mola)}.capa .nt>:is(.ti,.ctg){translate:0 21.2em}.capa .nt>.ctg~*{translate:0 19.6em}
+.minha .vb :is(.bq,.par i){transition:background-color .45s,color .45s}.capa .sb{color:#fff}.capa .sb [fill="#111"]{fill:#fff}.capa .sb [stroke="#111"]{stroke:#fff}.capa .vb :is(.bq,.par i){background:rgba(12,20,60,.55);color:#fff}
+/* régua ao lado do celular: só o que a aba aberta muda */
+.es:not([hidden]){--av:var(--fm);position:absolute;left:calc(100% + 16px);top:0;bottom:0;width:44px;display:flex;flex-direction:column;justify-content:center;gap:18px}.es>div:not([hidden]){display:flex;flex-direction:column;min-height:0}.es [hidden]{display:none}
+.es button{flex:0 1 44px;min-height:0;width:44px;height:44px;background:none;display:grid;place-items:center}
+.es button::before{content:"";width:28px;height:28px;border-radius:50%;background-color:var(--bo);box-shadow:0 0 0 1px rgba(17,17,17,.12);transition:transform .4s var(--mola),box-shadow .2s}.es button:hover::before{transform:scale(1.14)}.es button:active::before{transform:scale(.86)}
+#vm .papel::before{width:34px;height:34px;font-size:3.4px;background-color:var(--fo);--p:rgba(17,17,17,.36);background-size:2.8em 2.8em;background-position:.3em .3em}
+#efu button{flex-basis:52px;height:52px}
 #vm .es [aria-pressed=true]::before{box-shadow:0 0 0 2.5px var(--av),0 0 0 4.5px #111}
 @media(max-width:899px){.ex{right:16px;top:16px}.k h3,.s8 h3{padding-right:46px}.ex::after{inset:-16px -16px -800px -700px}
 .vm{width:calc(100vw - 24px);height:calc(100svh - 24px);border-radius:32px;overflow-y:auto}.vm .vx{position:sticky;float:right;right:14px;top:14px;margin:14px 14px 0 0}.vm .ve{position:static;width:auto;display:block;padding:22px 20px 0}.vm h2{font-size:29px;padding-right:14px}.vm p{margin-top:8px;font-size:17px;min-height:2.8em}.vl{grid-template-columns:1fr 1fr;margin:16px 0 0;width:auto}.vl button{height:48px;padding:0 12px;gap:9px;font-size:16px;line-height:1.1}.vl svg{width:22px;height:22px}.vm .va{position:relative;right:auto;top:auto;height:auto;width:min(330px,80%);margin:22px auto 26px}.va .fone{height:auto}}
