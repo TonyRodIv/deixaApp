@@ -30,7 +30,7 @@ class Desfoque extends StatefulWidget {
 }
 
 class _DesfoqueState extends State<Desfoque> {
-  static const _forca = 28.0;
+  static const _forca = 20.0;
   late final _shader = Desfoque._programa?.fragmentShader();
 
   @override

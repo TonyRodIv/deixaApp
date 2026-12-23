@@ -18,21 +18,22 @@ import '../../dados/atualiza.dart';
 import '../../dados/repositorio.dart';
 import '../inicio/estado.dart';
 import '../lembretes/criar_rapido.dart';
+import 'previas.dart';
 import 'toque.dart';
 
-/// Uma coisa nova. [previa] usa as peças de verdade do app sempre que dá:
+/// Uma coisa nova. [previa] é obrigatória e usa as peças de verdade do app:
 /// assim ela nunca fica diferente do que a pessoa vai encontrar.
 class Novidade {
   const Novidade(
     this.titulo,
     this.texto, {
-    this.previa,
+    required this.previa,
     this.atalho,
     this.icone,
     this.ir,
   });
   final String titulo, texto;
-  final WidgetBuilder? previa;
+  final WidgetBuilder previa;
 
   /// O botão que leva até a novidade. Recebe o Início já na frente.
   final String? atalho;
@@ -44,14 +45,81 @@ class Novidade {
 /// quem está instalando. Nulo quando não tem nada que mereça: aí vai uma dica.
 /// Com foto, ela fica em `tool/destaque.webp`.
 const Destaque? destaque = Destaque(
-  'Mapa no lembrete',
-  'As ruas em volta do lugar aparecem dentro do lembrete.',
-  'local',
+  'Todo lembrete avisa na hora',
+  'E antes também, com o tempo que você escolher.',
+  'lembrete',
 );
 
 /// As 3 últimas versões. A primeira é a atual. Um teste cobra os dois. Toda
-/// versão nova entra aqui, com atalho e, se der, uma prévia.
+/// versão nova entra aqui, com atalho e prévia.
 final novidades = <(String, List<Novidade>)>[
+  (
+    '2.0.5',
+    [
+      Novidade(
+        'Todo lembrete avisa na hora',
+        'Antes, quem deixava 10 minutos antes não recebia nada na hora. Agora '
+            'o aviso antes é um extra, e você escolhe quanto tempo.',
+        previa: (_) => const PreviaAvisoAntes(),
+        atalho: 'Criar lembrete',
+        icone: LucideIcons.bell,
+        ir: (c, _) => abreCriarRapido(c),
+      ),
+      Novidade(
+        'Aviso ao chegar ou ao sair',
+        'Com um endereço no lembrete, escolha se ele avisa quando você chega, '
+            'quando você sai ou se não avisa.',
+        previa: (_) => const PreviaAvisoDoLocal(),
+        atalho: 'Criar lembrete',
+        icone: LucideIcons.map_pin,
+        ir: (c, _) => abreCriarRapido(c),
+      ),
+      Novidade(
+        'Tela cheia com o celular bloqueado',
+        'O lembrete aparece por cima do bloqueio e toca mesmo no silencioso. '
+            'O sino e o relógio agora se mexem.',
+        previa: (_) => const PreviaTocando(),
+        atalho: 'Ver a tela cheia',
+        icone: LucideIcons.bell_ring,
+        ir: (c, casa) {
+          casa.vai(Aba.perfil);
+          abreToque(c);
+        },
+      ),
+      Novidade(
+        'Fundo da nota por igual',
+        'Linhas, grade e pontos têm o mesmo tamanho na folha toda, e ligar o '
+            'fundo não tira o texto do lugar.',
+        previa: (_) => const PreviaPapel(),
+      ),
+      Novidade(
+        'Tema escuro mais escuro',
+        'O topo do Início, do Calendário e do Perfil agora é quase preto e se '
+            'separa melhor do painel.',
+        previa: (_) => const PreviaTopo(),
+      ),
+      Novidade(
+        'Digite a hora',
+        'Toque na hora ou nos minutos do lembrete e escreva o número. As '
+            'setas continuam de 5 em 5.',
+        previa: (_) => const PreviaHora(),
+      ),
+      Novidade(
+        'Nomes longos sem letra miúda',
+        'No topo da tela, o nome comprido agora é cortado e a letra fica do '
+            'tamanho normal.',
+        previa: (_) => const PreviaNomeLongo(),
+      ),
+      Novidade(
+        'Configurações sempre à vista',
+        'Ao rolar o Perfil, o título fica preso no alto.',
+        previa: (_) => const PreviaConfiguracoes(),
+        atalho: 'Ver no Perfil',
+        icone: LucideIcons.user,
+        ir: (_, casa) => casa.vai(Aba.perfil),
+      ),
+    ],
+  ),
   (
     '2.0.4',
     [
@@ -59,6 +127,7 @@ final novidades = <(String, List<Novidade>)>[
         'Mapa no lembrete',
         'Escolha um endereço em Local e as ruas em volta aparecem no '
             'lembrete. Toque no mapa pra ver a rota.',
+        previa: (_) => const PreviaMapa(),
         atalho: 'Criar lembrete',
         icone: LucideIcons.map_pin,
         ir: (c, _) => abreCriarRapido(c),
@@ -72,6 +141,7 @@ final novidades = <(String, List<Novidade>)>[
         'Lembrete em tela cheia',
         'Na hora, ele ocupa a tela e toca até você responder. Ligue e escolha '
             'o toque no Perfil.',
+        previa: (_) => const PreviaTocando(),
         atalho: 'Escolher o toque',
         icone: LucideIcons.bell_ring,
         ir: (c, casa) {
@@ -83,52 +153,26 @@ final novidades = <(String, List<Novidade>)>[
         'Só o que falta hoje',
         'Toque na contagem do Início pra ver só os lembretes de hoje ou só os '
             'atrasados.',
+        previa: (_) => const PreviaContagem(),
         atalho: 'Ver a agenda',
         icone: LucideIcons.list_checks,
         ir: (_, casa) => casa.foca(Foco.hoje),
       ),
-      const Novidade(
+      Novidade(
         'Notas importadas na sua frente',
         'Depois de importar, o app já mostra o que chegou.',
+        previa: (_) => const PreviaImportou(),
       ),
-      const Novidade(
+      Novidade(
         'Checklist com espaço',
-        'Com linhas ou quadriculado na nota, os itens ficam do tamanho normal '
-            'e o fundo se ajusta a eles.',
+        'Com linhas ou quadriculado na nota, os itens ganharam mais espaço.',
+        previa: (_) => const PreviaChecklist(),
       ),
-      const Novidade(
+      Novidade(
         'Melhorias visuais',
         'Painéis mais fluidos, menu mais limpo e correção do tema que voltava '
             'pro claro.',
-      ),
-    ],
-  ),
-  (
-    '2.0.2',
-    [
-      const Novidade(
-        'Dia e hora mais fáceis de ler',
-        'Ao escrever um lembrete, as palavras coloridas não encostam mais nas '
-            'outras.',
-      ),
-      Novidade(
-        'Fixe ou exclua sem abrir a nota',
-        'Segure uma nota na lista pra fixar, desafixar ou excluir.',
-        atalho: 'Ver as notas',
-        icone: LucideIcons.file_text,
-        ir: (_, casa) => casa.notas(),
-      ),
-      Novidade(
-        'Capa da nota mais fácil de mexer',
-        'Segure na capa: Trocar e Ajustar ficam lado a lado.',
-      ),
-      Novidade(
-        'Sair avisa o que você perde',
-        'Antes de sair, o app avisa que tudo some e lembra de exportar uma '
-            'cópia.',
-        atalho: 'Ver no Perfil',
-        icone: LucideIcons.user,
-        ir: (_, casa) => casa.vai(Aba.perfil),
+        previa: (_) => const PreviaBarra(),
       ),
     ],
   ),
@@ -371,14 +415,13 @@ class _Item extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (n.previa case final p?)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: ClipPath(
-              clipper: ShapeBorderClipper(shape: Cantos.todos(Raios.xl)),
-              child: p(context),
-            ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: ClipPath(
+            clipper: ShapeBorderClipper(shape: Cantos.todos(Raios.xl)),
+            child: n.previa(context),
           ),
+        ),
         Text(
           n.titulo,
           style: Textos.campoPrincipal.copyWith(color: c.textPrimary),

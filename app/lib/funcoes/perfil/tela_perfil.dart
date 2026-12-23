@@ -46,16 +46,66 @@ class EscolheTema extends ConsumerWidget {
   }
 }
 
-class TelaPerfil extends StatelessWidget {
+class TelaPerfil extends StatefulWidget {
   const TelaPerfil({super.key});
 
   @override
+  State<TelaPerfil> createState() => _TelaPerfilState();
+}
+
+class _TelaPerfilState extends State<TelaPerfil> {
+  final _andar = ValueNotifier(0.0);
+
+  @override
+  void dispose() {
+    _andar.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => TelaNoirQueSobe(
+    andar: _andar,
+    titulo: _BarraDoPerfil(_andar),
     topo: const Padding(
       padding: EdgeInsets.fromLTRB(24, 16, 24, 28),
       child: TopoPerfil(),
     ),
     slivers: [AjustesDoPerfil(MediaQuery.viewPaddingOf(context).bottom + 124)],
+  );
+}
+
+/// Entra quando a foto e o nome somem, e fica presa no alto enquanto rola.
+class _BarraDoPerfil extends StatelessWidget {
+  const _BarraDoPerfil(this.andar);
+  final ValueNotifier<double> andar;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: andar,
+    builder: (_, filho) {
+      // Só na metade de cima: antes disso, a foto ainda está à vista.
+      final t = ((andar.value - .5) / .5).clamp(0.0, 1.0);
+      return ExcludeSemantics(
+        excluding: t < .5,
+        child: ClipRect(
+          child: Align(
+            alignment: Alignment.bottomLeft,
+            heightFactor: t,
+            child: Opacity(opacity: t, child: filho),
+          ),
+        ),
+      );
+    },
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(24, 2, 24, 16),
+      child: Semantics(
+        header: true,
+        child: Text(
+          'Configurações',
+          style: Textos.tituloPainel.copyWith(color: context.cores.textPrimary),
+        ),
+      ),
+    ),
   );
 }
 

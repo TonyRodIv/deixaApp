@@ -38,7 +38,7 @@ class BarraInferior extends ConsumerWidget {
           ),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(24, 56, 24, base + 12),
+          padding: EdgeInsets.fromLTRB(24, 12, 24, base + 12),
           child: const BarraLigada(),
         ),
       ],
@@ -117,6 +117,8 @@ class BarraDesenho extends ConsumerWidget {
         largura: 48,
         altura: 48,
         cor: c.fundoSuave,
+        // Mais escura no claro e mais clara no noturno, bem de leve.
+        borda: BorderSide(color: c.textPrimary.withValues(alpha: .04)),
         cantos: Quatro.todos(emCasa ? 24 : Raios.lg),
         child: AnimatedSwitcher(
           layoutBuilder: empilha,
@@ -173,7 +175,7 @@ class BarraDesenho extends ConsumerWidget {
                   color: c.textPrimary,
                   border: Border.all(
                     width: 2.5,
-                    color: vertical ? Paleta.neutral950 : c.surfaceCard,
+                    color: vertical ? c.surfaceNoir : c.surfaceCard,
                   ),
                 ),
               ),

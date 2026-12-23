@@ -284,7 +284,7 @@ class QuadroNoir extends StatelessWidget {
     return FadeTransition(
       opacity: RotaDeixa.de(context)?.animation ?? kAlwaysCompleteAnimation,
       child: ColoredBox(
-        color: Paleta.neutral950,
+        color: context.cores.surfaceNoir,
         child: Center(
           child: SizedBox.fromSize(
             size: s,
@@ -419,35 +419,51 @@ Future<void> avisaPronto(
   context,
   Chegada.painelBaixo,
   (c) => PainelBaixo(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const IconeVivo(Duotone.feito, tamanho: 64),
-        const SizedBox(height: 12),
-        Text(
-          titulo,
-          textAlign: TextAlign.center,
-          style: Textos.tituloPainel.copyWith(
-            color: c.cores.textPrimary,
-            fontSize: 26,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          texto,
-          textAlign: TextAlign.center,
-          style: Textos.apoioTexto.copyWith(
-            color: c.cores.textSecondary,
-            fontSize: 16,
-            height: 1.35,
-          ),
-        ),
-        const SizedBox(height: 24),
-        BotaoLargo(ok, aoTocar: () => Navigator.pop(c)),
-      ],
-    ),
+    child: DesenhoPronto(titulo, texto, ok, aoFechar: () => Navigator.pop(c)),
   ),
 );
+
+/// Só o desenho. Também é a prévia das Novidades.
+class DesenhoPronto extends StatelessWidget {
+  const DesenhoPronto(
+    this.titulo,
+    this.texto,
+    this.ok, {
+    super.key,
+    required this.aoFechar,
+  });
+  final String titulo, texto, ok;
+  final VoidCallback aoFechar;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const IconeVivo(Duotone.feito, tamanho: 64),
+      const SizedBox(height: 12),
+      Text(
+        titulo,
+        textAlign: TextAlign.center,
+        style: Textos.tituloPainel.copyWith(
+          color: context.cores.textPrimary,
+          fontSize: 26,
+        ),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        texto,
+        textAlign: TextAlign.center,
+        style: Textos.apoioTexto.copyWith(
+          color: context.cores.textSecondary,
+          fontSize: 16,
+          height: 1.35,
+        ),
+      ),
+      const SizedBox(height: 24),
+      BotaoLargo(ok, aoTocar: aoFechar),
+    ],
+  );
+}
 
 /// Pergunta curta com um botão de sim e um de não.
 Future<bool> confirma(

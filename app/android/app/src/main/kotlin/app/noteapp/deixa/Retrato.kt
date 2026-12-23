@@ -17,8 +17,8 @@ class Item(val j: JSONObject) {
     val icone: String get() = j.optString("icone", "geral")
     val local: String get() = j.optString("local")
 
-    /** Minutos antes. Negativo não avisa. */
-    val avisar: Int get() = j.optInt("avisar", -1)
+    /** Minutos do aviso antes. Zero não tem. Na hora, toca sempre. */
+    val avisar: Int get() = j.optInt("avisar", 0)
     val chave: String get() = "$id@$quando"
 }
 

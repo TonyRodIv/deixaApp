@@ -117,13 +117,10 @@ class CabecalhoFrase extends ConsumerWidget {
       aoTocar: () => casa.agenda(d),
     );
     // Um só: o nome e o ícone dele. A contagem fica pra quando são vários.
-    Widget soUm(ItemAgenda i) => ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 240),
-      child: PilulaNoir(
-        i.titulo,
-        icone: i.desenho,
-        aoTocar: () => abreItem(context, i),
-      ),
+    Widget soUm(ItemAgenda i) => PilulaNoir(
+      i.titulo,
+      icone: i.desenho,
+      aoTocar: () => abreItem(context, i),
     );
     Widget hora(DateTime d) => PilulaHora(
       horaDe(d),
@@ -193,7 +190,7 @@ class CabecalhoFrase extends ConsumerWidget {
       TipoCaso.reuniao => (
         [
           TextoFrase(i!.evento!.pessoas.isEmpty ? 'Hoje tem' : 'Reunião'),
-          PilulaNoir(_comQuem(i), icone: Duotone.reuniao),
+          PilulaNoir(_comQuem(i), icone: Duotone.reuniao, limite: 24),
         ],
         [
           TextoFrase(i.quando.isAfter(agora) ? 'Começa em' : 'Começou'),
@@ -326,7 +323,7 @@ class CabecalhoFrase extends ConsumerWidget {
   static String _comQuem(ItemAgenda i) {
     final p = i.evento!.pessoas;
     if (p.isEmpty) return i.titulo;
-    final um = p.first.split(' ').first;
+    final um = curto(p.first.split(' ').first, 9);
     return p.length == 1 ? 'com $um' : 'com $um e mais ${p.length - 1}';
   }
 

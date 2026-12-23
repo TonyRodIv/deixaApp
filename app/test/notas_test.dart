@@ -189,39 +189,56 @@ void main() {
         t.getRect(find.byWidget(e.widget)),
     ];
     expect(topos, hasLength(4));
-    expect(topos[1].height, closeTo(28, .01));
+    expect(topos[1].height, closeTo(32, .01));
     expect(topos[2].height, greaterThan(50));
     final papel = t.getTopLeft(find.byType(NaPauta).first).dy;
     for (final r in topos.skip(1)) {
-      final linhas = (r.top - papel) / 28;
+      final linhas = (r.top - papel) / 32;
       expect(linhas, closeTo(linhas.roundToDouble(), .01));
     }
     expect(t.takeException(), isNull);
     await _fecha(t);
   });
 
-  testWidgets('com linhas no fundo, o checklist fica do tamanho dele', (
-    t,
-  ) async {
+  testWidgets('ligar o fundo não tira nada do lugar', (t) async {
     await _abre(t);
-    await _teclado(t, 'Arroz\nFeijão\nFim');
-    for (final l in _linhas(t).take(2)) {
-      l.bloco.tipo = TipoBloco.check;
+    await _teclado(t, 'Título\nSub\nArroz\nFeijão\nItem\nCitação\nFim');
+    for (final (i, tipo) in const [
+      TipoBloco.titulo,
+      TipoBloco.subtitulo,
+      TipoBloco.check,
+      TipoBloco.check,
+      TipoBloco.lista,
+      TipoBloco.citacao,
+    ].indexed) {
+      _linhas(t)[i].bloco.tipo = tipo;
     }
     await t.tap(find.byType(BlocoDeTexto).first);
     await _anda(t);
-    double alto() => t.getSize(find.byType(NaPauta).first).height;
-    final liso = alto();
-    await t.tap(find.bySemanticsLabel('Mais opções'));
-    await _anda(t);
-    await t.tap(find.text('Tema'));
-    await _anda(t);
-    await t.tap(find.bySemanticsLabel('Fundo de linhas'));
-    await _anda(t);
-    await t.binding.handlePopRoute();
-    await _anda(t);
-    expect(alto(), closeTo(liso, 1.6));
-    expect(alto(), closeTo(40, .01));
+    List<Rect> lugares() => [
+      for (final e in find.byType(EditableText).evaluate())
+        t.getRect(find.byWidget(e.widget)),
+    ];
+    final liso = lugares();
+    for (final e in find.byType(NaPauta).evaluate()) {
+      final n = e.size!.height / 32;
+      expect(n, closeTo(n.roundToDouble(), .001));
+    }
+    for (final fundo in ['linhas', 'quadriculado', 'pontos']) {
+      await t.tap(find.bySemanticsLabel('Mais opções'));
+      await _anda(t);
+      await t.tap(find.text('Tema'));
+      await _anda(t);
+      await t.tap(
+        find.bySemanticsLabel(
+          fundo == 'quadriculado' ? 'Fundo quadriculado' : 'Fundo de $fundo',
+        ),
+      );
+      await _anda(t);
+      await t.binding.handlePopRoute();
+      await _anda(t);
+      expect(lugares(), liso, reason: fundo);
+    }
     expect(t.takeException(), isNull);
     await _fecha(t);
   });

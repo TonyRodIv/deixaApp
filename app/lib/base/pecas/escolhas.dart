@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 
@@ -8,6 +9,7 @@ import '../frase/datas.dart';
 import '../movimento.dart';
 import '../tema/tema.dart';
 import 'botoes.dart';
+import 'campo.dart';
 import 'forma_viva.dart';
 import 'toque.dart';
 
@@ -142,7 +144,8 @@ class _EscolheDiaState extends State<EscolheDia> {
 
 const _tabular = [FontFeature.tabularFigures()];
 
-/// Menos, hora e mais. Segurar continua andando.
+/// Menos, hora e mais, de 5 em 5. Segurar continua andando. Tocar na hora ou
+/// nos minutos deixa digitar.
 class EscolheHora extends StatelessWidget {
   const EscolheHora({
     super.key,
@@ -170,19 +173,7 @@ class EscolheHora extends StatelessWidget {
               aoAndar: () => aoMudar((((hora - 1) ~/ 5) * 5 + 1440) % 1440),
               zero: hora == 0 ? () => aoMudar(1435) : null,
             ),
-            Expanded(
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  horaTexto(hora),
-                  textAlign: TextAlign.center,
-                  style: Textos.tituloNota.copyWith(
-                    color: c.textPrimary,
-                    fontFeatures: _tabular,
-                  ),
-                ),
-              ),
-            ),
+            Expanded(child: _HoraDigitada(hora, aoMudar)),
             _Passo(
               icone: LucideIcons.plus,
               rotulo: '5 minutos depois',
@@ -209,6 +200,163 @@ class EscolheHora extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Dois campos de dois números. Completou a hora, vai pros minutos.
+class _HoraDigitada extends StatefulWidget {
+  const _HoraDigitada(this.hora, this.aoMudar);
+  final int hora;
+  final ValueChanged<int> aoMudar;
+
+  @override
+  State<_HoraDigitada> createState() => _HoraDigitadaState();
+}
+
+class _HoraDigitadaState extends State<_HoraDigitada> {
+  late final _textos = [
+    for (final n in _partes) TextEditingController(text: _dois(n)),
+  ];
+  late final _focos = [
+    for (var i = 0; i < 2; i++) FocusNode()..addListener(() => _focou(i)),
+  ];
+
+  /// A última hora que saiu daqui. Se a de fora for outra, foi a seta ou o
+  /// atalho, e os campos acompanham.
+  late int _minha = widget.hora;
+
+  /// Pela última que saiu: o foco muda antes de a tela redesenhar.
+  List<int> get _partes => [_minha ~/ 60, _minha % 60];
+  static String _dois(int n) => '$n'.padLeft(2, '0');
+
+  @override
+  void didUpdateWidget(_HoraDigitada o) {
+    super.didUpdateWidget(o);
+    if (widget.hora == _minha) return;
+    _minha = widget.hora;
+    for (var i = 0; i < 2; i++) {
+      _escreve(i);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final t in _textos) {
+      t.dispose();
+    }
+    for (final f in _focos) {
+      f.dispose();
+    }
+    super.dispose();
+  }
+
+  void _escreve(int i) {
+    final t = _dois(_partes[i]);
+    _textos[i].value = TextEditingValue(
+      text: t,
+      // Com o campo aberto, o próximo número digitado troca tudo.
+      selection: _focos[i].hasFocus
+          ? TextSelection(baseOffset: 0, extentOffset: t.length)
+          : TextSelection.collapsed(offset: t.length),
+    );
+  }
+
+  void _focou(int i) {
+    if (!mounted) return;
+    _escreve(i);
+    setState(() {});
+    if (!_focos[i].hasFocus) return;
+    // O toque põe o cursor depois do foco: marca tudo em seguida.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _focos[i].hasFocus) _escreve(i);
+    });
+  }
+
+  void _digitou(int i, String t) {
+    final n = int.tryParse(t);
+    if (n == null) return;
+    final p = _partes;
+    p[i] = n;
+    _minha = p[0] * 60 + p[1];
+    widget.aoMudar(_minha);
+    // De 3 a 9 não tem segundo número na hora. Nos minutos, de 6 a 9.
+    if (t.length < 2 && n < (i == 0 ? 3 : 6)) return;
+    i == 0 ? _focos[1].requestFocus() : _focos[1].unfocus();
+  }
+
+  Widget _campo(int i) {
+    final c = context.cores;
+    final aberto = _focos[i].hasFocus;
+    return Semantics(
+      label: i == 0 ? 'Hora' : 'Minutos',
+      child: AnimatedContainer(
+        duration: Movimento.tempo(context, Tempos.concluir),
+        width: 60,
+        height: 48,
+        alignment: Alignment.center,
+        decoration: ShapeDecoration(
+          color: c.surfaceContainerHigh,
+          shape: Cantos.todos(
+            Raios.lg,
+            borda: BorderSide(
+              width: 2,
+              color: c.accentPrimary.withValues(alpha: aberto ? 1 : 0),
+            ),
+          ),
+        ),
+        child: Entrada(
+          controle: _textos[i],
+          foco: _focos[i],
+          centro: true,
+          tipo: TextInputType.number,
+          acao: i == 0 ? TextInputAction.next : TextInputAction.done,
+          corrige: false,
+          formatos: [
+            FilteringTextInputFormatter.digitsOnly,
+            TextInputFormatter.withFunction(
+              (antes, novo) =>
+                  novo.text.length > 2 ||
+                      (int.tryParse(novo.text) ?? 0) > (i == 0 ? 23 : 59)
+                  ? antes
+                  : novo,
+            ),
+          ],
+          aoMudar: (t) => _digitou(i, t),
+          estilo: Textos.tituloNota.copyWith(
+            color: c.textPrimary,
+            fontSize: 28,
+            height: 1.2,
+            fontFeatures: _tabular,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _campo(0),
+        ExcludeSemantics(
+          child: SizedBox(
+            width: 18,
+            child: Text(
+              ':',
+              textAlign: TextAlign.center,
+              style: Textos.tituloNota.copyWith(
+                color: context.cores.textPrimary,
+                fontSize: 28,
+                height: 1.2,
+              ),
+            ),
+          ),
+        ),
+        _campo(1),
+      ],
+    ),
+  );
 }
 
 class _Passo extends StatefulWidget {

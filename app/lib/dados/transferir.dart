@@ -345,7 +345,7 @@ void _copia(Trazido t, Uint8List bytes) {
   ]);
   t.lembretes.addAll([
     for (final l in j['lembretes'] as List)
-      Lembrete.fromJson(l as Map<String, dynamic>),
+      Lembrete.fromJson({'avisaLocal': 'chegar', ...l as Map<String, dynamic>}),
   ]);
 }
 
@@ -487,6 +487,7 @@ Future<(int, int)> guardaTrazido(
         local: l.local,
         lat: l.lat,
         lon: l.lon,
+        avisaLocal: l.avisaLocal,
         notaId: novos[l.notaId] ?? l.notaId,
         icone: l.icone,
         fotos: [

@@ -30,6 +30,7 @@ Lembrete lembrete(
   avisar: 10,
   repetir: repetir,
   local: '',
+  avisaLocal: 'chegar',
   icone: '',
   fotos: '',
   mudouEm: DateTime(2026, 12),

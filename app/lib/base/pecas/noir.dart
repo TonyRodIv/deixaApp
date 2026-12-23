@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart' show Theme;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -18,7 +19,7 @@ class FundoNoir extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: Paleta.neutral950,
+    color: context.cores.surfaceNoir,
     child: Stack(
       children: [
         Positioned(
@@ -44,7 +45,16 @@ class FundoNoir extends StatelessWidget {
 double escalaDaFrase(BuildContext c) =>
     (MediaQuery.sizeOf(c).width / 440).clamp(.72, 1);
 
-/// Pílula sobre noir: 48 de altura, texto 28.
+/// Nome comprido para no limite, com reticências. Conta letra como a pessoa vê,
+/// então emoji não quebra no meio.
+String curto(String t, [int limite = 18]) {
+  final l = t.characters;
+  return l.length <= limite
+      ? t
+      : '${l.take(limite - 1).toString().trimRight()}…';
+}
+
+/// Pílula sobre noir: 48 de altura, texto 28. Mostra até [limite] letras.
 class PilulaNoir extends StatelessWidget {
   const PilulaNoir(
     this.texto, {
@@ -56,9 +66,15 @@ class PilulaNoir extends StatelessWidget {
     this.aoTocar,
     this.rotulo,
     this.fator = 1,
+    this.limite = 18,
+    this.vez,
   });
 
+  /// Mudou: o ícone repete o gesto.
+  final Object? vez;
+
   final String texto;
+  final int limite;
 
   /// Duotone, na mesma cor do texto.
   final Duotone? icone;
@@ -110,18 +126,27 @@ class PilulaNoir extends StatelessWidget {
                 child: AnimatedSwitcher(
                   duration: Movimento.tempo(context, Tempos.troca),
                   layoutBuilder: empilha,
-                  child: IconeQueAcorda(
-                    icone!,
-                    key: ValueKey(icone),
-                    tamanho: 32 * e,
-                    cor: cor,
-                  ),
+                  child: vez != null
+                      ? IconeVivo(
+                          icone!,
+                          key: ValueKey(icone),
+                          entra: false,
+                          vez: vez,
+                          tamanho: 32 * e,
+                          cor: cor,
+                        )
+                      : IconeQueAcorda(
+                          icone!,
+                          key: ValueKey(icone),
+                          tamanho: 32 * e,
+                          cor: cor,
+                        ),
                 ),
               ),
             ),
           Flexible(
             child: TextoQueTroca(
-              texto,
+              curto(texto, limite),
               estilo: Textos.destaquePilula.copyWith(
                 color: cor,
                 fontSize: 28 * e,
@@ -241,7 +266,8 @@ class TextoFrase extends StatelessWidget {
   );
 }
 
-/// Uma linha da frase. Encolhe junto se não couber.
+/// Uma linha da frase. Se não couber, a letra diminui até 4 e, a partir daí, o
+/// texto da pílula corta.
 class LinhaFrase extends StatelessWidget {
   const LinhaFrase(this.partes, {super.key});
   final List<Widget> partes;
@@ -249,19 +275,71 @@ class LinhaFrase extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 48 * escalaDaFrase(context),
-    child: FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
-      child: Row(
-        children: [
-          for (final (i, p) in partes.indexed) ...[
-            if (i > 0) const SizedBox(width: 8),
-            p,
-          ],
-        ],
+    child: LayoutBuilder(
+      builder: (_, l) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: _AteQuanto(
+          // A letra é 28. Com esta folga, ela nunca fica menor que 24.
+          l.maxWidth * 28 / 24,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (i, p) in partes.indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
+                if (p is PilulaNoir) Flexible(child: p) else p,
+              ],
+            ],
+          ),
+        ),
       ),
     ),
   );
+}
+
+/// Largura máxima da linha. As palavras fixas nunca são cortadas: com a letra
+/// do sistema muito grande, elas passam do máximo e a linha encolhe.
+class _AteQuanto extends SingleChildRenderObjectWidget {
+  const _AteQuanto(this.maximo, {required Row super.child});
+  final double maximo;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderAteQuanto(maximo);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderAteQuanto r) =>
+      r.maximo = maximo;
+}
+
+class _RenderAteQuanto extends RenderProxyBox {
+  _RenderAteQuanto(this._maximo);
+  double _maximo;
+  set maximo(double v) {
+    if (v == _maximo) return;
+    _maximo = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    final linha = child! as RenderFlex;
+    var fixo = 0.0;
+    for (var f = linha.firstChild; f != null; f = linha.childAfter(f)) {
+      final cede = ((f.parentData! as FlexParentData).flex ?? 0) > 0;
+      final quer = f.getMaxIntrinsicWidth(double.infinity);
+      fixo += cede ? min(quer, 120) : quer;
+    }
+    linha.layout(
+      BoxConstraints(maxWidth: max(_maximo, fixo)),
+      parentUsesSize: true,
+    );
+    size = constraints.constrain(linha.size);
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints c) =>
+      c.constrain(child!.getDryLayout(BoxConstraints(maxWidth: _maximo)));
 }
 
 /// Pinta um pedaço com as cores do noturno, pra ficar sobre noir.

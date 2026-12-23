@@ -168,9 +168,9 @@ class LembreteAberto extends ConsumerWidget {
           LinhaDado(
             icone: Duotone.lembrete,
             titulo: avisoNome(l.avisar),
-            apoio: l.repetir.isEmpty
-                ? 'Não repete'
-                : Repeticao.nome(l.repetir, leDia(l.dia)),
+            apoio:
+                '${l.avisar > 0 ? 'E na hora · ' : ''}'
+                '${l.repetir.isEmpty ? 'Não repete' : Repeticao.nome(l.repetir, leDia(l.dia))}',
             grande: true,
           ),
         ),
@@ -211,7 +211,7 @@ class LembreteAberto extends ConsumerWidget {
                           ),
                           if (l.lat != null)
                             Text(
-                              'Avisa quando você chegar',
+                              avisosDoLocal[l.avisaLocal]!,
                               style: Textos.apoioTexto.copyWith(
                                 color: c.textSecondary,
                               ),

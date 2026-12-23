@@ -13,6 +13,7 @@ import '../../base/janela.dart';
 import '../../base/movimento.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/campo.dart';
+import '../../base/pecas/noir.dart';
 import '../../base/pecas/painel.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/toque.dart';
@@ -533,7 +534,7 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
                         : 1,
                     child: Pilula(
                       icone: LucideIcons.map_pin,
-                      texto: r.local.isEmpty ? 'Local' : r.local,
+                      texto: r.local.isEmpty ? 'Local' : curto(r.local),
                       aoTocar: () => _expande(Campo.local),
                     ),
                   ),

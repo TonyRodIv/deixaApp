@@ -63,12 +63,22 @@ class _Toque extends ConsumerStatefulWidget {
 class _ToqueState extends ConsumerState<_Toque> {
   late final _vida = AppLifecycleListener(
     onPause: () => Nativo.previaDoToque(null),
+    onResume: _confere,
   );
+
+  /// O Android pode tirar a permissão depois, e sem ela só aparece o aviso.
+  bool _falta = false;
+
+  Future<void> _confere() async {
+    final tem = await Nativo.tem('telaCheia');
+    if (mounted) setState(() => _falta = Nativo.existe && !tem);
+  }
 
   @override
   void initState() {
     super.initState();
     _vida;
+    _confere();
   }
 
   @override
@@ -116,6 +126,22 @@ class _ToqueState extends ConsumerState<_Toque> {
             ),
           ),
         ]),
+        Aparece(
+          se: a.telaCheia && _falta,
+          vao: 16,
+          child: GrupoLinhas([
+            (f) => LinhaAjuste(
+              forma: f,
+              icone: LucideIcons.bell_ring,
+              titulo: 'Falta uma permissão',
+              apoio: 'Toque pra permitir a tela cheia nos ajustes do celular',
+              aoTocar: () async {
+                await Nativo.pede('telaCheia');
+                await _confere();
+              },
+            ),
+          ]),
+        ),
         Aparece(
           se: a.telaCheia,
           vao: 16,

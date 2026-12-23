@@ -40,7 +40,7 @@ object Toque {
     }
 
     /** Volume de alarme: toca mesmo com o celular no silencioso. */
-    private val comoAlarme = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+    val comoAlarme = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
 
     /** O Android não deixa trocar o som de um canal pronto: cada escolha tem o dela. */
@@ -58,6 +58,21 @@ object Toque {
                 setSound(som, comoAlarme)
                 enableVibration(vibra)
                 if (vibra) vibrationPattern = VIBRA
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            },
+        )
+        return id
+    }
+
+    /** O do serviço, que toca o som ele mesmo. O canal fica quieto. */
+    fun canalQuieto(c: Context): String {
+        val id = "tela_cheia"
+        if (Build.VERSION.SDK_INT < 26) return id
+        c.getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(id, "Lembrete em tela cheia", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "O som e a vibração você escolhe no Perfil do Deixa"
+                setSound(null, null)
+                enableVibration(false)
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             },
         )

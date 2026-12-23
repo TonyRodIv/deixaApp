@@ -33,6 +33,9 @@ class Lembretes extends Table {
   TextColumn get local => text().withDefault(const Constant(''))();
   RealColumn get lat => real().nullable()();
   RealColumn get lon => real().nullable()();
+
+  /// `chegar`, `sair` ou `nao`. Só vale com endereço.
+  TextColumn get avisaLocal => text().withDefault(const Constant('chegar'))();
   TextColumn get notaId => text().nullable()();
 
   /// Nome do duotone que a pessoa escolheu. Vazio segue o texto do título.
@@ -98,7 +101,7 @@ class Banco extends _$Banco {
   Banco([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'deixa'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -109,6 +112,7 @@ class Banco extends _$Banco {
     // Daqui pra frente só se acrescenta: tem nota de verdade no celular.
     onUpgrade: (m, de, _) async {
       if (de < 2) await m.addColumn(notas, notas.tema);
+      if (de < 3) await m.addColumn(lembretes, lembretes.avisaLocal);
     },
   );
 

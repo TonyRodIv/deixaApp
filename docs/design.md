@@ -56,6 +56,13 @@ A contagem é a mesma do Início: apenas os lembretes pendentes de hoje.
 | 2 · Expandido | O mesmo painel cresce conforme o gesto. A frase permanece no lugar, os atalhos são ocultados e os campos aparecem recolhidos. Basta um gesto curto ou um toque na alça. Arrastar para baixo recolhe o painel e reabre o teclado. Tocar em um campo abre somente ele, e a escolha do dia o fecha. |
 | 3 · Confirmar | A frase completa aparece em pílulas sobre noir. Tocar em uma pílula altera somente aquela parte. |
 
+### Quando avisa
+
+- Todo lembrete avisa na hora marcada. Não é uma opção.
+- Avisar antes é um aviso a mais: Não, 10 min, 1 hora, 1 dia ou Personalizado, em minutos, horas ou dias, até 30 dias. O padrão é 10 min. Se esse momento já passou, vale somente o da hora.
+- O aviso antes é uma notificação comum. A tela cheia aparece somente na hora.
+- A hora muda de 5 em 5 min pelas setas. Tocar na hora ou nos minutos permite digitar o número exato. Ao completar a hora, o cursor passa para os minutos.
+
 ## Prioridade do cabeçalho do Início
 
 Proposta. Quando mais de um caso se aplica, é exibido apenas o primeiro da lista:
@@ -69,20 +76,22 @@ Tocar na contagem do cabeçalho expande a agenda já filtrada: Próxima hora, Pr
 
 ## Barra inferior e topo das listas
 
-- Atrás da barra inferior há um único blur progressivo: forte na base e zero no topo. O fundo acompanha, de 90% a 0.
+- Atrás da barra inferior há um único blur progressivo: forte na base e zero no topo. Começa 12 acima dos botões. O fundo acompanha, de 90% a 0.
 - Na economia de bateria não há blur, e o fundo vai de 100% a 0.
 - Na agenda, nas notas e no calendário, a lista passa por trás do cabeçalho e desaparece antes de chegar ao topo da busca. O esfumado desce 40 além do cabeçalho e só aparece depois que a pessoa rola.
 
 ## Lembrete em tela cheia
 
 - É opcional e fica em Perfil, Avisos. Exige a permissão de tela cheia do Android.
-- Usa a tela Tocando, na versão Simples. O som se repete por até 1 minuto, no volume do alarme. Sem resposta, o som para e o aviso permanece na lista.
+- Usa a tela Tocando, na versão Simples. O som se repete por até 1 minuto, no volume do alarme, inclusive com o celular no silencioso. Durante uma ligação, somente vibra. Sem resposta, o som para e o aviso permanece na lista.
+- O sino balança e solta anéis, e o relógio dá uma volta, a cada 2,2 s, até a pessoa responder. Com pouca bateria ou movimento reduzido, a tela fica parada.
 - Com o celular em uso em outro app, o Android mostra somente o aviso no topo.
 - Há cinco toques próprios, o alarme do celular e os sons do aparelho. Tocar em um deles reproduz a prévia.
 
 ## Mapa do local
 
 - Aparece no lembrete aberto e no campo Local quando a pessoa escolhe um endereço. Só com o nome escrito, não há mapa.
+- Com um endereço, há três opções: Ao chegar, Ao sair e Não avisar. O padrão é Ao chegar. O aviso de local vale somente no dia do lembrete.
 - Mede 136 de altura, com raio 24, e mostra cerca de 600 m de largura. O lugar fica no centro, com o marcador laranja.
 - Tem somente quadras, ruas, áreas verdes, água e os nomes que cabem. Usa as cores do tema, inclusive no noturno.
 - Tocar abre a rota no app de mapas do celular.
@@ -103,6 +112,7 @@ Tocar na contagem do cabeçalho expande a agenda já filtrada: Próxima hora, Pr
 | bg/canvas | #F3F3F1 | #0C0C0C | Fundo geral |
 | bg/atras | #000000 | #000000 | Atrás dos painéis altos |
 | surface/card | #FFFFFF | #141414 | Painel e cartão |
+| surface/noir | #0C0C0C | #050505 | Topo do Início, Calendário e Perfil |
 | surface/container | #E6E6E3 | #1B1B1B | Botão, input, item de grupo |
 | surface/container-high | #D8D8D4 | #292929 | Um nível acima do container |
 | text/primary | #111111 | #F5F5F5 | Título e corpo de nota |
@@ -112,7 +122,7 @@ Tocar na contagem do cabeçalho expande a agenda já filtrada: Próxima hora, Pr
 | feedback/danger-container | #FFC2BF | #6B1914 | Fundo de excluir |
 | feedback/on-danger | #8C201A | #FFA5A0 | Texto e ícone de excluir |
 
-O topo de Início, Calendário e confirmação é noir (neutral/950) nos dois temas. Somente o painel muda de cor.
+O topo de Início, Calendário, Perfil e das telas no mesmo estilo usa surface/noir. No noturno ele é quase preto, para se separar do painel.
 
 ## Raios, cantos e espaços
 
@@ -199,7 +209,7 @@ São 73 duotone, em `docs/icones/`. No Figma, ficam na página Documentação, s
 - O item ativo usa accent/primary e fica com os quatro cantos em radius/lg.
 - Aplica-se na horizontal, na vertical e em grade. Agrupe somente ações da mesma família.
 - Alternador de agenda e notas: dois ícones de 50×46, sempre à direita do título. O ícone de lista representa a agenda e o de folha, as notas. O de calendário é usado somente na barra, para o mês.
-- Barra de baixo: o botão da esquerda é o Calendário no Início e a casa no Calendário e no Perfil. Os dois ícones são text/secondary. A foto sempre representa o Perfil e não muda quando ele está aberto. Nesse caso, tocar nela retorna à tela anterior, no estado em que estava.
+- Barra de baixo: o botão da esquerda é o Calendário no Início e a casa no Calendário e no Perfil. Os dois ícones são text/secondary, e o botão tem uma borda de 1 em text/primary a 4%. A foto sempre representa o Perfil e não muda quando ele está aberto. Nesse caso, tocar nela retorna à tela anterior, no estado em que estava.
 - Título da tela expandida, em 40 Bold: na agenda, dia, número e mês em uma linha (Sáb, 19 dez). Em Notas, apenas o nome da tela, sem contagem.
 
 ### Editor de texto
@@ -246,8 +256,8 @@ São 73 duotone, em `docs/icones/`. No Figma, ficam na página Documentação, s
 | Apoio dentro da caixa | neutral/700 em vermelho, azul e roxo | neutral/400 em amarelo, laranja, verde e menta |
 
 - Todo texto tem contraste de 4,5 ou mais, e o pino tem 3. Dia, hora, link e pino são ajustados na folha colorida até atingir esse valor. Um teste automático verifica todas as cores.
-- Fundos: liso, pontos, linhas e quadriculado. Em text/primary: pontos a 7% no claro e 9% no noturno, linhas a 4,5% e 5,5%, quadriculado a 3,5% e 4,5%. Intervalo de 28 e ponto de 2,5. O fundo cobre a folha inteira, acompanha a rolagem e fica atrás de título, foto e caixa. Próximo ao topo da tela, desaparece gradualmente atrás dos botões. Apenas a área visível é desenhada.
-- Com desenho no fundo, a linha do corpo passa a ter 28 e os blocos de texto fecham em múltiplos de 28. O item de checklist mantém os 40 que tem sem desenho, e é o fundo que se ajusta a ele: a linha é desenhada embaixo de cada item, e o quadriculado e os pontos passam a ter 40 de largura. Assim, o texto fica sempre alinhado às linhas. Com fonte ampliada, o intervalo aumenta na mesma proporção.
+- Fundos: liso, pontos, linhas e quadriculado. Em text/primary: pontos a 7% no claro e 9% no noturno, linhas a 4,5% e 5,5%, quadriculado a 3,5% e 4,5%. Intervalo de 32 e ponto de 2,5. O fundo cobre a folha inteira, acompanha a rolagem e fica atrás de título, foto e caixa. Próximo ao topo da tela, desaparece gradualmente atrás dos botões. Apenas a área visível é desenhada.
+- A nota tem uma linha só, de 32, com ou sem desenho no fundo. Texto, lista e checklist ocupam uma linha, e título, código e foto fecham em múltiplos dela. Por isso as linhas, a grade e os pontos têm o mesmo intervalo na folha toda, e ativar um fundo não desloca nada. Com fonte ampliada, o intervalo aumenta na mesma proporção.
 - O card da nota usa a cor, sem o desenho. No banco de dados e no arquivo exportado, é gravado como um único texto, por exemplo `azul/pontos`.
 
 ### Menu suspenso
@@ -303,7 +313,7 @@ O texto reconhecido aparece como sugestão no botão, com o dia em azul e a hora
 
 - Card de nota: 188 de largura, raio 24, com capa ou ícone duotone, nunca ambos. A escolha é feita em Mais opções > Ícone ou capa, e uma opção substitui a outra. Sem escolha, é usado o ícone da categoria.
 - Nota fixada mostra o pin de 22 no canto superior direito.
-- Pílulas do resumo: 48 de altura, texto 28, sempre sobre noir.
+- Pílulas do resumo: 48 de altura, texto 28, sempre sobre noir. O texto é cortado em 18 letras, com reticências. A linha pode encolher até o texto ficar com 24, nunca menos.
 
 ### Nota aberta
 
@@ -451,7 +461,7 @@ Há dois tipos de painel, com comportamentos distintos:
 - **Parte da tela:** Início, notas, Perfil e Calendário. Rolar ou arrastar para cima leva o painel ao topo, e o fundo preto assume a cor dele.
 - **Por cima da tela:** todo painel que abre e fecha, como Novidades, Lembrete e Categorias. Mantém o tamanho em que abriu. A rolagem move somente a lista, e arrastar para baixo fecha o painel. A única exceção é Criar lembrete, que reúne a etapa rápida e a completa no mesmo painel.
 
-No Perfil, o painel sobe com a rolagem até o topo da tela, e o fundo preto assume a cor dele. Se o gesto terminar no meio, o painel vai para a posição mais próxima. Se todo o conteúdo couber na tela cheia, a lista não rola.
+No Perfil, o painel sobe com a rolagem até o topo da tela, e o fundo preto assume a cor dele. Quando a foto e o nome saem da tela, o título Configurações aparece fixo no alto. Se o gesto terminar no meio, o painel vai para a posição mais próxima. Se todo o conteúdo couber na tela cheia, a lista não rola.
 
 ### Direção do movimento
 
@@ -479,7 +489,7 @@ A direção indica a posição da tela na navegação. A tela sai sempre pelo me
 | Abrir | Exibe imediatamente o conteúdo salvo no celular. A sincronização ocorre em seguida, sem tela de espera. |
 | Salvar | Grava no celular meio segundo após a última tecla. O envio ao Drive é feito em lote. |
 | Avisos de hora | São agendados no sistema. Tocam com o app fechado e sem internet. |
-| Avisos de local | Usam a detecção de região do sistema, que aciona o app somente na chegada. O GPS não fica ativo continuamente. |
+| Avisos de local | Usam a detecção de região do sistema, que aciona o app somente na chegada ou na saída. O GPS não fica ativo continuamente. |
 | Fotos | A lista usa miniatura. A foto completa é carregada somente ao abrir a nota. |
 | Listas | Apenas os itens visíveis são montados, com uma pequena margem. |
 | Clima | É consultado no máximo uma vez por hora, com o app aberto. |

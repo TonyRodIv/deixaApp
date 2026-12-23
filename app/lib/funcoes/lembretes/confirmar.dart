@@ -26,6 +26,8 @@ import 'rascunho.dart';
 Future<Lembrete> salvaRascunho(WidgetRef ref, Rascunho r) async {
   final repo = ref.read(repoProvider);
   final l = r.fecha();
+  // Pede antes de salvar: o Android marca o lugar assim que o lembrete muda.
+  if (l.lat != null && l.avisaLocal != 'nao') await Nativo.pede('chegada');
   await repo.salvaLembrete(l);
   for (final f in r.trocadas) {
     await repo.apagaFotoSemUso(f);
@@ -230,7 +232,10 @@ class _TelaConfirmarState extends ConsumerState<TelaConfirmar> {
               spacing: 10,
               children: _emFila(anima, [
                 const LinhaFrase([TextoFrase('Vou te lembrar de')]),
-                LinhaFrase([PilulaNoir(r.titulo, aoTocar: _trocaTitulo)]),
+                LinhaFrase([
+                  // Aqui é pra conferir: usa a linha toda antes de cortar.
+                  PilulaNoir(r.titulo, limite: 60, aoTocar: _trocaTitulo),
+                ]),
                 LinhaFrase([
                   PilulaNoir(
                     r.diaNome,
@@ -248,13 +253,15 @@ class _TelaConfirmarState extends ConsumerState<TelaConfirmar> {
                 LinhaFrase([
                   const TextoFrase('avisando'),
                   PilulaNoir(
-                    avisoNome(r.avisar),
+                    r.avisar > 0 ? avisoNome(r.avisar) : 'na hora',
                     aoTocar: () => _troca(Campo.avisar),
                   ),
                 ]),
+                if (r.avisar > 0) const LinhaFrase([TextoFrase('e na hora')]),
                 LinhaFrase([
                   PilulaNoir(
                     r.repetirNome,
+                    limite: 60,
                     icone: Duotone.repetir,
                     aoTocar: () => _troca(Campo.repetir),
                   ),

@@ -17,6 +17,7 @@ void main() {
           avisar: 0,
           repetir: '',
           local: '',
+          avisaLocal: 'chegar',
           icone: '',
           fotos: '',
           mudouEm: agora,

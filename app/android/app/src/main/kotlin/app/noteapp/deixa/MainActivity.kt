@@ -2,6 +2,7 @@ package app.noteapp.deixa
 
 import android.Manifest
 import android.app.Activity
+import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
@@ -48,11 +49,35 @@ class MainActivity : FlutterActivity() {
     private var escolha: MethodChannel.Result? = null
     private var som: MethodChannel.Result? = null
     private var naFrente = false
+
+    /** O Flutter já perguntou onde abrir. */
+    private var perguntou = false
     private val fundo = Executors.newSingleThreadExecutor()
     private val tela = Handler(Looper.getMainLooper())
 
     companion object {
         private var viva: WeakReference<MainActivity>? = null
+
+        /** Tem lembrete tocando com o celular bloqueado. */
+        private var tocando = false
+
+        /**
+         * Libera a tela por cima do bloqueio antes do aviso. O Android só
+         * entrega o aviso a uma tela que já pode aparecer: liberar na chegada
+         * dele deixava o lembrete preso atrás do bloqueio.
+         */
+        fun tocaNoBloqueio(c: Context) {
+            val ligada = c.getSystemService(PowerManager::class.java).isInteractive
+            val trancado = c.getSystemService(KeyguardManager::class.java).isKeyguardLocked
+            if (ligada && !trancado) return
+            tocando = true
+            viva?.get()?.sobreBloqueio()
+        }
+
+        fun paraNoBloqueio() {
+            tocando = false
+            viva?.get()?.sobreBloqueio()
+        }
 
         /** Conta pro Flutter, se ele estiver aberto, que há algo na fila. */
         fun avisaPendentes() {
@@ -87,23 +112,25 @@ class MainActivity : FlutterActivity() {
         // Ao girar ou voltar da lista de recentes o Android repete o intent antigo.
         val repetido = b != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         destino = if (repetido) null else intent.getStringExtra("destino")
-        sobreBloqueio(destino)
+        if (destino?.startsWith("tocando:") == true) tocando = true
+        sobreBloqueio()
     }
 
     override fun onNewIntent(i: Intent) {
         super.onNewIntent(i)
         i.getStringExtra("destino")?.let {
-            sobreBloqueio(it)
-            canal?.invokeMethod("abrir", it)
+            tocando = it.startsWith("tocando:")
+            sobreBloqueio()
+            // O Flutter ainda está abrindo: ele pergunta quando ficar pronto.
+            if (perguntou) canal?.invokeMethod("abrir", it) else destino = it
         }
     }
 
     /** Só o lembrete tocando aparece por cima da tela bloqueada. */
-    private fun sobreBloqueio(destino: String?) {
-        val sim = destino?.startsWith("tocando:") == true
+    private fun sobreBloqueio() {
         if (Build.VERSION.SDK_INT >= 27) {
-            setShowWhenLocked(sim)
-            setTurnScreenOn(sim)
+            setShowWhenLocked(tocando)
+            setTurnScreenOn(tocando)
         }
     }
 
@@ -122,7 +149,9 @@ class MainActivity : FlutterActivity() {
     override fun onStop() {
         super.onStop()
         unregisterReceiver(economia)
-        sobreBloqueio(null)
+        // Com a tela apagando ou acendendo, o Android para e volta: o lembrete
+        // continua por cima até alguém responder ou desbloquear.
+        if (!getSystemService(KeyguardManager::class.java).isKeyguardLocked) paraNoBloqueio()
         Toque.ouve(this, null)
     }
 
@@ -141,7 +170,10 @@ class MainActivity : FlutterActivity() {
 
     private fun atende(m: MethodCall, r: MethodChannel.Result) {
         when (m.method) {
-            "destino" -> r.success(destino.also { destino = null })
+            "destino" -> {
+                perguntou = true
+                r.success(destino.also { destino = null })
+            }
             "agenda" -> {
                 val json = m.arguments as String
                 emFundo(r) {
@@ -157,12 +189,12 @@ class MainActivity : FlutterActivity() {
             "pendentes" -> r.success(Retrato.tiraFila(this))
             "para" -> {
                 Avisos.para(this, m.arguments as String)
-                sobreBloqueio(null)
+                paraNoBloqueio()
                 r.success(null)
             }
             "cala" -> {
                 Avisos.cala(this, m.arguments as String)
-                sobreBloqueio(null)
+                paraNoBloqueio()
                 r.success(null)
             }
             "toque" -> {

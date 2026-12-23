@@ -397,6 +397,18 @@ class $LembretesTable extends Lembretes
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _avisaLocalMeta = const VerificationMeta(
+    'avisaLocal',
+  );
+  @override
+  late final GeneratedColumn<String> avisaLocal = GeneratedColumn<String>(
+    'avisa_local',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('chegar'),
+  );
   static const VerificationMeta _notaIdMeta = const VerificationMeta('notaId');
   @override
   late final GeneratedColumn<String> notaId = GeneratedColumn<String>(
@@ -448,6 +460,7 @@ class $LembretesTable extends Lembretes
     local,
     lat,
     lon,
+    avisaLocal,
     notaId,
     icone,
     fotos,
@@ -524,6 +537,12 @@ class $LembretesTable extends Lembretes
         lon.isAcceptableOrUnknown(data['lon']!, _lonMeta),
       );
     }
+    if (data.containsKey('avisa_local')) {
+      context.handle(
+        _avisaLocalMeta,
+        avisaLocal.isAcceptableOrUnknown(data['avisa_local']!, _avisaLocalMeta),
+      );
+    }
     if (data.containsKey('nota_id')) {
       context.handle(
         _notaIdMeta,
@@ -595,6 +614,10 @@ class $LembretesTable extends Lembretes
         DriftSqlType.double,
         data['${effectivePrefix}lon'],
       ),
+      avisaLocal: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avisa_local'],
+      )!,
       notaId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}nota_id'],
@@ -636,6 +659,9 @@ class Lembrete extends DataClass implements Insertable<Lembrete> {
   final String local;
   final double? lat;
   final double? lon;
+
+  /// `chegar`, `sair` ou `nao`. Só vale com endereço.
+  final String avisaLocal;
   final String? notaId;
 
   /// Nome do duotone que a pessoa escolheu. Vazio segue o texto do título.
@@ -654,6 +680,7 @@ class Lembrete extends DataClass implements Insertable<Lembrete> {
     required this.local,
     this.lat,
     this.lon,
+    required this.avisaLocal,
     this.notaId,
     required this.icone,
     required this.fotos,
@@ -675,6 +702,7 @@ class Lembrete extends DataClass implements Insertable<Lembrete> {
     if (!nullToAbsent || lon != null) {
       map['lon'] = Variable<double>(lon);
     }
+    map['avisa_local'] = Variable<String>(avisaLocal);
     if (!nullToAbsent || notaId != null) {
       map['nota_id'] = Variable<String>(notaId);
     }
@@ -695,6 +723,7 @@ class Lembrete extends DataClass implements Insertable<Lembrete> {
       local: Value(local),
       lat: lat == null && nullToAbsent ? const Value.absent() : Value(lat),
       lon: lon == null && nullToAbsent ? const Value.absent() : Value(lon),
+      avisaLocal: Value(avisaLocal),
       notaId: notaId == null && nullToAbsent
           ? const Value.absent()
           : Value(notaId),
@@ -719,6 +748,7 @@ class Lembrete extends DataClass implements Insertable<Lembrete> {
       local: serializer.fromJson<String>(json['local']),
       lat: serializer.fromJson<double?>(json['lat']),
       lon: serializer.fromJson<double?>(json['lon']),
+      avisaLocal: serializer.fromJson<String>(json['avisaLocal']),
       notaId: serializer.fromJson<String?>(json['notaId']),
       icone: serializer.fromJson<String>(json['icone']),
       fotos: serializer.fromJson<String>(json['fotos']),
@@ -738,6 +768,7 @@ class Lembrete extends DataClass implements Insertable<Lembrete> {
       'local': serializer.toJson<String>(local),
       'lat': serializer.toJson<double?>(lat),
       'lon': serializer.toJson<double?>(lon),
+      'avisaLocal': serializer.toJson<String>(avisaLocal),
       'notaId': serializer.toJson<String?>(notaId),
       'icone': serializer.toJson<String>(icone),
       'fotos': serializer.toJson<String>(fotos),
@@ -755,6 +786,7 @@ class Lembrete extends DataClass implements Insertable<Lembrete> {
     String? local,
     Value<double?> lat = const Value.absent(),
     Value<double?> lon = const Value.absent(),
+    String? avisaLocal,
     Value<String?> notaId = const Value.absent(),
     String? icone,
     String? fotos,
@@ -769,6 +801,7 @@ class Lembrete extends DataClass implements Insertable<Lembrete> {
     local: local ?? this.local,
     lat: lat.present ? lat.value : this.lat,
     lon: lon.present ? lon.value : this.lon,
+    avisaLocal: avisaLocal ?? this.avisaLocal,
     notaId: notaId.present ? notaId.value : this.notaId,
     icone: icone ?? this.icone,
     fotos: fotos ?? this.fotos,
@@ -785,6 +818,9 @@ class Lembrete extends DataClass implements Insertable<Lembrete> {
       local: data.local.present ? data.local.value : this.local,
       lat: data.lat.present ? data.lat.value : this.lat,
       lon: data.lon.present ? data.lon.value : this.lon,
+      avisaLocal: data.avisaLocal.present
+          ? data.avisaLocal.value
+          : this.avisaLocal,
       notaId: data.notaId.present ? data.notaId.value : this.notaId,
       icone: data.icone.present ? data.icone.value : this.icone,
       fotos: data.fotos.present ? data.fotos.value : this.fotos,
@@ -804,6 +840,7 @@ class Lembrete extends DataClass implements Insertable<Lembrete> {
           ..write('local: $local, ')
           ..write('lat: $lat, ')
           ..write('lon: $lon, ')
+          ..write('avisaLocal: $avisaLocal, ')
           ..write('notaId: $notaId, ')
           ..write('icone: $icone, ')
           ..write('fotos: $fotos, ')
@@ -823,6 +860,7 @@ class Lembrete extends DataClass implements Insertable<Lembrete> {
     local,
     lat,
     lon,
+    avisaLocal,
     notaId,
     icone,
     fotos,
@@ -841,6 +879,7 @@ class Lembrete extends DataClass implements Insertable<Lembrete> {
           other.local == this.local &&
           other.lat == this.lat &&
           other.lon == this.lon &&
+          other.avisaLocal == this.avisaLocal &&
           other.notaId == this.notaId &&
           other.icone == this.icone &&
           other.fotos == this.fotos &&
@@ -857,6 +896,7 @@ class LembretesCompanion extends UpdateCompanion<Lembrete> {
   final Value<String> local;
   final Value<double?> lat;
   final Value<double?> lon;
+  final Value<String> avisaLocal;
   final Value<String?> notaId;
   final Value<String> icone;
   final Value<String> fotos;
@@ -872,6 +912,7 @@ class LembretesCompanion extends UpdateCompanion<Lembrete> {
     this.local = const Value.absent(),
     this.lat = const Value.absent(),
     this.lon = const Value.absent(),
+    this.avisaLocal = const Value.absent(),
     this.notaId = const Value.absent(),
     this.icone = const Value.absent(),
     this.fotos = const Value.absent(),
@@ -888,6 +929,7 @@ class LembretesCompanion extends UpdateCompanion<Lembrete> {
     this.local = const Value.absent(),
     this.lat = const Value.absent(),
     this.lon = const Value.absent(),
+    this.avisaLocal = const Value.absent(),
     this.notaId = const Value.absent(),
     this.icone = const Value.absent(),
     this.fotos = const Value.absent(),
@@ -908,6 +950,7 @@ class LembretesCompanion extends UpdateCompanion<Lembrete> {
     Expression<String>? local,
     Expression<double>? lat,
     Expression<double>? lon,
+    Expression<String>? avisaLocal,
     Expression<String>? notaId,
     Expression<String>? icone,
     Expression<String>? fotos,
@@ -924,6 +967,7 @@ class LembretesCompanion extends UpdateCompanion<Lembrete> {
       if (local != null) 'local': local,
       if (lat != null) 'lat': lat,
       if (lon != null) 'lon': lon,
+      if (avisaLocal != null) 'avisa_local': avisaLocal,
       if (notaId != null) 'nota_id': notaId,
       if (icone != null) 'icone': icone,
       if (fotos != null) 'fotos': fotos,
@@ -942,6 +986,7 @@ class LembretesCompanion extends UpdateCompanion<Lembrete> {
     Value<String>? local,
     Value<double?>? lat,
     Value<double?>? lon,
+    Value<String>? avisaLocal,
     Value<String?>? notaId,
     Value<String>? icone,
     Value<String>? fotos,
@@ -958,6 +1003,7 @@ class LembretesCompanion extends UpdateCompanion<Lembrete> {
       local: local ?? this.local,
       lat: lat ?? this.lat,
       lon: lon ?? this.lon,
+      avisaLocal: avisaLocal ?? this.avisaLocal,
       notaId: notaId ?? this.notaId,
       icone: icone ?? this.icone,
       fotos: fotos ?? this.fotos,
@@ -996,6 +1042,9 @@ class LembretesCompanion extends UpdateCompanion<Lembrete> {
     if (lon.present) {
       map['lon'] = Variable<double>(lon.value);
     }
+    if (avisaLocal.present) {
+      map['avisa_local'] = Variable<String>(avisaLocal.value);
+    }
     if (notaId.present) {
       map['nota_id'] = Variable<String>(notaId.value);
     }
@@ -1026,6 +1075,7 @@ class LembretesCompanion extends UpdateCompanion<Lembrete> {
           ..write('local: $local, ')
           ..write('lat: $lat, ')
           ..write('lon: $lon, ')
+          ..write('avisaLocal: $avisaLocal, ')
           ..write('notaId: $notaId, ')
           ..write('icone: $icone, ')
           ..write('fotos: $fotos, ')
@@ -2311,6 +2361,7 @@ typedef $$LembretesTableCreateCompanionBuilder =
       Value<String> local,
       Value<double?> lat,
       Value<double?> lon,
+      Value<String> avisaLocal,
       Value<String?> notaId,
       Value<String> icone,
       Value<String> fotos,
@@ -2328,6 +2379,7 @@ typedef $$LembretesTableUpdateCompanionBuilder =
       Value<String> local,
       Value<double?> lat,
       Value<double?> lon,
+      Value<String> avisaLocal,
       Value<String?> notaId,
       Value<String> icone,
       Value<String> fotos,
@@ -2386,6 +2438,11 @@ class $$LembretesTableFilterComposer
 
   ColumnFilters<double> get lon => $composableBuilder(
     column: $table.lon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avisaLocal => $composableBuilder(
+    column: $table.avisaLocal,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2464,6 +2521,11 @@ class $$LembretesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get avisaLocal => $composableBuilder(
+    column: $table.avisaLocal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get notaId => $composableBuilder(
     column: $table.notaId,
     builder: (column) => ColumnOrderings(column),
@@ -2521,6 +2583,11 @@ class $$LembretesTableAnnotationComposer
   GeneratedColumn<double> get lon =>
       $composableBuilder(column: $table.lon, builder: (column) => column);
 
+  GeneratedColumn<String> get avisaLocal => $composableBuilder(
+    column: $table.avisaLocal,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get notaId =>
       $composableBuilder(column: $table.notaId, builder: (column) => column);
 
@@ -2571,6 +2638,7 @@ class $$LembretesTableTableManager
                 Value<String> local = const Value.absent(),
                 Value<double?> lat = const Value.absent(),
                 Value<double?> lon = const Value.absent(),
+                Value<String> avisaLocal = const Value.absent(),
                 Value<String?> notaId = const Value.absent(),
                 Value<String> icone = const Value.absent(),
                 Value<String> fotos = const Value.absent(),
@@ -2586,6 +2654,7 @@ class $$LembretesTableTableManager
                 local: local,
                 lat: lat,
                 lon: lon,
+                avisaLocal: avisaLocal,
                 notaId: notaId,
                 icone: icone,
                 fotos: fotos,
@@ -2603,6 +2672,7 @@ class $$LembretesTableTableManager
                 Value<String> local = const Value.absent(),
                 Value<double?> lat = const Value.absent(),
                 Value<double?> lon = const Value.absent(),
+                Value<String> avisaLocal = const Value.absent(),
                 Value<String?> notaId = const Value.absent(),
                 Value<String> icone = const Value.absent(),
                 Value<String> fotos = const Value.absent(),
@@ -2618,6 +2688,7 @@ class $$LembretesTableTableManager
                 local: local,
                 lat: lat,
                 lon: lon,
+                avisaLocal: avisaLocal,
                 notaId: notaId,
                 icone: icone,
                 fotos: fotos,

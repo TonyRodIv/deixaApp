@@ -21,6 +21,7 @@ class Rascunho {
       icone = l.icone;
       lat = l.lat;
       lon = l.lon;
+      avisaLocal = l.avisaLocal;
       notaId = l.notaId;
       fotos = l.fotos.isEmpty ? [] : l.fotos.split('\n');
     } else {
@@ -35,6 +36,8 @@ class Rascunho {
 
   String frase = '';
   String titulo = '';
+
+  /// Minutos do aviso antes. Zero não tem. Na hora, avisa sempre.
   int avisar = 10;
   String local = '';
 
@@ -42,6 +45,9 @@ class Rascunho {
   String icone = '';
   double? lat;
   double? lon;
+
+  /// `chegar`, `sair` ou `nao`.
+  String avisaLocal = 'chegar';
   String? notaId;
   List<String> fotos = [];
 
@@ -117,6 +123,7 @@ class Rascunho {
     local: local,
     lat: lat,
     lon: lon,
+    avisaLocal: avisaLocal,
     notaId: notaId,
     icone: icone,
     fotos: fotos.join('\n'),
@@ -124,11 +131,28 @@ class Rascunho {
   );
 }
 
-const avisosPossiveis = {
-  0: 'Na hora',
-  10: '10 min antes',
-  60: '1 hora antes',
-  1440: '1 dia antes',
+/// Os que aparecem prontos. O resto é Personalizado.
+const avisosProntos = {0: 'Não', 10: '10 min', 60: '1 hora', 1440: '1 dia'};
+
+/// O número e quantos minutos vale cada um: 1, 60 ou 1440.
+(int, int) partesDoAviso(int m) => m >= 1440 && m % 1440 == 0
+    ? (m ~/ 1440, 1440)
+    : m >= 60 && m % 60 == 0
+    ? (m ~/ 60, 60)
+    : (m, 1);
+
+const avisosDoLocal = {
+  'chegar': 'Avisa quando você chegar',
+  'sair': 'Avisa quando você sair',
+  'nao': 'Sem aviso neste lugar',
 };
 
-String avisoNome(int m) => avisosPossiveis[m] ?? '$m min antes';
+String avisoNome(int m) {
+  if (m <= 0) return 'Na hora';
+  final (n, u) = partesDoAviso(m);
+  return switch (u) {
+    1440 => '$n ${n == 1 ? 'dia' : 'dias'} antes',
+    60 => '$n ${n == 1 ? 'hora' : 'horas'} antes',
+    _ => '$n min antes',
+  };
+}

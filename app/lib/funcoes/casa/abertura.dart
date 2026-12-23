@@ -22,7 +22,7 @@ class Abertura extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: Paleta.neutral950,
+    color: context.cores.surfaceNoir,
     child: Center(
       child: switch (_desenho) {
         null => SvgPicture.asset(logo, width: 156, semanticsLabel: 'Deixa'),

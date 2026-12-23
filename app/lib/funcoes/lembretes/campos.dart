@@ -16,6 +16,7 @@ import '../../base/pecas/escolhas.dart';
 import '../../base/pecas/linhas.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/toque.dart';
+import '../../base/pecas/transicoes.dart';
 import '../../base/tema/tema.dart';
 import '../../dados/mapa.dart';
 import '../../dados/repositorio.dart';
@@ -64,7 +65,13 @@ class _CamposState extends ConsumerState<CamposLembrete> {
     final campos = [
       (Campo.dia, LucideIcons.calendar, 'Dia', r.diaNome, true),
       (Campo.hora, LucideIcons.clock, 'Hora', horaTexto(r.hora), true),
-      (Campo.avisar, LucideIcons.bell, 'Avisar', avisoNome(r.avisar), true),
+      (
+        Campo.avisar,
+        LucideIcons.bell,
+        'Avisar antes',
+        r.avisar > 0 ? avisoNome(r.avisar) : 'Não',
+        r.avisar > 0,
+      ),
       (
         Campo.repetir,
         LucideIcons.repeat,
@@ -278,17 +285,8 @@ class ConteudoCampo extends ConsumerWidget {
           },
         );
       case Campo.avisar:
-        return GrupoConectado<int>(
-          altura: 46,
-          fonte: 14,
-          fundo: c.surfaceContainerHigh,
-          partes: const [
-            Parte(0, texto: 'Na hora'),
-            Parte(10, texto: '10 min'),
-            Parte(60, texto: '1 hora'),
-            Parte(1440, texto: '1 dia'),
-          ],
-          ativo: (v) => v == r.avisar,
+        return EscolheAvisoAntes(
+          r.avisar,
           aoEscolher: (v) {
             r.avisar = v;
             aoMudar();
@@ -335,7 +333,7 @@ class ConteudoCampo extends ConsumerWidget {
   }
 }
 
-/// Escreve o lugar e, se quiser aviso na chegada, escolhe o endereço.
+/// Escreve o lugar. Com o endereço, dá pra avisar ao chegar ou ao sair.
 class EscolheLocal extends StatefulWidget {
   const EscolheLocal({super.key, required this.r, required this.aoMudar});
   final Rascunho r;
@@ -402,7 +400,7 @@ class _EscolheLocalState extends State<EscolheLocal> {
         ),
         for (final l in _lugares)
           Toque(
-            aoTocar: () async {
+            aoTocar: () {
               final nome = _texto.text.trim();
               // Se escreveu o endereço todo, guarda o nome curto dele.
               final curto = nome.length > 24 || nome.contains(RegExp(r'\d'))
@@ -417,8 +415,8 @@ class _EscolheLocalState extends State<EscolheLocal> {
               // Já deixa o mapa guardado, pra ele abrir sem internet depois.
               unawaited(Mapas.em(l.lat, l.lon));
               FocusManager.instance.primaryFocus?.unfocus();
-              await Nativo.pede('chegada');
-              widget.aoMudar(fecha: true);
+              // Continua aberto: o mapa e as opções de aviso aparecem aqui.
+              widget.aoMudar();
             },
             rotulo: 'Usar ${l.endereco}',
             encolhe: false,
@@ -443,21 +441,55 @@ class _EscolheLocalState extends State<EscolheLocal> {
         if ((r.lat, r.lon) case (final lat?, final lon?)) ...[
           const SizedBox(height: 10),
           MapaDoLocal(nome: r.local, lat: lat, lon: lon),
+          const SizedBox(height: 10),
+          EscolheAvisoDoLocal(
+            r.avisaLocal,
+            aoEscolher: (v) {
+              setState(() => r.avisaLocal = v);
+              widget.aoMudar();
+              if (v != 'nao') unawaited(Nativo.pede('chegada'));
+            },
+          ),
         ],
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
           child: Text(
             r.lat != null
-                ? 'Também avisa quando você chegar.'
+                ? switch (r.avisaLocal) {
+                    'chegar' => 'Avisa quando você chegar, no dia do lembrete.',
+                    'sair' => 'Avisa quando você sair, no dia do lembrete.',
+                    _ => 'O lugar fica no lembrete, sem aviso.',
+                  }
                 : _buscou && _lugares.isEmpty && r.local.isNotEmpty
                 ? 'Endereço não encontrado. O nome fica salvo mesmo assim.'
-                : 'Escolha um endereço pra avisar também na chegada.',
+                : 'Escolha um endereço pra avisar ao chegar ou ao sair.',
             style: Textos.apoioTexto.copyWith(color: c.textSecondary),
           ),
         ),
       ],
     );
   }
+}
+
+/// Ao chegar, ao sair ou nada. Também é a prévia das Novidades.
+class EscolheAvisoDoLocal extends StatelessWidget {
+  const EscolheAvisoDoLocal(this.atual, {super.key, required this.aoEscolher});
+  final String atual;
+  final ValueChanged<String> aoEscolher;
+
+  @override
+  Widget build(BuildContext context) => GrupoConectado<String>(
+    altura: 46,
+    fonte: 14,
+    fundo: context.cores.surfaceContainerHigh,
+    partes: const [
+      Parte('chegar', texto: 'Ao chegar'),
+      Parte('sair', texto: 'Ao sair'),
+      Parte('nao', texto: 'Não avisar'),
+    ],
+    ativo: (v) => v == atual,
+    aoEscolher: aoEscolher,
+  );
 }
 
 /// Digita e a nota aparece. Vazio, mostra as três mexidas por último.
@@ -588,6 +620,157 @@ class _EscolheNotaState extends ConsumerState<EscolheNota> {
                 for (final n in achadas) _linha(n),
               ],
             ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Quanto tempo antes avisar. Na hora não é escolha: avisa sempre.
+class EscolheAvisoAntes extends StatefulWidget {
+  const EscolheAvisoAntes(this.atual, {super.key, required this.aoEscolher});
+  final int atual;
+  final ValueChanged<int> aoEscolher;
+
+  @override
+  State<EscolheAvisoAntes> createState() => _EscolheAvisoAntesState();
+}
+
+class _EscolheAvisoAntesState extends State<EscolheAvisoAntes> {
+  late bool _outro = !avisosProntos.containsKey(widget.atual);
+  late int _unidade = partesDoAviso(widget.atual).$2;
+  late final _numero = TextEditingController(
+    text: _outro ? '${partesDoAviso(widget.atual).$1}' : '',
+  );
+  final _foco = FocusNode();
+
+  /// Até 30 dias.
+  static const _maximo = {1: 999, 60: 99, 1440: 30};
+
+  @override
+  void dispose() {
+    _numero.dispose();
+    _foco.dispose();
+    super.dispose();
+  }
+
+  void _manda() {
+    final n = int.tryParse(_numero.text) ?? 0;
+    if (n > 0) widget.aoEscolher(n * _unidade);
+  }
+
+  void _troca(int u) {
+    setState(() => _unidade = u);
+    final n = int.tryParse(_numero.text) ?? 0;
+    if (n > _maximo[u]!) _numero.text = '${_maximo[u]}';
+    _manda();
+  }
+
+  void _abreOutro() {
+    if (_outro) return;
+    final (n, u) = widget.atual > 0 ? partesDoAviso(widget.atual) : (30, 1);
+    _numero.value = TextEditingValue(
+      text: '$n',
+      selection: TextSelection(baseOffset: 0, extentOffset: '$n'.length),
+    );
+    setState(() {
+      _outro = true;
+      _unidade = u;
+    });
+    _manda();
+    _foco.requestFocus();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GrupoConectado<int>(
+          altura: 46,
+          fonte: 14,
+          fundo: c.surfaceContainerHigh,
+          partes: [
+            for (final MapEntry(:key, :value) in avisosProntos.entries)
+              Parte(key, texto: value),
+          ],
+          ativo: (v) => !_outro && v == widget.atual,
+          aoEscolher: (v) {
+            _foco.unfocus();
+            setState(() => _outro = false);
+            widget.aoEscolher(v);
+          },
+        ),
+        const SizedBox(height: 8),
+        GrupoConectado<bool>(
+          altura: 46,
+          fonte: 14,
+          fundo: c.surfaceContainerHigh,
+          partes: const [Parte(true, texto: 'Personalizado')],
+          ativo: (_) => _outro,
+          aoEscolher: (_) => _abreOutro(),
+        ),
+        Aparece(
+          se: _outro,
+          vao: 8,
+          child: Row(
+            children: [
+              Semantics(
+                label: 'Quanto tempo antes',
+                child: Container(
+                  width: 76,
+                  height: 46,
+                  alignment: Alignment.center,
+                  decoration: ShapeDecoration(
+                    color: c.surfaceContainerHigh,
+                    shape: Cantos.todos(Raios.lg),
+                  ),
+                  child: Entrada(
+                    controle: _numero,
+                    foco: _foco,
+                    centro: true,
+                    tipo: TextInputType.number,
+                    acao: TextInputAction.done,
+                    corrige: false,
+                    formatos: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      TextInputFormatter.withFunction(
+                        (antes, novo) =>
+                            (int.tryParse(novo.text) ?? 0) > _maximo[_unidade]!
+                            ? antes
+                            : novo,
+                      ),
+                    ],
+                    aoMudar: (_) => _manda(),
+                    estilo: Textos.itemTitulo.copyWith(color: c.textPrimary),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: GrupoConectado<int>(
+                  altura: 46,
+                  fonte: 14,
+                  fundo: c.surfaceContainerHigh,
+                  partes: const [
+                    Parte(1, texto: 'Minutos'),
+                    Parte(60, texto: 'Horas'),
+                    Parte(1440, texto: 'Dias'),
+                  ],
+                  ativo: (u) => u == _unidade,
+                  aoEscolher: _troca,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
+          child: Text(
+            'Na hora do lembrete, o aviso toca sempre.',
+            style: Textos.apoioTexto.copyWith(color: c.textSecondary),
           ),
         ),
       ],

@@ -31,8 +31,10 @@ class Entrada extends StatelessWidget {
     this.tipo,
     this.menu,
     this.folga = 20,
+    this.centro = false,
   });
 
+  final bool centro;
   final TextEditingController controle;
   final TextStyle estilo;
   final FocusNode? foco;
@@ -60,6 +62,7 @@ class Entrada extends StatelessWidget {
     controller: controle,
     focusNode: foco,
     style: estilo,
+    textAlign: centro ? TextAlign.center : TextAlign.start,
     maxLines: linhas,
     minLines: 1,
     autofocus: abreTeclado,

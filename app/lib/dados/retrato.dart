@@ -34,7 +34,11 @@ Map<String, dynamic> itemDoRetrato(ItemAgenda i) => {
   'local': i.lembrete?.local ?? i.evento!.local,
   if (i.lembrete case final l?) ...{
     'avisar': l.avisar,
-    if (l.lat != null) ...{'lat': l.lat, 'lon': l.lon},
+    if (l.lat != null) ...{
+      'lat': l.lat,
+      'lon': l.lon,
+      'avisaLocal': l.avisaLocal,
+    },
     if (l.notaId != null) 'nota': l.notaId,
   },
 };
@@ -220,7 +224,7 @@ Map<String, String> _cores(Cores c) => {
   'acento': _hex(c.accentPrimary),
   'sobreAcento': _hex(c.accentOnPrimary),
   'linha': _hex(c.borderSubtle),
-  'noir': _hex(Paleta.neutral950),
+  'noir': _hex(c.surfaceNoir),
   'pilula': _hex(Paleta.neutral800),
   'semFoto': _hex(Cores.noturno.surfaceContainerHigh),
   'claro': _hex(Paleta.neutral0),

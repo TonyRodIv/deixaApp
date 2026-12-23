@@ -63,22 +63,19 @@ class CabecalhoNotas extends ConsumerWidget {
       children: [
         LinhaFrase([
           const TextoFrase('Parou em'),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 240),
-            child: PilulaNoir(
-              n.titulo.isEmpty ? 'Sem título' : n.titulo,
-              // A cara da nota: a capa em miniatura ou o ícone dela.
-              icone: iconeDaNota(ref, n),
-              foto: fotoDaNota(n).isEmpty
-                  ? null
-                  : Foto(
-                      fotoDaNota(n),
-                      largura: 60,
-                      altura: 60,
-                      forma: const CircleBorder(),
-                    ),
-              aoTocar: () => abreNota(context, n.id),
-            ),
+          PilulaNoir(
+            n.titulo.isEmpty ? 'Sem título' : n.titulo,
+            // A cara da nota: a capa em miniatura ou o ícone dela.
+            icone: iconeDaNota(ref, n),
+            foto: fotoDaNota(n).isEmpty
+                ? null
+                : Foto(
+                    fotoDaNota(n),
+                    largura: 60,
+                    altura: 60,
+                    forma: const CircleBorder(),
+                  ),
+            aoTocar: () => abreNota(context, n.id),
           ),
         ]),
         const SizedBox(height: 6),

@@ -51,7 +51,6 @@ class BlocoDeTexto extends StatelessWidget {
     required this.aoMarcar,
     required this.menu,
     this.dica,
-    this.naPauta = false,
     this.aoTirar,
   });
   final LinhaNota linha;
@@ -59,9 +58,6 @@ class BlocoDeTexto extends StatelessWidget {
   final VoidCallback aoMarcar;
   final EditableTextContextMenuBuilder menu;
   final String? dica;
-
-  /// Folha com desenho: a linha do corpo tem a altura do papel, sem vão.
-  final bool naPauta;
 
   /// O X no fim do item, só com o cursor nele.
   final VoidCallback? aoTirar;
@@ -78,7 +74,7 @@ class BlocoDeTexto extends StatelessWidget {
         color: b.feito ? c.textSecondary : c.textPrimary,
         decoration: b.feito ? TextDecoration.lineThrough : null,
         decorationColor: c.textSecondary,
-        height: naPauta ? passoDoPapel / Textos.corpoNota.fontSize! : null,
+        height: passoDoPapel / Textos.corpoNota.fontSize!,
       ),
     };
     final campo = Entrada(
@@ -106,30 +102,23 @@ class BlocoDeTexto extends StatelessWidget {
         campo,
       ],
     );
-    final junta =
-        naPauta &&
-        switch (b.tipo) {
-          TipoBloco.titulo ||
-          TipoBloco.subtitulo ||
-          TipoBloco.codigo ||
-          TipoBloco.check => false,
-          _ => true,
-        };
+    // A linha da nota, já com o tamanho de letra do celular.
+    final linhaAlta =
+        MediaQuery.textScalerOf(context).scale(Textos.corpoNota.fontSize!) *
+        passoDoPapel /
+        Textos.corpoNota.fontSize!;
     final item = Padding(
       padding: EdgeInsets.only(
         top: switch (b.tipo) {
-          _ when junta => 0,
-          TipoBloco.subtitulo => 14,
+          TipoBloco.subtitulo => 8,
           TipoBloco.titulo => 16,
-          TipoBloco.codigo || TipoBloco.citacao => 8,
-          TipoBloco.check => 6,
-          _ => 2,
+          TipoBloco.codigo => 8,
+          _ => 0,
         },
         bottom: switch (b.tipo) {
-          _ when junta => 0,
-          TipoBloco.codigo || TipoBloco.citacao => 8,
-          TipoBloco.check => 6,
-          _ => 2,
+          TipoBloco.codigo => 8,
+          TipoBloco.titulo || TipoBloco.subtitulo => 2,
+          _ => 0,
         },
       ),
       child: switch (b.tipo) {
@@ -139,7 +128,7 @@ class BlocoDeTexto extends StatelessWidget {
             Container(
               width: 5,
               height: 5,
-              margin: EdgeInsets.fromLTRB(10, naPauta ? 11.5 : 11, 10, 0),
+              margin: EdgeInsets.fromLTRB(10, (linhaAlta - 5) / 2, 10, 0),
               decoration: ShapeDecoration(
                 color: c.textPrimary,
                 shape: const CircleBorder(),
@@ -151,12 +140,17 @@ class BlocoDeTexto extends StatelessWidget {
         TipoBloco.check => Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CaixaCheck(
-              solta: true,
-              feito: b.feito,
-              tamanho: 26,
-              rotulo: b.feito ? 'Desmarcar' : 'Marcar como feito',
-              aoTocar: aoMarcar,
+            SizedBox(
+              height: linhaAlta,
+              child: Center(
+                child: CaixaCheck(
+                  solta: true,
+                  feito: b.feito,
+                  tamanho: 24,
+                  rotulo: b.feito ? 'Desmarcar' : 'Marcar como feito',
+                  aoTocar: aoMarcar,
+                ),
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(child: comDica),
@@ -164,26 +158,22 @@ class BlocoDeTexto extends StatelessWidget {
             const SizedBox(width: 36),
           ],
         ),
-        TipoBloco.citacao => IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                width: 4,
-                decoration: const ShapeDecoration(
+        TipoBloco.citacao => Stack(
+          children: [
+            Padding(padding: const EdgeInsets.only(left: 20), child: comDica),
+            const Positioned(
+              left: 0,
+              top: 2,
+              bottom: 2,
+              width: 4,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
                   color: Paleta.orange400,
                   shape: StadiumBorder(),
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: junta ? 0 : 8),
-                  child: comDica,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
         TipoBloco.codigo => Container(
           padding: const EdgeInsets.fromLTRB(18, 14, 8, 14),
@@ -225,7 +215,7 @@ class BlocoDeTexto extends StatelessWidget {
               rotulo: 'Apagar item',
               child: SizedBox(
                 width: 44,
-                height: 40,
+                height: linhaAlta,
                 child: Icon(LucideIcons.x, size: 18, color: c.textSecondary),
               ),
             ),
@@ -246,7 +236,7 @@ class BlocoDivisor extends StatelessWidget {
     encolhe: false,
     rotulo: 'Divisor. Segure pra remover.',
     child: const Padding(
-      padding: EdgeInsets.symmetric(vertical: 20),
+      padding: EdgeInsets.symmetric(vertical: 15),
       child: Tracejado(),
     ),
   );

@@ -23,6 +23,7 @@ import java.util.Calendar
 object Alarmes {
     private const val QUANTOS = 40
     private const val PREFS = "alarmes"
+    private val GUARDA = mapOf("tocar" to "marcados", "antes" to "marcadosAntes")
 
     private fun intencao(c: Context, tipo: String, chave: String) =
         Intent(c, Receptor::class.java).setAction(tipo).setData(Uri.parse("deixa://$tipo/${Uri.encode(chave)}"))
@@ -43,11 +44,13 @@ object Alarmes {
         val r = Retrato.le(c)
         val am = c.getSystemService(AlarmManager::class.java)
         val prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        for (k in prefs.getStringSet("marcados", emptySet())!!) {
-            pendente(c, intencao(c, "tocar", k), criar = false)?.let { am.cancel(it); it.cancel() }
+        for (tipo in listOf("tocar", "antes")) {
+            for (k in prefs.getStringSet(GUARDA[tipo], emptySet())!!) {
+                pendente(c, intencao(c, tipo, k), criar = false)?.let { am.cancel(it); it.cancel() }
+            }
         }
         val agora = System.currentTimeMillis()
-        val marcados = mutableSetOf<String>()
+        val marcados = mapOf("tocar" to mutableSetOf<String>(), "antes" to mutableSetOf())
 
         fun poe(ms: Long, p: PendingIntent) {
             if (exato(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, p)
@@ -56,16 +59,22 @@ object Alarmes {
 
         if (r.avisos) {
             r.itens.asSequence()
-                .filter { !it.feito && !it.evento && it.avisar >= 0 }
-                .map { it to it.quando - it.avisar * 60_000L }
-                .filter { it.second > agora }
-                .sortedBy { it.second }.take(QUANTOS)
-                .forEach { (i, ms) ->
-                    marcados += i.chave
-                    poe(ms, pendente(c, intencao(c, "tocar", i.chave))!!)
+                .filter { !it.feito && !it.evento }
+                // Na hora, sempre. O aviso antes é a mais, e some se já passou.
+                .flatMap { i ->
+                    listOfNotNull(
+                        Triple("tocar", i.chave, i.quando),
+                        if (i.avisar > 0) Triple("antes", i.chave, i.quando - i.avisar * 60_000L) else null,
+                    )
+                }
+                .filter { it.third > agora }
+                .sortedBy { it.third }.take(QUANTOS)
+                .forEach { (tipo, chave, ms) ->
+                    marcados.getValue(tipo) += chave
+                    poe(ms, pendente(c, intencao(c, tipo, chave))!!)
                 }
         }
-        prefs.edit().putStringSet("marcados", marcados).apply()
+        prefs.edit().apply { marcados.forEach { (t, l) -> putStringSet(GUARDA[t], l) } }.apply()
 
         val resumo = pendente(c, intencao(c, "resumo", "dia"))!!
         val vez = proximoResumo(r, agora)
@@ -152,14 +161,19 @@ object Avisos {
         }
     }
 
-    /** Com [calado], é o mesmo aviso sem tocar de novo. */
-    fun toca(c: Context, i: Item, chegou: Boolean = false, calado: Boolean = false) {
+    /**
+     * Com [calado], é o mesmo aviso sem tocar de novo. O de [antes] é só um
+     * aviso comum: a tela cheia fica pra hora marcada.
+     */
+    fun toca(
+        c: Context, i: Item, noLocal: String? = null, calado: Boolean = false, antes: Boolean = false,
+    ) {
         canais(c)
-        val cheia = Toque.cheia(c) && !chegou && !calado
+        val cheia = Toque.cheia(c) && noLocal == null && !calado && !antes
         val falta = i.quando - System.currentTimeMillis()
-        val titulo = if (!chegou && falta > 60_000) "${i.titulo} em ${Dias.falta(falta)}" else i.titulo
+        val titulo = if (noLocal == null && falta > 60_000) "${i.titulo} em ${Dias.falta(falta)}" else i.titulo
         val texto = when {
-            chegou -> "Você chegou · ${i.local}"
+            noLocal != null -> "Você $noLocal · ${i.local}"
             i.local.isNotEmpty() -> "${Dias.hora(i.quando)} · ${i.local}"
             else -> Dias.hora(i.quando)
         }
@@ -185,9 +199,22 @@ object Avisos {
         b.setContentIntent(abre(c, tela))
         // Com o app aberto, a tela entra direto. Com o celular bloqueado, quem
         // abre é o Android. Em uso em outro app, ele só mostra o aviso no alto.
-        if (!MainActivity.abre(tela)) b.setFullScreenIntent(abre(c, tela), true)
-        // Repete o som até alguém responder.
-        mostra(c, i.chave, b.build().apply { flags = flags or Notification.FLAG_INSISTENT })
+        if (!MainActivity.abre(tela)) {
+            MainActivity.tocaNoBloqueio(c)
+            b.setFullScreenIntent(abre(c, tela), true)
+        }
+        if (!pode(c)) return
+        // O aviso de antes sai: quem fica é o do serviço, que toca o som.
+        val comSom = b.build()
+        b.setChannelId(Toque.canalQuieto(c)).setSound(null).setVibrate(null).setOngoing(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .setDeleteIntent(Alarmes.acao(c, "calou", i.id, i.quando))
+        if (TocaSom.comeca(c, i.chave, b.build())) {
+            NotificationManagerCompat.from(c).cancel(i.chave, 1)
+        } else {
+            // Repete o som até alguém responder.
+            mostra(c, i.chave, comSom.apply { flags = flags or Notification.FLAG_INSISTENT })
+        }
         Alarmes.marcaFim(c, i.chave)
     }
 
@@ -231,12 +258,17 @@ object Avisos {
         )
     }
 
+    /** Pro serviço que começou sem ter o que tocar. Sai na mesma hora. */
+    fun vazio(c: Context): Notification =
+        NotificationCompat.Builder(c, Toque.canalQuieto(c)).setSmallIcon(R.drawable.ic_aviso).setSilent(true).build()
+
     private fun ativos(c: Context, id: String) =
         c.getSystemService(NotificationManager::class.java).activeNotifications
             .filter { it.tag?.startsWith("$id@") == true }
 
     /** Some com os avisos do lembrete, de qualquer vez. */
     fun para(c: Context, id: String) {
+        TocaSom.para(c, id)?.let { Alarmes.tiraFim(c, it) }
         val m = c.getSystemService(NotificationManager::class.java)
         ativos(c, id).forEach {
             m.cancel(it.tag, it.id)
@@ -247,6 +279,11 @@ object Avisos {
     /** Para o som e deixa o aviso na lista, pra ninguém perder o lembrete. */
     fun cala(c: Context, id: String) {
         val r = Retrato.le(c)
+        TocaSom.para(c, id)?.let { chave ->
+            Alarmes.tiraFim(c, chave)
+            r.acha(id, chave.substringAfterLast('@').toLongOrNull() ?: 0)
+                ?.takeIf { !it.feito }?.let { toca(c, it, calado = true) }
+        }
         ativos(c, id).filter {
             Build.VERSION.SDK_INT < 26 || Toque.eCanal(it.notification.channelId)
         }.forEach { n ->
@@ -265,10 +302,19 @@ class Receptor : BroadcastReceiver() {
         val id = chave.substringBeforeLast('@')
         val quando = chave.substringAfterLast('@', "0").toLongOrNull() ?: 0
         when (i.action) {
-            "tocar" -> Retrato.le(c).let { r ->
-                if (r.avisos) r.acha(id, quando)?.takeIf { !it.feito }?.let { Avisos.toca(c, it) }
+            "tocar", "antes" -> Retrato.le(c).let { r ->
+                if (r.avisos) r.acha(id, quando)?.takeIf { !it.feito }
+                    ?.let { Avisos.toca(c, it, antes = i.action == "antes") }
             }
-            "cansou" -> Avisos.cala(c, id)
+            // Arrastou o aviso pro lado: só para de tocar.
+            "calou" -> {
+                Avisos.para(c, id)
+                MainActivity.paraNoBloqueio()
+            }
+            "cansou" -> {
+                Avisos.cala(c, id)
+                MainActivity.paraNoBloqueio()
+            }
             "resumo" -> Avisos.resumo(c)
             "concluir", "desfazer", "adiar" -> {
                 val a = JSONObject().put("id", id).put("quando", quando).put("acao", i.action)
@@ -278,6 +324,7 @@ class Receptor : BroadcastReceiver() {
                 }
                 Retrato.anota(c, a)
                 Avisos.para(c, id)
+                MainActivity.paraNoBloqueio()
                 MainActivity.avisaPendentes()
             }
         }

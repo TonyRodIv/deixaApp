@@ -139,6 +139,7 @@ class Cores extends ThemeExtension<Cores> {
     required this.surfaceContainer,
     required this.surfaceContainerHigh,
     required this.surfaceCard,
+    required this.surfaceNoir,
     required this.textPrimary,
     required this.textSecondary,
     required this.accentPrimary,
@@ -231,6 +232,8 @@ class Cores extends ThemeExtension<Cores> {
   final Color surfaceContainerHigh;
   /// surface/card
   final Color surfaceCard;
+  /// surface/noir
+  final Color surfaceNoir;
   /// text/primary
   final Color textPrimary;
   /// text/secondary
@@ -401,6 +404,7 @@ class Cores extends ThemeExtension<Cores> {
     surfaceContainer: Color(0xFFE6E6E3),
     surfaceContainerHigh: Color(0xFFD8D8D4),
     surfaceCard: Color(0xFFFFFFFF),
+    surfaceNoir: Paleta.neutral950,
     textPrimary: Color(0xFF111111),
     textSecondary: Color(0xFF636360),
     accentPrimary: Color(0xFF111111),
@@ -490,6 +494,7 @@ class Cores extends ThemeExtension<Cores> {
     surfaceContainer: Color(0xFF1B1B1B),
     surfaceContainerHigh: Color(0xFF292929),
     surfaceCard: Color(0xFF141414),
+    surfaceNoir: Color(0xFF050505),
     textPrimary: Color(0xFFF5F5F5),
     textSecondary: Color(0xFF9A9A9A),
     accentPrimary: Color(0xFFF5F5F5),
@@ -580,6 +585,7 @@ class Cores extends ThemeExtension<Cores> {
     Color? surfaceContainer,
     Color? surfaceContainerHigh,
     Color? surfaceCard,
+    Color? surfaceNoir,
     Color? textPrimary,
     Color? textSecondary,
     Color? accentPrimary,
@@ -667,6 +673,7 @@ class Cores extends ThemeExtension<Cores> {
     surfaceContainer: surfaceContainer ?? this.surfaceContainer,
     surfaceContainerHigh: surfaceContainerHigh ?? this.surfaceContainerHigh,
     surfaceCard: surfaceCard ?? this.surfaceCard,
+    surfaceNoir: surfaceNoir ?? this.surfaceNoir,
     textPrimary: textPrimary ?? this.textPrimary,
     textSecondary: textSecondary ?? this.textSecondary,
     accentPrimary: accentPrimary ?? this.accentPrimary,
@@ -757,6 +764,7 @@ class Cores extends ThemeExtension<Cores> {
     surfaceContainer: Color.lerp(surfaceContainer, other.surfaceContainer, t)!,
     surfaceContainerHigh: Color.lerp(surfaceContainerHigh, other.surfaceContainerHigh, t)!,
     surfaceCard: Color.lerp(surfaceCard, other.surfaceCard, t)!,
+    surfaceNoir: Color.lerp(surfaceNoir, other.surfaceNoir, t)!,
     textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
     textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
     accentPrimary: Color.lerp(accentPrimary, other.accentPrimary, t)!,

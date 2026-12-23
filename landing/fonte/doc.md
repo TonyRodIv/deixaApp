@@ -183,6 +183,8 @@ Consulta, criação e edição de lembretes.
 
 @dois cabecalho-painel campos botoes-largos confirmacao
 
+### Quando avisa <- Quando avisa
+
 # Notas
 
 Nota aberta, barras e blocos do editor.

@@ -544,6 +544,7 @@ Future<void> enche(
           // Um ponto de verdade, pra o mapa ter o que mostrar.
           lat: l.local == 'Mercado do bairro' ? -23.5614 : null,
           lon: l.local == 'Mercado do bairro' ? -46.6559 : null,
+          avisaLocal: 'chegar',
           notaId: l.nota == null ? null : 'exemplo${l.nota}',
           icone: '',
           fotos: '',
