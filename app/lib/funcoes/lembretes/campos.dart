@@ -17,10 +17,12 @@ import '../../base/pecas/linhas.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/toque.dart';
 import '../../base/tema/tema.dart';
+import '../../dados/mapa.dart';
 import '../../dados/repositorio.dart';
 import '../../nativo/nativo.dart';
 import '../agenda/linha.dart';
 import '../busca/tela_busca.dart' show bateCom;
+import 'mapa.dart';
 import 'rascunho.dart';
 
 enum Campo { dia, hora, avisar, repetir, local, nota }
@@ -412,6 +414,8 @@ class _EscolheLocalState extends State<EscolheLocal> {
                 ..lat = l.lat
                 ..lon = l.lon;
               _texto.text = curto;
+              // Já deixa o mapa guardado, pra ele abrir sem internet depois.
+              unawaited(Mapas.em(l.lat, l.lon));
               FocusManager.instance.primaryFocus?.unfocus();
               await Nativo.pede('chegada');
               widget.aoMudar(fecha: true);
@@ -436,6 +440,10 @@ class _EscolheLocalState extends State<EscolheLocal> {
               ),
             ),
           ),
+        if ((r.lat, r.lon) case (final lat?, final lon?)) ...[
+          const SizedBox(height: 10),
+          MapaDoLocal(nome: r.local, lat: lat, lon: lon),
+        ],
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
           child: Text(

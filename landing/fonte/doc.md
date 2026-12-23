@@ -175,6 +175,8 @@ Consulta, criação e edição de lembretes.
 
 ## Lembrete em tela cheia <- Lembrete em tela cheia
 
+## Mapa do local <- Mapa do local
+
 ## Criar e editar
 
 <- Criar lembrete

@@ -80,6 +80,16 @@ Tocar na contagem do cabeçalho expande a agenda já filtrada: Próxima hora, Pr
 - Com o celular em uso em outro app, o Android mostra somente o aviso no topo.
 - Há cinco toques próprios, o alarme do celular e os sons do aparelho. Tocar em um deles reproduz a prévia.
 
+## Mapa do local
+
+- Aparece no lembrete aberto e no campo Local quando a pessoa escolhe um endereço. Só com o nome escrito, não há mapa.
+- Mede 136 de altura, com raio 24, e mostra cerca de 600 m de largura. O lugar fica no centro, com o marcador laranja.
+- Tem somente quadras, ruas, áreas verdes, água e os nomes que cabem. Usa as cores do tema, inclusive no noturno.
+- Tocar abre a rota no app de mapas do celular.
+- Os dados são do OpenStreetMap, pelo OpenFreeMap. O crédito no canto é obrigatório.
+- O pedido contém apenas a região, com cerca de 2 km de lado. O endereço exato não é enviado. O mapa fica guardado no celular por 90 dias e abre sem internet.
+- Sem internet e sem mapa guardado, o espaço mostra o marcador e o aviso.
+
 ## Atualização
 
 - Durante a instalação, uma tela cheia mostra a marca, o título, uma barra sem fim e um cartão no fim da tela.

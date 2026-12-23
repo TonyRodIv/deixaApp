@@ -191,8 +191,8 @@ class LembreteAberto extends ConsumerWidget {
             vao: 14,
             child: Column(
               children: [
-                if (l.lat != null) ...[
-                  const MapaDesenhado(),
+                if ((l.lat, l.lon) case (final lat?, final lon?)) ...[
+                  MapaDoLocal(nome: l.local, lat: lat, lon: lon),
                   const SizedBox(height: 14),
                 ],
                 Row(

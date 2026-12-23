@@ -17,6 +17,7 @@ import '../../base/tema/tema.dart';
 import '../../dados/atualiza.dart';
 import '../../dados/repositorio.dart';
 import '../inicio/estado.dart';
+import '../lembretes/criar_rapido.dart';
 import 'toque.dart';
 
 /// Uma coisa nova. [previa] usa as peças de verdade do app sempre que dá:
@@ -43,14 +44,27 @@ class Novidade {
 /// quem está instalando. Nulo quando não tem nada que mereça: aí vai uma dica.
 /// Com foto, ela fica em `tool/destaque.webp`.
 const Destaque? destaque = Destaque(
-  'Lembrete em tela cheia',
-  'Ele toca até você responder. Ligue no Perfil, em Avisos.',
-  'lembrete',
+  'Mapa no lembrete',
+  'As ruas em volta do lugar aparecem dentro do lembrete.',
+  'local',
 );
 
 /// As 3 últimas versões. A primeira é a atual. Um teste cobra os dois. Toda
 /// versão nova entra aqui, com atalho e, se der, uma prévia.
 final novidades = <(String, List<Novidade>)>[
+  (
+    '2.0.4',
+    [
+      Novidade(
+        'Mapa no lembrete',
+        'Escolha um endereço em Local e as ruas em volta aparecem no '
+            'lembrete. Toque no mapa pra ver a rota.',
+        atalho: 'Criar lembrete',
+        icone: LucideIcons.map_pin,
+        ir: (c, _) => abreCriarRapido(c),
+      ),
+    ],
+  ),
   (
     '2.0.3',
     [
@@ -115,44 +129,6 @@ final novidades = <(String, List<Novidade>)>[
         atalho: 'Ver no Perfil',
         icone: LucideIcons.user,
         ir: (_, casa) => casa.vai(Aba.perfil),
-      ),
-    ],
-  ),
-  (
-    '2.0.1',
-    [
-      const Novidade(
-        'O Deixa se atualiza sozinho',
-        'A versão nova baixa no Wi-Fi e aparece no Perfil. Você só toca pra '
-            'instalar.',
-      ),
-      Novidade(
-        'Sobre no fim do Perfil',
-        'Veja a versão do app e procure atualizações quando quiser.',
-        atalho: 'Ver no Perfil',
-        icone: LucideIcons.user,
-        ir: (_, casa) => casa.vai(Aba.perfil),
-      ),
-      Novidade(
-        'Categorias com cor e ícone',
-        'O nome da categoria na nota ganhou a cor dela. Na hora de trocar, '
-            'cada uma mostra o próprio ícone.',
-        atalho: 'Ver as notas',
-        icone: LucideIcons.file_text,
-        ir: (_, casa) => casa.notas(),
-      ),
-      const Novidade(
-        'Mais espaço no tablet em pé',
-        'O que você abre usa a tela toda, com os botões na lateral. Deitado, '
-            'continuam as duas colunas.',
-      ),
-      const Novidade(
-        'Tela firme no celular',
-        'O app fica em pé mesmo com o celular virado. No tablet, ele gira.',
-      ),
-      const Novidade(
-        'Linhas e quadriculado mais leves',
-        'O desenho do fundo da nota aparece menos, e o texto fica na frente.',
       ),
     ],
   ),
