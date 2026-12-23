@@ -127,6 +127,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
   bool _fixada = false;
   TemaDaNota _tema = const TemaDaNota();
   final _chaveMais = GlobalKey();
+  final _linhasDoPapel = LinhasDoPapel();
   bool _menuAberto = false;
 
   /// Onde o cursor estava. Painel aberto tira o foco, mas não o lugar.
@@ -1079,7 +1080,11 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     bool cabeca = false,
     bool temCapa = false,
   }) {
-    final passo = _pauta(context) ?? passoDoPapel;
+    final linha = _pauta(context) ?? passoDoPapel;
+    // Com checklist, o quadriculado e os pontos crescem junto com o item.
+    final passo = _linhas.any((l) => l.bloco.tipo == TipoBloco.check)
+        ? linha + passoDoCheck - passoDoPapel
+        : linha;
     final claro = c.surfaceCard.computeLuminance() > .5;
     return PapelDaNota(
       PintaPapel(
@@ -1089,12 +1094,13 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
         // A linha passa logo abaixo da letra, e a coluna na margem do texto.
         inicio: Offset(
           Espacos.margem + _lados(m.size.width).left,
-          passo * 6 / 7,
+          passo - linha / 7,
         ),
       ),
       alto: m.size.height,
       some: m.viewPadding.top + 88,
       cabeca: cabeca,
+      linhas: cabeca ? null : _linhasDoPapel,
       acima: cabeca && !temCapa ? m.viewPadding.top + 78 : 0,
       forma: cabeca && temCapa ? Cantos.painel : null,
     );
@@ -1355,6 +1361,8 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
         ),
         child: NaPauta(
           passo: _pauta(context),
+          linhas: _linhasDoPapel,
+          check: b.tipo == TipoBloco.check,
           embaixo: b.tipo == TipoBloco.titulo || b.tipo == TipoBloco.subtitulo,
           child: switch (b.tipo) {
             TipoBloco.fotos => BlocoDeFotos(

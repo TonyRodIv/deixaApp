@@ -109,7 +109,10 @@ class BlocoDeTexto extends StatelessWidget {
     final junta =
         naPauta &&
         switch (b.tipo) {
-          TipoBloco.titulo || TipoBloco.subtitulo || TipoBloco.codigo => false,
+          TipoBloco.titulo ||
+          TipoBloco.subtitulo ||
+          TipoBloco.codigo ||
+          TipoBloco.check => false,
           _ => true,
         };
     final item = Padding(
@@ -151,11 +154,11 @@ class BlocoDeTexto extends StatelessWidget {
             CaixaCheck(
               solta: true,
               feito: b.feito,
-              tamanho: naPauta ? 22 : 26,
+              tamanho: 26,
               rotulo: b.feito ? 'Desmarcar' : 'Marcar como feito',
               aoTocar: aoMarcar,
             ),
-            SizedBox(width: naPauta ? 18 : 14),
+            const SizedBox(width: 14),
             Expanded(child: comDica),
             // O lugar do X, pra o texto não quebrar quando ele aparece.
             const SizedBox(width: 36),
@@ -222,7 +225,7 @@ class BlocoDeTexto extends StatelessWidget {
               rotulo: 'Apagar item',
               child: SizedBox(
                 width: 44,
-                height: naPauta ? 28 : 40,
+                height: 40,
                 child: Icon(LucideIcons.x, size: 18, color: c.textSecondary),
               ),
             ),

@@ -22,6 +22,7 @@ import 'calendario.dart';
 import 'novidades.dart';
 import 'resumo.dart';
 import 'sobre.dart';
+import 'toque.dart';
 import 'transferir.dart';
 
 String simNao(bool v) => v ? 'sim' : 'nao';
@@ -54,7 +55,7 @@ class TelaPerfil extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(24, 16, 24, 28),
       child: TopoPerfil(),
     ),
-    slivers: [AjustesDoPerfil(MediaQuery.viewPaddingOf(context).bottom + 120)],
+    slivers: [AjustesDoPerfil(MediaQuery.viewPaddingOf(context).bottom + 124)],
   );
 }
 
@@ -163,6 +164,13 @@ class AjustesDoPerfil extends ConsumerWidget {
                   rotulo: 'Notificações',
                   aoMudar: avisos,
                 ),
+              ),
+              (f) => LinhaAjuste(
+                forma: f,
+                icone: LucideIcons.bell_ring,
+                titulo: 'Tela cheia e toque',
+                valor: a.telaCheia ? nomeDoToque(a) : 'Desligado',
+                aoTocar: () => abreToque(context),
               ),
               (f) => LinhaAjuste(
                 forma: f,

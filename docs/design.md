@@ -65,6 +65,27 @@ Proposta. Quando mais de um caso se aplica, é exibido apenas o primeiro da list
 3. Prazo ou ação pendente hoje
 4. Resumo do dia
 
+Tocar na contagem do cabeçalho expande a agenda já filtrada: Próxima hora, Pra hoje ou Atrasados. As opções aparecem embaixo da busca, e Tudo desfaz o filtro. Recolher a agenda, trocar de dia ou sair da tela também desfaz.
+
+## Barra inferior e topo das listas
+
+- Atrás da barra inferior há um único blur progressivo: forte na base e zero no topo. O fundo acompanha, de 90% a 0.
+- Na economia de bateria não há blur, e o fundo vai de 100% a 0.
+- Na agenda, nas notas e no calendário, a lista passa por trás do cabeçalho e desaparece antes de chegar ao topo da busca. O esfumado desce 40 além do cabeçalho e só aparece depois que a pessoa rola.
+
+## Lembrete em tela cheia
+
+- É opcional e fica em Perfil, Avisos. Exige a permissão de tela cheia do Android.
+- Usa a tela Tocando, na versão Simples. O som se repete por até 1 minuto, no volume do alarme. Sem resposta, o som para e o aviso permanece na lista.
+- Com o celular em uso em outro app, o Android mostra somente o aviso no topo.
+- Há cinco toques próprios, o alarme do celular e os sons do aparelho. Tocar em um deles reproduz a prévia.
+
+## Atualização
+
+- Durante a instalação, uma tela cheia mostra a marca, o título, uma barra sem fim e um cartão no fim da tela.
+- O cartão tem imagem de 72, título de uma linha e texto de duas. Mostra a novidade da versão somente quando ela é relevante. Nos demais casos, mostra uma dica de uso.
+- Ajustes pequenos são resumidos como Melhorias visuais.
+
 ## Cores por tema
 
 | Token | Claro | Noturno | Uso |
@@ -216,7 +237,7 @@ São 73 duotone, em `docs/icones/`. No Figma, ficam na página Documentação, s
 
 - Todo texto tem contraste de 4,5 ou mais, e o pino tem 3. Dia, hora, link e pino são ajustados na folha colorida até atingir esse valor. Um teste automático verifica todas as cores.
 - Fundos: liso, pontos, linhas e quadriculado. Em text/primary: pontos a 7% no claro e 9% no noturno, linhas a 4,5% e 5,5%, quadriculado a 3,5% e 4,5%. Intervalo de 28 e ponto de 2,5. O fundo cobre a folha inteira, acompanha a rolagem e fica atrás de título, foto e caixa. Próximo ao topo da tela, desaparece gradualmente atrás dos botões. Apenas a área visível é desenhada.
-- Com desenho no fundo, a linha do corpo passa a ter 28 e os blocos fecham em múltiplos de 28. Assim, o texto fica sempre alinhado às linhas. Com fonte ampliada, o intervalo aumenta na mesma proporção.
+- Com desenho no fundo, a linha do corpo passa a ter 28 e os blocos de texto fecham em múltiplos de 28. O item de checklist mantém os 40 que tem sem desenho, e é o fundo que se ajusta a ele: a linha é desenhada embaixo de cada item, e o quadriculado e os pontos passam a ter 40 de largura. Assim, o texto fica sempre alinhado às linhas. Com fonte ampliada, o intervalo aumenta na mesma proporção.
 - O card da nota usa a cor, sem o desenho. No banco de dados e no arquivo exportado, é gravado como um único texto, por exemplo `azul/pontos`.
 
 ### Menu suspenso
@@ -385,16 +406,17 @@ Os tempos e as curvas têm nome em `app/lib/base/movimento.dart`. Todas as telas
 | passo | 0,36 s | Troca de texto, avanço lateral |
 | tela | 0,44 s | Tela, dia e frase do cabeçalho |
 | chegada | 0,56 s | Transição da busca para tela cheia |
-| Curva entra | .2, 0, 0, 1 | Elemento que entra ou muda de tamanho |
-| Curva sai | easeInCubic | Elemento que sai |
-| Curva anda | easeInOutCubicEmphasized | Elemento grande que cruza a tela |
+| Curva entra | Mola, amortecimento .8 | Elemento que entra ou muda de tamanho |
+| Curva fecha | A mesma mola, na volta | Área que fecha |
+| Curva sai | easeInCubic | Elemento que some no lugar, só com fade |
+| Curva anda | Mola, amortecimento .86 | Elemento grande que cruza a tela |
 | Curva salta | easeOutBack | Somente no check |
 
 A tabela descreve cada animação. Os valores de mola indicam rigidez / amortecimento. O protótipo da página Fluxo usa estes mesmos valores nas trocas de tela.
 
 | Momento | O que acontece | Mola ou tempo | Vibração |
 | --- | --- | --- | --- |
-| Abrir painel | Lembrete, editar e telas do Perfil sobem a partir da base. A tela anterior é reduzida a 90% e aparece 12 acima. | 260 / 32 | Sem |
+| Abrir painel | Lembrete, editar e telas do Perfil sobem a partir da base. A tela anterior é reduzida a 90% e aparece 12 acima. O painel passa menos de 1% do ponto e volta. | 300 / 29 | Sem |
 | Fechar painel | O painel acompanha o gesto. Fecha ao passar de um terço da altura ou com um gesto rápido. | 260 / 32, na velocidade do gesto | Sem |
 | Expandir a agenda | Arrastar o painel do Início leva à tela cheia. Ao soltar, ele segue em mola, na velocidade do gesto. O cabeçalho preto é ocultado, e o título passa a ser Sáb, 19 dez. | 300 / 34 | Sem |
 | Alternar agenda e notas | O fundo preto desliza de um ícone ao outro. Os filtros substituem a semana, e a busca se ajusta à nova altura. A lista anterior sai para um lado, e a nova entra item por item. | 300 / 34 | Sem |
@@ -407,7 +429,7 @@ A tabela descreve cada animação. Os valores de mola indicam rigidez / amorteci
 | Abrir o app | O nome e o ícone aparecem sobre fundo preto. Com os dados e a foto carregados, a frase entra linha por linha, e o painel sobe até o meio da tela, seguido pela barra. Ao final, os ícones do cabeçalho se movem uma vez. | 0,9 s | Sem |
 | Excluir | A linha desaparece com fade, e as seguintes sobem. | 300 / 34 | Aviso |
 | Abrir o menu da nota | Cresce a partir do botão e retorna a ele. | 380, ratio 0,8 | Sem |
-| Abrir nota | O card se expande até ocupar a tela. No protótipo ela entra pela direita, porque o Figma não faz essa troca bem. | 260 / 32 | Sem |
+| Abrir nota | O card se expande até ocupar a tela. No protótipo ela entra pela direita, porque o Figma não faz essa troca bem. | 300 / 29 | Sem |
 | Passos do primeiro uso | Ao tocar em Começar, o painel branco sobe, e o progresso, o voltar e o título aparecem no topo com fade. A partir do passo 2, a tela avança lateralmente. | 220 / 30 no primeiro, 260 / 32 nos outros | Sem |
 | Sincronizar | O ícone da nuvem é trocado com fade, sem rotação contínua. | Fade de 0,2 s | Sem |
 | Apertar um botão | É reduzido a 97% durante o toque e volta ao tamanho original ao soltar. | 0,1 s | Sem |

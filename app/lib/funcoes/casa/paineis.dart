@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../base/frase/datas.dart';
 import '../../base/pecas/campo.dart';
 import '../../base/pecas/noir.dart';
+import '../../base/pecas/tela_noir.dart';
 import '../../base/pecas/transicoes.dart';
 import '../../base/tema/tema.dart';
 import '../../dados/repositorio.dart';
@@ -37,8 +38,8 @@ class _PainelDoInicioState extends ConsumerState<PainelDoInicio> {
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
-    final (dia, notas) = ref.watch(
-      casaProvider.select((e) => (e.dia, e.notas)),
+    final (dia, notas, foco) = ref.watch(
+      casaProvider.select((e) => (e.dia, e.notas, e.foco)),
     );
     final agora = ref.watch(agoraProvider).value ?? DateTime.now();
     ref.listen(casaProvider, (a, b) {
@@ -51,68 +52,78 @@ class _PainelDoInicioState extends ConsumerState<PainelDoInicio> {
     return LayoutBuilder(
       builder: (context, l) {
         final m = _margem(l.maxWidth);
-        return Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(m, 22, m, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: TextoQueTroca(
-                        !notas
-                            ? agendaDe(dia, agora)
-                            : widget.compacto
-                            ? 'Notas recentes'
-                            : 'Notas',
-                        sentido: _sentido,
-                        estilo:
-                            (widget.compacto
-                                    ? Textos.tituloPainel
-                                    : Textos.tituloTela)
-                                .copyWith(color: c.textPrimary),
+        return CustomScrollView(
+          slivers: [
+            PinnedHeaderSliver(
+              child: SomeAtras(
+                cor: c.surfaceCard,
+                altura: SomeAtras.busca,
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(m, 22, m, 0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: TextoQueTroca(
+                                foco == Foco.atrasados
+                                    ? 'Atrasados'
+                                    : !notas
+                                    ? agendaDe(dia, agora)
+                                    : widget.compacto
+                                    ? 'Notas recentes'
+                                    : 'Notas',
+                                sentido: _sentido,
+                                estilo:
+                                    (widget.compacto
+                                            ? Textos.tituloPainel
+                                            : Textos.tituloTela)
+                                        .copyWith(color: c.textPrimary),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          const Alternador(),
+                        ],
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Alternador(),
-                ],
-              ),
-            ),
-            if (notas && !widget.compacto)
-              Padding(
-                padding: EdgeInsets.only(top: 12, left: m - 26, right: m - 26),
-                child: const Filtros(),
-              ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(m, 14, m, 0),
-              child: Builder(
-                builder: (c) => BotaoBusca(aoTocar: () => abreBusca(c)),
-              ),
-            ),
-            Expanded(
-              child: CustomScrollView(
-                slivers: [
-                  SliverPadding(
-                    padding: notas
-                        ? EdgeInsets.fromLTRB(m, 12, m, 28)
-                        : EdgeInsets.fromLTRB(m - 12, 12, m - 12, 28),
-                    sliver: TrocaLista(
-                      grupo: notas,
-                      sentido: notas ? 1 : -1,
-                      sliver: notas
-                          ? const ListaNotas()
-                          : ListaAgenda(
-                              kAlwaysCompleteAnimation,
-                              () => widget.compacto ? 0 : 1,
-                              _sentido,
-                              folga: 12,
-                            ),
+                    if (notas && !widget.compacto)
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: 12,
+                          left: m - 26,
+                          right: m - 26,
+                        ),
+                        child: const Filtros(),
+                      ),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(m, 14, m, 0),
+                      child: Builder(
+                        builder: (c) => BotaoBusca(aoTocar: () => abreBusca(c)),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: notas
+                  ? EdgeInsets.fromLTRB(m, 12, m, 28)
+                  : EdgeInsets.fromLTRB(m - 12, 12, m - 12, 28),
+              sliver: TrocaLista(
+                grupo: notas,
+                sentido: notas ? 1 : -1,
+                sliver: notas
+                    ? const ListaNotas()
+                    : ListaAgenda(
+                        kAlwaysCompleteAnimation,
+                        () => widget.compacto ? 0 : 1,
+                        _sentido,
+                        folga: 12,
+                      ),
               ),
             ),
           ],
@@ -142,21 +153,21 @@ class _PainelDoDiaState extends ConsumerState<PainelDoDia> {
     return LayoutBuilder(
       builder: (context, l) {
         final m = _margem(l.maxWidth);
-        return Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(m, 24, m, 8),
-              child: TituloDoDia(dia, sentido: _sentido),
-            ),
-            Expanded(
-              child: CustomScrollView(
-                slivers: [
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(m - 12, 0, m - 12, 28),
-                    sliver: ListaDoDia(dia, sentido: _sentido, folga: 12),
-                  ),
-                ],
+        return CustomScrollView(
+          slivers: [
+            PinnedHeaderSliver(
+              child: SomeAtras(
+                cor: context.cores.surfaceCard,
+                altura: 8,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(m, 24, m, 8),
+                  child: TituloDoDia(dia, sentido: _sentido),
+                ),
               ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(m - 12, 0, m - 12, 28),
+              sliver: ListaDoDia(dia, sentido: _sentido, folga: 12),
             ),
           ],
         );

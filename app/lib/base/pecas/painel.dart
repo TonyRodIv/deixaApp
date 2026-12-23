@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../cantos/cantos.dart';
+import '../icones/icone_duotone.dart';
+import '../icones/icone_vivo.dart';
 import '../janela.dart';
 import '../movimento.dart';
 import '../rota.dart';
@@ -196,6 +198,9 @@ class PainelAlto extends StatelessWidget {
   }
 }
 
+/// A mola da rota pode passar de 1, e curva não aceita.
+final _ate1 = Animatable<double>.fromCallback((v) => v.clamp(0.0, 1.0));
+
 /// Painel no meio da janela, com largura de leitura. Em tela grande, folha de
 /// ponta a ponta fica longe da mão e do olho.
 class QuadroNoMeio extends StatelessWidget {
@@ -216,6 +221,7 @@ class QuadroNoMeio extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = (RotaDeixa.de(context)?.animation ?? kAlwaysCompleteAnimation)
+        .drive(_ate1)
         .drive(CurveTween(curve: Curvas.entra));
     final altura = MediaQuery.sizeOf(context).height;
     final teclado = MediaQuery.viewInsetsOf(context).bottom;
@@ -365,32 +371,34 @@ class PainelBaixo extends StatelessWidget {
           position: anima.drive(
             Tween(begin: const Offset(0, 1), end: Offset.zero),
           ),
-          child: PuxaPainel(
-            fator: 1.8,
-            child: Container(
-              width: double.infinity,
-              constraints: BoxConstraints(
-                maxHeight: !rola || teclado > 0
-                    ? altura - RotaDeixa.topoDoPainel(context)
-                    : altura * .72,
-              ),
-              decoration: ShapeDecoration(
-                color: c.surfaceCard,
-                shape: Cantos.painel,
-              ),
-              padding: EdgeInsets.only(
-                left: 24,
-                right: 24,
-                top: 14,
-                bottom: (teclado > 0 ? teclado : base) + 16,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Alca(),
-                  const SizedBox(height: 14),
-                  Flexible(child: child),
-                ],
+          child: SobraEmbaixo(
+            child: PuxaPainel(
+              fator: 1.8,
+              child: Container(
+                width: double.infinity,
+                constraints: BoxConstraints(
+                  maxHeight: !rola || teclado > 0
+                      ? altura - RotaDeixa.topoDoPainel(context)
+                      : altura * .72,
+                ),
+                decoration: ShapeDecoration(
+                  color: c.surfaceCard,
+                  shape: Cantos.painel,
+                ),
+                padding: EdgeInsets.only(
+                  left: 24,
+                  right: 24,
+                  top: 14,
+                  bottom: (teclado > 0 ? teclado : base) + 16,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Alca(),
+                    const SizedBox(height: 14),
+                    Flexible(child: child),
+                  ],
+                ),
               ),
             ),
           ),
@@ -399,6 +407,47 @@ class PainelBaixo extends StatelessWidget {
     );
   }
 }
+
+/// Deu certo: o que aconteceu e um botão só. Fechar de outro jeito também
+/// segue em frente.
+Future<void> avisaPronto(
+  BuildContext context, {
+  required String titulo,
+  required String texto,
+  required String ok,
+}) => abre<void>(
+  context,
+  Chegada.painelBaixo,
+  (c) => PainelBaixo(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const IconeVivo(Duotone.feito, tamanho: 64),
+        const SizedBox(height: 12),
+        Text(
+          titulo,
+          textAlign: TextAlign.center,
+          style: Textos.tituloPainel.copyWith(
+            color: c.cores.textPrimary,
+            fontSize: 26,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          texto,
+          textAlign: TextAlign.center,
+          style: Textos.apoioTexto.copyWith(
+            color: c.cores.textSecondary,
+            fontSize: 16,
+            height: 1.35,
+          ),
+        ),
+        const SizedBox(height: 24),
+        BotaoLargo(ok, aoTocar: () => Navigator.pop(c)),
+      ],
+    ),
+  ),
+);
 
 /// Pergunta curta com um botão de sim e um de não.
 Future<bool> confirma(

@@ -26,6 +26,24 @@ void main() {
     };
     final l = Lancamento.doGitHub(pub('sha256:abc'))!;
     expect((l.versao, l.sha, l.peso), ('2.0.1', 'abc', '26 MB'));
+    expect(l.destaque, isNull);
+    final d = Lancamento.doGitHub({
+      ...pub('sha256:abc'),
+      'body':
+          '- **A**: b\n\n<!-- destaque: {"titulo":"Toque","texto":"Novo","icone":"hora"} -->',
+    })!.destaque!;
+    expect(
+      (d.titulo, d.texto, d.icone, d.foto),
+      ('Toque', 'Novo', 'hora', null),
+    );
+    // Escrito errado não atrapalha a atualização.
+    expect(
+      Lancamento.doGitHub({
+        ...pub('sha256:abc'),
+        'body': '<!-- destaque: {"titulo":1} -->',
+      })!.destaque,
+      isNull,
+    );
     expect(Lancamento.doGitHub(pub(null)), isNull);
     expect(Lancamento.doGitHub({'tag_name': 'v1.0.0'}), isNull);
   });

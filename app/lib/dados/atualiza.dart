@@ -10,11 +10,51 @@ import 'package:path_provider/path_provider.dart';
 import '../base/versao.g.dart';
 import '../nativo/nativo.dart';
 
+/// A novidade que vale mostrar enquanto a versão instala. Quem está aberto é o
+/// app antigo, então ela vem escrita na publicação.
+class Destaque {
+  const Destaque(this.titulo, this.texto, this.icone, [this.foto]);
+  final String titulo, texto;
+
+  /// Nome do duotone. Fica no lugar da foto quando ela não vem.
+  final String icone;
+  final String? foto;
+
+  static final _nota = RegExp(r'<!-- destaque: (\{.*\}) -->');
+
+  static Destaque? doGitHub(Map<String, dynamic> m) {
+    try {
+      final x = _nota.firstMatch('${m['body']}')?[1];
+      if (x == null) return null;
+      final d = jsonDecode(x) as Map<String, dynamic>;
+      return Destaque(
+        d['titulo'] as String,
+        d['texto'] as String,
+        '${d['icone']}',
+        [
+          for (final a in m['assets'] as List? ?? const [])
+            if ('${a['name']}'.startsWith('destaque.'))
+              '${a['browser_download_url']}',
+        ].firstOrNull,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
 /// Uma versão publicada no GitHub.
 class Lancamento {
-  const Lancamento(this.versao, this.url, this.tamanho, this.sha);
+  const Lancamento(
+    this.versao,
+    this.url,
+    this.tamanho,
+    this.sha, [
+    this.destaque,
+  ]);
   final String versao, url, sha;
   final int tamanho;
+  final Destaque? destaque;
 
   /// Nulo quando não tem APK ou o GitHub não disse o resumo dele: sem o resumo
   /// não dá pra conferir o arquivo.
@@ -27,6 +67,7 @@ class Lancamento {
           a['browser_download_url'] as String,
           a['size'] as int,
           sha.substring(7),
+          Destaque.doGitHub(m),
         );
       }
     }

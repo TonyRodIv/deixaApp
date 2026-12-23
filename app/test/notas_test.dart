@@ -200,6 +200,32 @@ void main() {
     await _fecha(t);
   });
 
+  testWidgets('com linhas no fundo, o checklist fica do tamanho dele', (
+    t,
+  ) async {
+    await _abre(t);
+    await _teclado(t, 'Arroz\nFeijão\nFim');
+    for (final l in _linhas(t).take(2)) {
+      l.bloco.tipo = TipoBloco.check;
+    }
+    await t.tap(find.byType(BlocoDeTexto).first);
+    await _anda(t);
+    double alto() => t.getSize(find.byType(NaPauta).first).height;
+    final liso = alto();
+    await t.tap(find.bySemanticsLabel('Mais opções'));
+    await _anda(t);
+    await t.tap(find.text('Tema'));
+    await _anda(t);
+    await t.tap(find.bySemanticsLabel('Fundo de linhas'));
+    await _anda(t);
+    await t.binding.handlePopRoute();
+    await _anda(t);
+    expect(alto(), closeTo(liso, 1.6));
+    expect(alto(), closeTo(40, .01));
+    expect(t.takeException(), isNull);
+    await _fecha(t);
+  });
+
   testWidgets('a barra de formatos fecha no X e no voltar', (t) async {
     await _abre(t);
     await _teclado(t, 'Um');

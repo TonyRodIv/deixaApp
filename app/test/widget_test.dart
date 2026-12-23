@@ -828,7 +828,7 @@ void main() {
           await t.tap(find.text('Sair'));
           await anda(t);
           expect(find.text('Deseja sair?'), findsOneWidget);
-          expect(find.textContaining('1 nota e 1 lembrete'), findsOneWidget);
+          expect(find.textContaining('Você vai perder tudo.'), findsOneWidget);
           semErro(t);
           await t.tap(find.text(botao).last);
           await anda(t);

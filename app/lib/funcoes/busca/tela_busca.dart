@@ -217,7 +217,7 @@ class _TelaBuscaState extends ConsumerState<TelaBusca> {
           final caixa = widget.caixa;
           final v = caixa == null || Movimento.parado(context)
               ? 1.0
-              : anima?.value ?? 1;
+              : (anima?.value ?? 1).clamp(0.0, 1.0);
           final t = Curvas.anda.transform(v);
           final fim = m.viewPadding.top + 16;
           return Stack(
@@ -289,7 +289,7 @@ class _TelaBuscaState extends ConsumerState<TelaBusca> {
                           alignment: Alignment.centerLeft,
                           widthFactor: t,
                           child: Opacity(
-                            opacity: t,
+                            opacity: t.clamp(0, 1),
                             child: Toque(
                               aoTocar: () => Navigator.maybePop(context),
                               child: Padding(

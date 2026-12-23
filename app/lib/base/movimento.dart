@@ -1,9 +1,15 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// Molas e tempos da tabela "Como o app se move", no Figma.
 abstract final class Molas {
-  static const painel = SpringDescription(mass: 1, stiffness: 260, damping: 32);
+  /// Tela que vem do lado: freia sem passar do ponto, pra não abrir um vão.
+  static const lado = SpringDescription(mass: 1, stiffness: 260, damping: 32);
+
+  /// Painel e card que cresce: passam menos de 1% e voltam.
+  static const painel = SpringDescription(mass: 1, stiffness: 300, damping: 29);
   static const expandir = SpringDescription(
     mass: 1,
     stiffness: 300,
@@ -43,16 +49,40 @@ abstract final class Tempos {
   static const desfazer = Duration(seconds: 4);
 }
 
-/// As quatro curvas do app. O resto é mola.
-abstract final class Curvas {
-  /// Quem chega ou muda de tamanho: sai macio e freia devagar.
-  static const entra = Cubic(.2, 0, 0, 1);
+/// Mola com hora pra acabar, pra servir em qualquer animação do Flutter. Sai
+/// parada, passa um pouquinho do ponto e volta. Quem usa o valor numa
+/// `Opacity` precisa limitar em 1.
+class CurvaDeMola extends Curve {
+  const CurvaDeMola(this.amortece);
 
-  /// Quem vai embora.
+  /// De 0 a 1. Em .8 passa 1,5% do ponto. Em .9, quase nada.
+  final double amortece;
+
+  /// Em t = 1 ainda falta .2%, que some no último pedaço.
+  static const _fim = 6.2;
+
+  @override
+  double transformInternal(double t) {
+    final w = _fim / amortece * sqrt(1 - amortece * amortece);
+    double falta(double t) =>
+        exp(-_fim * t) * (cos(w * t) + _fim / w * sin(w * t));
+    return 1 - falta(t) + falta(1) * t;
+  }
+}
+
+/// As curvas do app. Quase tudo é mola, mesmo que mal dê pra ver.
+abstract final class Curvas {
+  /// Quem chega ou muda de tamanho.
+  static const entra = CurvaDeMola(.8);
+
+  /// O mesmo, na volta: o pedaço que fecha também freia como mola.
+  static const fecha = FlippedCurve(entra);
+
+  /// Quem some no lugar, só com fade.
   static const sai = Curves.easeInCubic;
 
   /// Coisa grande que atravessa a tela.
-  static const anda = Curves.easeInOutCubicEmphasized;
+  static const anda = CurvaDeMola(.86);
 
   /// Só pro que comemora: passa um pouco e volta.
   static const salta = Curves.easeOutBack;

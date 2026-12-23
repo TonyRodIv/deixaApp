@@ -68,6 +68,23 @@ class TelaInicioState extends ConsumerState<TelaInicio>
 
   bool get cheia => _t > .5;
 
+  /// Subiu com o filtro. Descendo de novo, a lista volta inteira.
+  bool _subiu = false;
+
+  void _soltaFiltro() {
+    if (_t > .5) _subiu = true;
+    if (_t > .02 || !_subiu) return;
+    _subiu = false;
+    final casa = ref.read(casaProvider.notifier);
+    if (ref.read(casaProvider).foco != Foco.nenhum) casa.filtra(Foco.nenhum);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _painel.addListener(_soltaFiltro);
+  }
+
   @override
   void dispose() {
     _andou.dispose();
@@ -246,8 +263,9 @@ class TelaInicioState extends ConsumerState<TelaInicio>
                   physics: const ClampingScrollPhysics(),
                   slivers: [
                     PinnedHeaderSliver(
-                      child: ColoredBox(
-                        color: c.surfaceCard,
+                      child: SomeAtras(
+                        altura: SomeAtras.busca,
+                        cor: c.surfaceCard,
                         child: AnimatedBuilder(
                           animation: _andou,
                           builder: (_, _) => _cabeca(e, _t, agora),
@@ -285,6 +303,8 @@ class TelaInicioState extends ConsumerState<TelaInicio>
     final hoje = e.dia == soDia(agora);
     final grande = e.notas
         ? 'Notas'
+        : e.foco == Foco.atrasados
+        ? 'Atrasados'
         : '${diaCurto(e.dia)}, ${diaEMesCurto(e.dia)}';
     return Column(
       children: [
@@ -442,7 +462,7 @@ class _FaixaState extends State<_Faixa> with SingleTickerProviderStateMixin {
                 child: IgnorePointer(
                   ignoring: widget.notas,
                   child: Opacity(
-                    opacity: 1 - s,
+                    opacity: (1 - s).clamp(0, 1),
                     child: Transform.translate(
                       offset: Offset(-48 * s, 0),
                       child: const Semana(),
@@ -487,16 +507,53 @@ class ListaAgenda extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final dia = ref.watch(casaProvider.select((e) => e.dia));
-    final itens = ref.watch(agendaProvider(dia));
-    return TrocaLista(
-      grupo: (dia, itens.isEmpty),
-      sentido: sentido,
-      sliver: _lista(dia, itens),
+    final (dia, foco) = ref.watch(casaProvider.select((e) => (e.dia, e.foco)));
+    final todos = ref.watch(agendaProvider(dia));
+    final itens = foco == Foco.nenhum
+        ? todos
+        : itensDoFoco(
+            foco,
+            agora: ref.watch(agoraProvider).value ?? DateTime.now(),
+            hoje: todos,
+            atrasados: ref.watch(atrasadosProvider),
+          );
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Aparece(
+            se: foco != Foco.nenhum,
+            child: _FiltrosDaAgenda(folga),
+          ),
+        ),
+        TrocaLista(
+          grupo: (dia, foco, itens.isEmpty),
+          sentido: foco == Foco.nenhum ? sentido : 0,
+          sliver: _lista(dia, foco, itens),
+        ),
+      ],
     );
   }
 
-  Widget _lista(DateTime dia, List<ItemAgenda> itens) {
+  Widget _lista(DateTime dia, Foco foco, List<ItemAgenda> itens) {
+    if (itens.isEmpty && foco != Foco.nenhum) {
+      return SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.only(top: 48),
+          child: NaOnda(
+            0,
+            child: EstadoVazio(
+              icone: Duotone.feito,
+              titulo: switch (foco) {
+                Foco.atrasados => 'Nenhum atrasado',
+                Foco.jaJa => 'Nada na próxima hora',
+                _ => 'Nada mais pra hoje',
+              },
+              texto: 'Toque em Tudo pra ver o dia inteiro.',
+            ),
+          ),
+        ),
+      );
+    }
     if (itens.isEmpty) {
       final hoje = dia == soDia(DateTime.now());
       return SliverToBoxAdapter(
@@ -523,7 +580,8 @@ class ListaAgenda extends ConsumerWidget {
     }
     return SliverMainAxisGroup(
       slivers: [
-        const SliverToBoxAdapter(child: ConviteCalendario()),
+        if (foco == Foco.nenhum)
+          const SliverToBoxAdapter(child: ConviteCalendario()),
         AnimatedBuilder(
           animation: painel,
           builder: (_, _) => ListaViva(
@@ -532,12 +590,56 @@ class ListaAgenda extends ConsumerWidget {
             construtor: (_, i, ultimo) => LinhaAgenda(
               i,
               altura: lerpDouble(53, 68, t())!,
+              // Atrasado de outro dia mostra a data embaixo do nome.
+              dia: foco == Foco.atrasados ? dia : null,
               ultima: ultimo,
               folga: folga,
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Tudo, Pra hoje e Atrasados. Só aparece depois de tocar na contagem do
+/// cabeçalho. Quem está vazio some, menos o que está escolhido.
+class _FiltrosDaAgenda extends ConsumerWidget {
+  const _FiltrosDaAgenda(this.folga);
+  final double folga;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (dia, foco) = ref.watch(casaProvider.select((e) => (e.dia, e.foco)));
+    final agora = ref.watch(agoraProvider).value ?? DateTime.now();
+    final hoje = ref.watch(agendaProvider(dia));
+    final atrasados = ref.watch(atrasadosProvider);
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 2),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: folga),
+        child: Row(
+          spacing: 8,
+          children: [
+            for (final f in Foco.values)
+              if (f == foco ||
+                  f == Foco.nenhum ||
+                  f != Foco.jaJa &&
+                      itensDoFoco(
+                        f,
+                        agora: agora,
+                        hoje: hoje,
+                        atrasados: atrasados,
+                      ).isNotEmpty)
+                Etiqueta(
+                  f.nome,
+                  ativo: f == foco,
+                  aoTocar: () => ref.read(casaProvider.notifier).filtra(f),
+                ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -559,9 +661,12 @@ class ListaNotas extends ConsumerWidget {
     final ordem = filtro == 'todas'
         ? [...notas.where((n) => n.fixada), ...notas.where((n) => !n.fixada)]
         : notas;
+    final chegando = ref.watch(chegandoProvider);
     return TrocaLista(
-      grupo: (filtro, ordem.isEmpty),
-      sliver: ordem.isEmpty
+      grupo: (filtro, ordem.isEmpty, chegando),
+      sliver: chegando
+          ? const SliverToBoxAdapter()
+          : ordem.isEmpty
           ? SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.only(top: 40),

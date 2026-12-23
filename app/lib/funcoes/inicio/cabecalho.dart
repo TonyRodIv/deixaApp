@@ -163,6 +163,7 @@ class CabecalhoFrase extends ConsumerWidget {
             icone: Duotone.aviso,
             fundo: Paleta.red200,
             frente: Paleta.red900,
+            aoTocar: () => casa.foca(Foco.jaJa),
           ),
         ],
         [TextoFrase('O próximo é ${crase(i!.quando.hour)}'), hora(i.quando)],
@@ -218,6 +219,7 @@ class CabecalhoFrase extends ConsumerWidget {
                   icone: Duotone.lembrete,
                   fundo: Paleta.red200,
                   frente: Paleta.red900,
+                  aoTocar: () => casa.foca(Foco.atrasados),
                 ),
         ],
         [
@@ -250,7 +252,7 @@ class CabecalhoFrase extends ConsumerWidget {
               : PilulaNoir(
                   '${caso.total} lembretes',
                   icone: Duotone.lembrete,
-                  aoTocar: () => casa.agenda(),
+                  aoTocar: () => casa.foca(Foco.hoje),
                 ),
         ],
         [

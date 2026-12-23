@@ -586,7 +586,7 @@ class _Chega extends StatelessWidget {
       position: anima.drive(
         Tween(begin: Offset(0, solto ? .12 : 1), end: Offset.zero),
       ),
-      child: child,
+      child: solto ? child : SobraEmbaixo(child: child),
     );
     return solto
         ? Padding(

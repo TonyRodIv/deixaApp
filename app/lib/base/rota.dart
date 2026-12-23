@@ -48,6 +48,9 @@ class RotaDeixa<T> extends PageRoute<T> {
   RotaDeixa<dynamic>? _seguinte;
   Chegada? get _proxima => _seguinte?.chegada;
   bool _reduzido = false;
+
+  /// Passa um pouco do ponto e volta. Em tela grande a chegada é outra.
+  bool _balanca = false;
   final _retrato = GlobalKey();
 
   /// Com pouca bateria a tela vem do mesmo lado, mas a de trás não encolhe.
@@ -92,7 +95,7 @@ class RotaDeixa<T> extends PageRoute<T> {
       return null;
     }
     return SpringSimulation(
-      Molas.painel,
+      _balanca ? Molas.painel : Molas.lado,
       controller?.value ?? (forward ? 0 : 1),
       forward ? 1 : 0,
       0,
@@ -103,9 +106,27 @@ class RotaDeixa<T> extends PageRoute<T> {
   @override
   void install() {
     final c = navigator?.context;
-    if (c != null) _reduzido = Movimento.parado(c);
+    if (c != null) {
+      _reduzido = Movimento.parado(c);
+      _balanca =
+          !_reduzido &&
+          !ehTablet(c) &&
+          (chegada == Chegada.painelAlto ||
+              chegada == Chegada.painelBaixo ||
+              chegada == Chegada.cresce);
+    }
     super.install();
   }
+
+  /// O limite normal é 1, e a mola bateria nele em vez de passar.
+  @override
+  AnimationController createAnimationController() => _balanca
+      ? AnimationController(
+          vsync: navigator!,
+          upperBound: 1.1,
+          debugLabel: debugLabel,
+        )
+      : super.createAnimationController();
 
   @override
   void didChangeNext(Route<dynamic>? next) {
@@ -124,17 +145,23 @@ class RotaDeixa<T> extends PageRoute<T> {
   /// Fecha se passou de um terço ou se o puxão foi rápido.
   void solta(double velocidade) {
     final v = controller!.value;
-    if (v == 1 && velocidade <= 0) return;
+    if (controller!.isCompleted && velocidade <= 0) return;
     if (velocidade > 1.2 || (v < .67 && velocidade > -.6)) {
       navigator!.pop();
       if (!_reduzido && controller!.isAnimating) {
         controller!.animateBackWith(
-          SpringSimulation(Molas.painel, v, 0, -velocidade, snapToEnd: true),
+          SpringSimulation(Molas.lado, v, 0, -velocidade, snapToEnd: true),
         );
       }
     } else {
       controller!.animateWith(
-        SpringSimulation(Molas.painel, v, 1, -velocidade, snapToEnd: true),
+        SpringSimulation(
+          _balanca ? Molas.painel : Molas.lado,
+          v,
+          1,
+          -velocidade,
+          snapToEnd: true,
+        ),
       );
     }
   }
@@ -168,7 +195,7 @@ class RotaDeixa<T> extends PageRoute<T> {
       ),
       Chegada.painelAlto => SlideTransition(
         position: a.drive(Tween(begin: const Offset(0, 1), end: Offset.zero)),
-        child: tela,
+        child: SobraEmbaixo(child: tela),
       ),
       Chegada.cresce => _cresce(context, a, tela),
       Chegada.painelBaixo || Chegada.fade || Chegada.folha => tela,
@@ -197,7 +224,7 @@ class RotaDeixa<T> extends PageRoute<T> {
       builder: (context, child) {
         if (a.isCompleted) return child!;
         final t = a.value.clamp(0.0, 1.0);
-        final r = Rect.lerp(de, cheia, t)!;
+        final r = Rect.lerp(de, cheia, a.value)!;
         return Stack(
           children: [
             Positioned.fromRect(
@@ -323,6 +350,29 @@ class RotaDeixa<T> extends PageRoute<T> {
       ),
     );
   }
+}
+
+/// Um pedaço da folha abaixo do fim da tela. Aparece quando a mola passa do
+/// ponto: sem ele, dava pra ver a tela de trás por baixo do painel.
+class SobraEmbaixo extends StatelessWidget {
+  const SobraEmbaixo({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.passthrough,
+    clipBehavior: Clip.none,
+    children: [
+      child,
+      Positioned(
+        left: 0,
+        right: 0,
+        bottom: -48,
+        height: 49,
+        child: ColoredBox(color: context.cores.surfaceCard),
+      ),
+    ],
+  );
 }
 
 /// A tela de trás vira uma imagem só enquanto a da frente anda. Ela não muda

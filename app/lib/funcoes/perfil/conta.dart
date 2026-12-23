@@ -63,8 +63,8 @@ Future<void> sai(BuildContext context, WidgetRef ref) async {
     titulo: 'Deseja sair?',
     texto: notas + lembretes == 0
         ? 'Seus ajustes saem deste celular, e o app volta pro começo.'
-        : 'Você vai perder tudo: ${contagem(notas, lembretes)}. Pra não '
-              'perder, exporte uma cópia antes, em Seus dados.',
+        : 'Você vai perder tudo. Pra não perder, exporte uma cópia dos seus '
+              'dados antes.',
     sim: 'Sair',
     nao: 'Continuar aqui',
   );

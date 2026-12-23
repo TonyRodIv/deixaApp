@@ -137,6 +137,27 @@ abstract final class Nativo {
 
   static Future<void> paraDeTocar(String id) => _chama('para', id);
 
+  /// Para o som e deixa o aviso na lista.
+  static Future<void> cala(String id) => _chama('cala', id);
+
+  /// Como o lembrete em tela cheia toca.
+  static Future<void> toque({
+    required bool cheia,
+    required String som,
+    required bool vibra,
+  }) => _chama('toque', {'cheia': cheia, 'som': som, 'vibra': vibra});
+
+  /// Toca uma vez, pra pessoa conhecer. Nulo para.
+  static Future<void> previaDoToque(String? som) => _chama('ouve', som);
+
+  /// Os sons do celular. Nulo se a pessoa desistiu.
+  static Future<({String som, String nome})?> escolheSom(String atual) async {
+    final m = await _chama<Map>('escolheSom', atual);
+    return m == null
+        ? null
+        : (som: m['som'] as String, nome: m['nome'] as String);
+  }
+
   static Future<bool> tem(String permissao) async =>
       await _chama<bool>('tem', permissao) ?? false;
 

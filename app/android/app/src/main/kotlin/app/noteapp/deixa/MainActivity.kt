@@ -12,6 +12,7 @@ import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.location.Geocoder
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -45,6 +46,8 @@ class MainActivity : FlutterActivity() {
     private var naVolta: (() -> Unit)? = null
     private var arquivo: Pair<ByteArray, MethodChannel.Result>? = null
     private var escolha: MethodChannel.Result? = null
+    private var som: MethodChannel.Result? = null
+    private var naFrente = false
     private val fundo = Executors.newSingleThreadExecutor()
     private val tela = Handler(Looper.getMainLooper())
 
@@ -54,6 +57,13 @@ class MainActivity : FlutterActivity() {
         /** Conta pro Flutter, se ele estiver aberto, que há algo na fila. */
         fun avisaPendentes() {
             viva?.get()?.let { a -> a.tela.post { a.canal?.invokeMethod("pendentes", null) } }
+        }
+
+        /** Só com o app na tela. */
+        fun abre(destino: String): Boolean {
+            val a = viva?.get()?.takeIf { it.naFrente } ?: return false
+            a.tela.post { a.canal?.invokeMethod("abrir", destino) }
+            return true
         }
 
         fun instalacao(como: String) {
@@ -113,6 +123,7 @@ class MainActivity : FlutterActivity() {
         super.onStop()
         unregisterReceiver(economia)
         sobreBloqueio(null)
+        Toque.ouve(this, null)
     }
 
     override fun onDestroy() {
@@ -148,6 +159,32 @@ class MainActivity : FlutterActivity() {
                 Avisos.para(this, m.arguments as String)
                 sobreBloqueio(null)
                 r.success(null)
+            }
+            "cala" -> {
+                Avisos.cala(this, m.arguments as String)
+                sobreBloqueio(null)
+                r.success(null)
+            }
+            "toque" -> {
+                Toque.guarda(this, m.argument("cheia")!!, m.argument("som")!!, m.argument("vibra")!!)
+                r.success(null)
+            }
+            "ouve" -> {
+                Toque.ouve(this, m.arguments as String?)
+                r.success(null)
+            }
+            "escolheSom" -> {
+                som?.success(null)
+                som = r
+                val atual = (m.arguments as String).takeIf { it.startsWith("content:") }?.let(Uri::parse)
+                lanca(
+                    Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, atual),
+                    SOM,
+                )
             }
             "tem" -> r.success(tem(m.arguments as String))
             "pede" -> pede(m.arguments as String) { r.success(it) }
@@ -261,8 +298,14 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onPause() {
+        naFrente = false
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
+        naFrente = true
         naVolta?.let { naVolta = null; it() }
     }
 
@@ -392,12 +435,21 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(codigo: Int, resultado: Int, dados: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(codigo, resultado, dados)
-        if (codigo == GUARDA || codigo == ESCOLHE) {
+        if (codigo == GUARDA || codigo == ESCOLHE || codigo == SOM) {
             responde(codigo, dados.takeIf { resultado == Activity.RESULT_OK })
         }
     }
 
     private fun responde(codigo: Int, dados: Intent?) {
+        if (codigo == SOM) {
+            val r = som ?: return
+            som = null
+            @Suppress("DEPRECATION")
+            val u = dados?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+                ?: return r.success(null)
+            val nome = runCatching { RingtoneManager.getRingtone(this, u).getTitle(this) }.getOrNull()
+            return r.success(mapOf("som" to "$u", "nome" to (nome ?: "Som do celular")))
+        }
         if (codigo == GUARDA) {
             val (bytes, r) = arquivo ?: return
             arquivo = null
@@ -432,4 +484,5 @@ class MainActivity : FlutterActivity() {
 private const val PERMISSAO = 41
 private const val GUARDA = 42
 private const val ESCOLHE = 43
+private const val SOM = 44
 private val LINK = Regex("""https?://[^\s"<>]+""")

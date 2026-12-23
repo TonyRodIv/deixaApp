@@ -6,6 +6,7 @@
 //   dart run tool/entrega.dart sobe    gera, assina, envia a tag e publica
 //
 // A chave fica fora do projeto e nunca sobe. As regras: docs/versoes.md.
+import 'dart:convert';
 import 'dart:io';
 
 const _saida = 'build/app/outputs/flutter-apk/app-release.apk';
@@ -45,7 +46,7 @@ Future<void> main(List<String> args) async {
   final nota = File('build/novidades.md')
     ..writeAsStringSync(_novidades(versao));
   await _faz('gh', [
-    'release', 'create', tag, apk.path, '--verify-tag', '--title',
+    'release', 'create', tag, apk.path, ?_foto(), '--verify-tag', '--title',
     'Deixa $versao', '--notes-file', nota.path,
     // Beta não chega em quem usa a estável.
     if (versao.split('.').length > 3) '--prerelease',
@@ -96,7 +97,29 @@ String _novidades(String versao) {
   return [
     for (final m in item.allMatches(t.substring(i, f)))
       '- **${junta(m[1]!)}**: ${junta(m[2]!)}',
+    ?_destaque(t),
   ].join('\n');
+}
+
+/// Vai escondido no texto da publicação. O app antigo mostra enquanto instala.
+/// Sem nada que mereça, ele mostra uma dica.
+String? _destaque(String t) {
+  final m = RegExp(
+    r"const Destaque\? destaque = Destaque\(\s*'([^']*)',\s*'([^']*)',\s*'([^']*)'",
+  ).firstMatch(t);
+  if (m == null) return null;
+  final d = jsonEncode({'titulo': m[1], 'texto': m[2], 'icone': m[3]});
+  return '\n<!-- destaque: $d -->';
+}
+
+/// A foto do destaque, se esta versão tiver uma.
+String? _foto() {
+  final t = File('lib/funcoes/perfil/novidades.dart').readAsStringSync();
+  if (_destaque(t) == null) return null;
+  for (final f in ['tool/destaque.webp', 'tool/destaque.png']) {
+    if (File(f).existsSync()) return f;
+  }
+  return null;
 }
 
 Future<String> _le(String c, List<String> a) async =>

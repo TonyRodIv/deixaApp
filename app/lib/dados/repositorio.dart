@@ -51,6 +51,9 @@ final repoProvider = Provider(
   (ref) => Repositorio(
     ref.watch(bancoProvider),
     exemplo: ref.watch(exemploProvider) != null,
+    real: ref.watch(exemploProvider) == null
+        ? null
+        : ref.watch(bancoRealProvider),
   ),
 );
 
@@ -153,6 +156,14 @@ class Escolhas {
   /// nunca escolheu continua no do sistema.
   String get tema => _m['tema'] ?? (comecou ? 'sistema' : 'claro');
   bool get avisos => (_m['avisos'] ?? 'nao') == 'sim';
+
+  /// Na hora, o lembrete abre em tela cheia e toca até a pessoa responder.
+  bool get telaCheia => _m['telaCheia'] == 'sim';
+
+  /// Um dos [toques], `celular` ou o endereço de um som do aparelho.
+  String get toque => _m['toque'] ?? 'sino';
+  String get nomeDoToque => _m['nomeDoToque'] ?? '';
+  bool get vibra => (_m['vibra'] ?? 'sim') == 'sim';
   bool get resumo => (_m['resumo'] ?? 'nao') == 'sim';
   int get resumoHora => int.parse(_m['resumoHora'] ?? '540');
 
@@ -346,8 +357,12 @@ String novoId() =>
     _sorte.nextInt(1296).toRadixString(36).padLeft(2, '0');
 
 class Repositorio {
-  Repositorio(this.b, {this.exemplo = false});
+  Repositorio(this.b, {this.exemplo = false, this.real});
   final Banco b;
+
+  /// Com o exemplo ligado, os ajustes também vão pra cá. Tema e avisos são do
+  /// app, não do exemplo, e o [b] some quando ele fecha.
+  final Banco? real;
 
   /// No exemplo, nenhum arquivo é apagado: pode ser foto de verdade.
   final bool exemplo;
@@ -487,11 +502,15 @@ class Repositorio {
   }
 
   // Ajustes
-  Future<void> ajusta(Map<String, String> m) => b.batch((x) {
-    x.insertAllOnConflictUpdate(b.ajustes, [
-      for (final e in m.entries) Ajuste(chave: e.key, valor: e.value),
-    ]);
-  });
+  Future<void> ajusta(Map<String, String> m) async {
+    for (final b in [?real, b]) {
+      await b.batch((x) {
+        x.insertAllOnConflictUpdate(b.ajustes, [
+          for (final e in m.entries) Ajuste(chave: e.key, valor: e.value),
+        ]);
+      });
+    }
+  }
 
   /// Conclusões e adiamentos feitos no aviso ou no widget.
   Future<void> aplicaPendentes(List<dynamic> l) async {

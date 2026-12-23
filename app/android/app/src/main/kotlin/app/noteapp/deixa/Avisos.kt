@@ -89,6 +89,23 @@ object Alarmes {
             .firstOrNull { it > agora }
     }
 
+    /** Ninguém respondeu em 1 minuto: para o som e deixa só o aviso. */
+    fun marcaFim(c: Context, chave: String) {
+        val am = c.getSystemService(AlarmManager::class.java)
+        val p = pendente(c, intencao(c, "cansou", chave))!!
+        val ms = System.currentTimeMillis() + 60_000
+        // Os outros tipos podem atrasar vários minutos com o celular parado.
+        if (exato(c)) am.setAlarmClock(AlarmManager.AlarmClockInfo(ms, Avisos.abre(c, "agenda")), p)
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, p)
+    }
+
+    fun tiraFim(c: Context, chave: String) {
+        pendente(c, intencao(c, "cansou", chave), criar = false)?.let {
+            c.getSystemService(AlarmManager::class.java).cancel(it)
+            it.cancel()
+        }
+    }
+
     /** Clique num aviso ou widget que muda alguma coisa. */
     fun acao(c: Context, tipo: String, id: String, quando: Long): PendingIntent =
         pendente(c, intencao(c, tipo, "$id@$quando"))!!
@@ -135,8 +152,10 @@ object Avisos {
         }
     }
 
-    fun toca(c: Context, i: Item, chegou: Boolean = false) {
+    /** Com [calado], é o mesmo aviso sem tocar de novo. */
+    fun toca(c: Context, i: Item, chegou: Boolean = false, calado: Boolean = false) {
         canais(c)
+        val cheia = Toque.cheia(c) && !chegou && !calado
         val falta = i.quando - System.currentTimeMillis()
         val titulo = if (!chegou && falta > 60_000) "${i.titulo} em ${Dias.falta(falta)}" else i.titulo
         val texto = when {
@@ -144,19 +163,32 @@ object Avisos {
             i.local.isNotEmpty() -> "${Dias.hora(i.quando)} · ${i.local}"
             else -> Dias.hora(i.quando)
         }
-        val b = NotificationCompat.Builder(c, LEMBRETES)
+        val b = NotificationCompat.Builder(c, if (cheia) Toque.canal(c) else LEMBRETES)
             .setSmallIcon(R.drawable.ic_aviso)
             .setContentTitle(titulo).setContentText(texto)
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setCategory(if (cheia) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(if (cheia) NotificationCompat.PRIORITY_MAX else NotificationCompat.PRIORITY_HIGH)
+            .setSilent(calado)
             .setAutoCancel(true)
             .setContentIntent(abre(c, "lembrete:${i.chave}"))
             .addAction(0, "Concluir", Alarmes.acao(c, "concluir", i.id, i.quando))
             .addAction(0, "Adiar 10 min", Alarmes.acao(c, "adiar", i.id, i.quando))
-        // Com a tela apagada abre o lembrete tocando. Em uso, vira só o aviso.
-        if (!chegou) b.setFullScreenIntent(abre(c, "tocando:${i.chave}"), true)
-        mostra(c, i.chave, b.build())
+        if (!cheia) {
+            if (!calado) b.setDefaults(NotificationCompat.DEFAULT_ALL)
+            return mostra(c, i.chave, b.build())
+        }
+        if (Build.VERSION.SDK_INT < 26) {
+            b.setSound(Toque.uri(c), android.media.AudioManager.STREAM_ALARM)
+            if (Toque.vibra(c)) b.setVibrate(Toque.VIBRA)
+        }
+        val tela = "tocando:${i.chave}"
+        b.setContentIntent(abre(c, tela))
+        // Com o app aberto, a tela entra direto. Com o celular bloqueado, quem
+        // abre é o Android. Em uso em outro app, ele só mostra o aviso no alto.
+        if (!MainActivity.abre(tela)) b.setFullScreenIntent(abre(c, tela), true)
+        // Repete o som até alguém responder.
+        mostra(c, i.chave, b.build().apply { flags = flags or Notification.FLAG_INSISTENT })
+        Alarmes.marcaFim(c, i.chave)
     }
 
     fun resumo(c: Context) {
@@ -199,11 +231,30 @@ object Avisos {
         )
     }
 
+    private fun ativos(c: Context, id: String) =
+        c.getSystemService(NotificationManager::class.java).activeNotifications
+            .filter { it.tag?.startsWith("$id@") == true }
+
     /** Some com os avisos do lembrete, de qualquer vez. */
     fun para(c: Context, id: String) {
         val m = c.getSystemService(NotificationManager::class.java)
-        m.activeNotifications.filter { it.tag?.startsWith("$id@") == true }
-            .forEach { m.cancel(it.tag, it.id) }
+        ativos(c, id).forEach {
+            m.cancel(it.tag, it.id)
+            Alarmes.tiraFim(c, it.tag)
+        }
+    }
+
+    /** Para o som e deixa o aviso na lista, pra ninguém perder o lembrete. */
+    fun cala(c: Context, id: String) {
+        val r = Retrato.le(c)
+        ativos(c, id).filter {
+            Build.VERSION.SDK_INT < 26 || Toque.eCanal(it.notification.channelId)
+        }.forEach { n ->
+            Alarmes.tiraFim(c, n.tag)
+            val i = r.acha(id, n.tag.substringAfterLast('@').toLongOrNull() ?: 0)
+            if (i != null && !i.feito) toca(c, i, calado = true)
+            else c.getSystemService(NotificationManager::class.java).cancel(n.tag, n.id)
+        }
     }
 }
 
@@ -217,6 +268,7 @@ class Receptor : BroadcastReceiver() {
             "tocar" -> Retrato.le(c).let { r ->
                 if (r.avisos) r.acha(id, quando)?.takeIf { !it.feito }?.let { Avisos.toca(c, it) }
             }
+            "cansou" -> Avisos.cala(c, id)
             "resumo" -> Avisos.resumo(c)
             "concluir", "desfazer", "adiar" -> {
                 val a = JSONObject().put("id", id).put("quando", quando).put("acao", i.action)

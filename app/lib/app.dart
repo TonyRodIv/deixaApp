@@ -24,6 +24,7 @@ import 'funcoes/lembretes/lembrete_aberto.dart';
 import 'funcoes/lembretes/tocando.dart';
 import 'funcoes/notas/modelos.dart';
 import 'funcoes/notas/tela_nota.dart';
+import 'funcoes/perfil/atualizando.dart';
 import 'funcoes/primeiro_uso/tela_primeiro_uso.dart';
 import 'nativo/nativo.dart';
 
@@ -71,6 +72,17 @@ class _Rolagem extends MaterialScrollBehavior {
   Set<PointerDeviceKind> get dragDevices => PointerDeviceKind.values.toSet();
 }
 
+/// O alarme toca sem o app aberto, então o Android guarda uma cópia da escolha.
+final _toqueProvider = Provider<void>((ref) {
+  final v = ref.watch(
+    ajustesProvider.select((a) {
+      final v = a.value;
+      return v == null ? null : (v.telaCheia, v.toque, v.vibra);
+    }),
+  );
+  if (v != null) Nativo.toque(cheia: v.$1, som: v.$2, vibra: v.$3);
+});
+
 /// Primeiro uso ou o app. Também recebe os toques em avisos e widgets.
 class Raiz extends ConsumerStatefulWidget {
   const Raiz({super.key});
@@ -82,6 +94,7 @@ class Raiz extends ConsumerStatefulWidget {
 class _RaizState extends ConsumerState<Raiz> {
   late final AppLifecycleListener _vida;
   String? _destino;
+  Route<void>? _atualizando;
 
   /// A foto e os dados do Início já estão na mão. Some com o "carregando aos
   /// pedaços" na abertura.
@@ -182,7 +195,8 @@ class _RaizState extends ConsumerState<Raiz> {
         : DateTime.fromMillisecondsSinceEpoch(
             int.parse(resto.substring(arroba + 1)),
           );
-    nav.popUntil((r) => r.isFirst);
+    // O lembrete tocando entra por cima e devolve a pessoa pra onde estava.
+    if (tipo != 'tocando') nav.popUntil((r) => r.isFirst);
     final c = nav.overlay!.context;
     switch (tipo) {
       case 'tocando':
@@ -215,11 +229,39 @@ class _RaizState extends ConsumerState<Raiz> {
     }
   }
 
+  /// Entra quando a instalação começa e sai se ela não foi até o fim. Dando
+  /// certo, o Android fecha o app.
+  void _mostraAtualizando(bool instala) {
+    final nav = _navegador.currentState;
+    if (nav == null || instala == (_atualizando != null)) return;
+    if (instala) {
+      nav.push(
+        _atualizando = RotaDeixa<void>(
+          Chegada.fade,
+          (_) => const TelaAtualizando(),
+        ),
+      );
+    } else {
+      if (_atualizando!.isCurrent) {
+        nav.pop();
+      } else {
+        nav.removeRoute(_atualizando!);
+      }
+      _atualizando = null;
+    }
+  }
+
   Future<Lembrete?> _aberto(String id) => ref.read(repoProvider).lembrete(id);
 
   @override
   Widget build(BuildContext context) {
     ref.watch(retratoProvider);
+    ref
+      ..watch(_toqueProvider)
+      ..listen(
+        atualizaProvider.select((a) => a.fase == Fase.instalando),
+        (_, instala) => _mostraAtualizando(instala),
+      );
     final comecou = ref.watch(ajustesProvider.select((a) => a.value?.comecou));
     if (comecou == true && _destino != null) {
       final d = _destino!;

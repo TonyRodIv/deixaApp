@@ -333,6 +333,7 @@ class PintaPapel extends CustomPainter {
     Rect? avista,
     double some = 0,
     double? emenda,
+    Iterable<double>? linhas,
   }) {
     final v = avista == null ? area : area.intersect(avista);
     if (fundo == FundoDaNota.liso || v.isEmpty) return;
@@ -347,11 +348,12 @@ class PintaPapel extends CustomPainter {
     var y0 = (emenda ?? area.top) + inicio.dy;
     // Acima da emenda, as linhas continuam no mesmo passo.
     if (y0 > area.top) y0 -= ((y0 - area.top) / passo).floor() * passo;
-    final ys = marcas(
-      emenda == null ? area.top + inicio.dy : y0,
-      v.top,
-      v.bottom,
-    );
+    final ys = linhas == null
+        ? marcas(emenda == null ? area.top + inicio.dy : y0, v.top, v.bottom)
+        : [
+            for (final y in linhas)
+              if (y >= v.top && y <= v.bottom) y,
+          ];
     final xs = marcas(area.left + inicio.dx % passo, v.left, v.right);
     final p = Paint()
       ..color = cor
@@ -405,8 +407,12 @@ class PapelDaNota extends Decoration {
     this.cabeca = false,
     this.acima = 0,
     this.forma,
+    this.linhas,
   });
   final PintaPapel desenho;
+
+  /// Onde o texto pôs cada linha. O papel segue o texto, e não o contrário.
+  final LinhasDoPapel? linhas;
   final double alto;
 
   /// Altura, a partir do alto da tela, em que o desenho termina de aparecer.
@@ -432,6 +438,7 @@ class PapelDaNota extends Decoration {
       o.cabeca == cabeca &&
       o.acima == acima &&
       o.forma == forma &&
+      o.linhas == linhas &&
       !desenho.shouldRepaint(o.desenho);
   @override
   int get hashCode =>
@@ -466,20 +473,52 @@ class _Papel extends BoxPainter {
       avista: Rect.fromLTRB(area.left, 0, area.right, p.alto),
       some: p.some,
       emenda: p.cabeca ? peca.bottom : null,
+      linhas: p.linhas?._ate(peca.top, p.alto, p.desenho.passo),
     );
     if (p.forma != null) canvas.restore();
   }
 }
 
+/// Os blocos da nota contam aqui onde ficou cada linha deles.
+class LinhasDoPapel {
+  final _blocos = <_RenderPauta>{};
+
+  /// Alturas na tela, com a lista começando em [topo]. Depois do último bloco
+  /// segue de [passo] em [passo], até [fim].
+  Iterable<double> _ate(double topo, double fim, double passo) sync* {
+    var baixo = topo, pe = 0.0;
+    for (final b in _blocos) {
+      final y = b._naLista;
+      if (y == null || b.passo == null) continue;
+      for (final l in b._linhas) {
+        yield topo + y + l;
+      }
+      baixo = max(baixo, topo + y + b.size.height);
+      pe = b.passo! / 7;
+    }
+    for (var y = baixo + passo - pe; y <= fim; y += passo) {
+      yield y;
+    }
+  }
+}
+
+/// Um item de checklist no papel: uma linha e o respiro dela.
+const passoDoCheck = passoDoPapel + 12;
+
 /// Arredonda a altura pra cima até fechar um número inteiro de linhas do
-/// papel. Assim o parágrafo seguinte continua em cima da linha.
+/// papel. Assim o parágrafo seguinte continua em cima da linha. O item de
+/// checklist fica do tamanho dele, e é o papel que se ajusta.
 class NaPauta extends SingleChildRenderObjectWidget {
   const NaPauta({
     super.key,
     required this.passo,
     this.embaixo = false,
+    this.check = false,
+    this.linhas,
     super.child,
   });
+  final bool check;
+  final LinhasDoPapel? linhas;
 
   /// Nulo não arredonda.
   final double? passo;
@@ -489,22 +528,47 @@ class NaPauta extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderPauta(passo, embaixo);
+      _RenderPauta(passo, embaixo, check, linhas);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject r) =>
-      (r as _RenderPauta).muda(passo, embaixo);
+      (r as _RenderPauta).muda(passo, embaixo, check);
 }
 
 class _RenderPauta extends RenderShiftedBox {
-  _RenderPauta(this.passo, this.embaixo) : super(null);
+  _RenderPauta(this.passo, this.embaixo, this.check, this.onde) : super(null);
   double? passo;
-  bool embaixo;
+  bool embaixo, check;
+  final LinhasDoPapel? onde;
+  List<double> _linhas = const [];
 
-  void muda(double? p, bool e) {
-    if (p == passo && e == embaixo) return;
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    onde?._blocos.add(this);
+  }
+
+  @override
+  void detach() {
+    onde?._blocos.remove(this);
+    super.detach();
+  }
+
+  /// Distância do começo da lista. Nulo se está guardado fora da tela.
+  double? get _naLista {
+    for (RenderObject? r = this; r != null; r = r.parent) {
+      if (r.parentData case final SliverMultiBoxAdaptorParentData d) {
+        return d.keptAlive ? null : d.layoutOffset;
+      }
+    }
+    return null;
+  }
+
+  void muda(double? p, bool e, bool c) {
+    if (p == passo && e == embaixo && c == check) return;
     passo = p;
     embaixo = e;
+    check = c;
     markNeedsLayout();
   }
 
@@ -512,9 +576,23 @@ class _RenderPauta extends RenderShiftedBox {
   void performLayout() {
     final f = child!..layout(constraints, parentUsesSize: true);
     final h = f.size.height, p = passo;
+    if (p != null && check) {
+      size = constraints.constrain(f.size);
+      (f.parentData! as BoxParentData).offset = Offset.zero;
+      final n = max(1, ((h - 12) / p).round());
+      _linhas = [
+        for (var i = 0; i < n - 1; i++) 6 + (i + 6 / 7) * p,
+        h - p / 7,
+      ];
+      return;
+    }
     // Meio ponto de folga, pra fração não virar uma linha a mais.
     final alto = p == null ? h : max(1, ((h - .5) / p).ceil()) * p;
     size = constraints.constrain(Size(f.size.width, alto));
+    _linhas = [
+      if (p != null)
+        for (var y = p * 6 / 7; y < alto; y += p) y,
+    ];
     (f.parentData! as BoxParentData).offset = Offset(
       0,
       max(0, size.height - h) * (embaixo ? 1 : .5),

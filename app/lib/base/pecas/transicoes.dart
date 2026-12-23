@@ -22,9 +22,10 @@ class Aparece extends StatelessWidget {
     layoutBuilder: empilha,
     duration: Movimento.tempo(context, Tempos.troca),
     switchInCurve: Curvas.entra,
-    switchOutCurve: Curvas.sai,
+    switchOutCurve: Curvas.fecha,
     transitionBuilder: (f, a) => FadeTransition(
-      opacity: a,
+      // O espaço abre antes de o conteúdo aparecer, e na volta ele some antes.
+      opacity: a.drive(Tween(begin: -.4, end: 1)),
       child: SizeTransition(sizeFactor: a, axisAlignment: -1, child: f),
     ),
     child: se
@@ -77,7 +78,7 @@ class AndaPraLado extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedSwitcher(
     duration: Movimento.tempo(context, Tempos.passo),
     switchInCurve: Curvas.entra,
-    switchOutCurve: Curvas.sai,
+    switchOutCurve: Curvas.fecha,
     layoutBuilder: (atual, antes) => Stack(
       alignment: Alignment.topCenter,
       children: [
@@ -163,7 +164,7 @@ class NaOnda extends StatelessWidget {
           ((o.anima.value - ini) / .58).clamp(0.0, 1.0),
         );
         return Opacity(
-          opacity: v,
+          opacity: v.clamp(0, 1),
           child: Transform.translate(offset: o.de * (1 - v), child: filho),
         );
       },

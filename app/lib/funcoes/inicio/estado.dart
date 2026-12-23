@@ -5,15 +5,49 @@ import '../../dados/repositorio.dart';
 
 enum Aba { inicio, calendario, perfil }
 
+/// O pedaço da agenda que a pessoa pediu tocando na contagem do cabeçalho.
+enum Foco {
+  nenhum('Tudo'),
+  jaJa('Próxima hora'),
+  hoje('Pra hoje'),
+  atrasados('Atrasados');
+
+  const Foco(this.nome);
+  final String nome;
+}
+
+/// O que cada filtro mostra. Conta do mesmo jeito que o cabeçalho.
+List<ItemAgenda> itensDoFoco(
+  Foco foco, {
+  required DateTime agora,
+  required List<ItemAgenda> hoje,
+  required List<ItemAgenda> atrasados,
+}) {
+  final faltam = hoje.where(
+    (i) => !i.diaInteiro && !i.feito && !i.quando.isBefore(agora),
+  );
+  return switch (foco) {
+    Foco.nenhum => hoje,
+    Foco.hoje => faltam.toList(),
+    Foco.jaJa => [
+      for (final i in faltam)
+        if (i.lembrete != null && i.quando.difference(agora).inMinutes < 60) i,
+    ],
+    Foco.atrasados => atrasados,
+  };
+}
+
 class EstadoCasa {
   const EstadoCasa({
     this.aba = Aba.inicio,
     this.notas = false,
     this.expandir = 0,
+    this.foco = Foco.nenhum,
     this.antesDoPerfil = Aba.inicio,
     required this.dia,
   });
   final Aba aba;
+  final Foco foco;
 
   /// Lado das notas, no alternador.
   final bool notas;
@@ -31,7 +65,10 @@ class EstadoCasa {
     DateTime? dia,
     int? expandir,
     Aba? antesDoPerfil,
+    // Ir pra qualquer outro lugar desfaz o filtro.
+    Foco foco = Foco.nenhum,
   }) => EstadoCasa(
+    foco: foco,
     antesDoPerfil: antesDoPerfil ?? this.antesDoPerfil,
     aba: aba ?? this.aba,
     notas: notas ?? this.notas,
@@ -57,6 +94,16 @@ class Casa extends Notifier<EstadoCasa> {
       vai(state.aba == Aba.perfil ? state.antesDoPerfil : Aba.perfil);
   void lado({required bool notas}) => state = state.com(notas: notas);
   void dia(DateTime d) => state = state.com(dia: soDia(d));
+
+  /// Abre a agenda de hoje só com o que a pessoa tocou.
+  void foca(Foco f) => state = state.com(
+    aba: Aba.inicio,
+    notas: false,
+    dia: soDia(DateTime.now()),
+    expandir: state.expandir + 1,
+    foco: f,
+  );
+  void filtra(Foco f) => state = state.com(foco: f);
 
   /// Abre a agenda em tela cheia num dia.
   void agenda([DateTime? d]) => state = state.com(
@@ -97,6 +144,16 @@ class NotaCheia extends Notifier<bool> {
 }
 
 final notaCheiaProvider = NotifierProvider<NotaCheia, bool>(NotaCheia.new);
+
+/// Notas recém-importadas: a lista fica vazia enquanto o painel fecha e depois
+/// elas chegam todas, em onda.
+class Chegando extends Notifier<bool> {
+  @override
+  bool build() => false;
+  void usa(bool v) => state = v;
+}
+
+final chegandoProvider = NotifierProvider<Chegando, bool>(Chegando.new);
 
 /// Filtro das notas: todas, fixadas ou o id de uma categoria.
 class Filtro extends Notifier<String> {

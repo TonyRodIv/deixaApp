@@ -182,19 +182,13 @@ def camadas(_,__):
 def cores_landing(_,__):return tabela([['Onde','Claro','Noturno']]+[[k.replace('/',': '),v['claro'],v['noturno']] for k,v in LAND.items()],'tl2')
 
 # ---- movimento
-CURVA={'entra':'cubic-bezier(.2,0,0,1)','sai':'cubic-bezier(.55,.055,.675,.19)','salta':'cubic-bezier(.175,.885,.32,1.275)'}
-def bez(p,q,x):
-    a,b=0,1
-    for _ in range(40):
-        s=(a+b)/2;X=3*(1-s)**2*s*p[0]+3*(1-s)*s*s*q[0]+s**3
-        if X<x:a=s
-        else:b=s
-    return 3*(1-s)**2*s*p[1]+3*(1-s)*s*s*q[1]+s**3
-def anda(t):  # easeInOutCubicEmphasized do Flutter: duas curvas que se encontram em (.166666, .4)
-    mx,my=.166666,.4
-    if t<mx:return bez((.05/mx,0),(.133333/mx,.06/my),t/mx)*my
-    return bez(((.208333-mx)/(1-mx),(.82-my)/(1-my)),((.25-mx)/(1-mx),1),(t-mx)/(1-mx))*(1-my)+my
-CURVA['anda']='linear('+','.join(f'{anda(i/40):.3f}' for i in range(41))+')'
+CURVA={'sai':'cubic-bezier(.55,.055,.675,.19)','salta':'cubic-bezier(.175,.885,.32,1.275)'}
+def molinha(z,t):  # CurvaDeMola, em app/lib/base/movimento.dart
+    from math import exp,sqrt,cos,sin
+    k=6.2;w=k/z*sqrt(1-z*z);f=lambda t:exp(-k*t)*(cos(w*t)+k/w*sin(w*t))
+    return 1-f(t)+f(1)*t
+def linear(f):return 'linear('+','.join(f'{f(i/40):.3f}' for i in range(41))+')'
+CURVA['entra']=linear(lambda t:molinha(.8,t));CURVA['fecha']=linear(lambda t:1-molinha(.8,1-t));CURVA['anda']=linear(lambda t:molinha(.86,t))
 def mola(k,c,n=48):  # massa 1. Devolve a curva e quanto dura até parar
     from math import exp,sqrt,cos,sin
     w=sqrt(k);z=c/(2*w);T=6.5/(z*w);wd=w*sqrt(max(1e-9,1-z*z));f=lambda t:1-exp(-z*w*t)*(cos(wd*t)+z*w/wd*sin(wd*t))

@@ -155,6 +155,8 @@ Componentes usados em mais de uma tela.
 
 ### Cards e pílulas <- Cards e pílulas
 
+## Barra inferior e topo das listas <- Barra inferior e topo das listas
+
 # Lembretes
 
 Consulta, criação e edição de lembretes.
@@ -170,6 +172,8 @@ Consulta, criação e edição de lembretes.
 @dois acoes dados mapa vinculos contagem
 
 ### Regras <- Lembretes
+
+## Lembrete em tela cheia <- Lembrete em tela cheia
 
 ## Criar e editar
 
@@ -198,6 +202,8 @@ Nota aberta, barras e blocos do editor.
 ### Capa e corte <- Capa e corte
 
 ### Aviso de versão nova <- Cartão de novidades no Perfil
+
+### Atualização <- Atualização
 
 ## Editor de texto <- Editor de texto
 

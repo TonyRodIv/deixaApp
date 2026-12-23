@@ -188,7 +188,7 @@ class _TelaConfirmarState extends ConsumerState<TelaConfirmar> {
                   _entre(anima.value, .28 + i * .07, .62 + i * .07),
                 );
           return Opacity(
-            opacity: t,
+            opacity: t.clamp(0, 1),
             child: Transform.translate(
               offset: Offset(0, 22 * (1 - t)),
               child: filho,
@@ -309,7 +309,7 @@ class _TelaConfirmarState extends ConsumerState<TelaConfirmar> {
       child: AnimatedBuilder(
         animation: anima,
         builder: (context, _) {
-          final v = anima.value;
+          final v = anima.value.clamp(0.0, 1.0);
           final p = _saiu ? 1.0 : Curvas.anda.transform(v);
           final alto = widget.altoDoPainel;
           // Até onde a folha ia no painel, e perto de onde ela para.

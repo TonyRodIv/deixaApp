@@ -17,6 +17,7 @@ import '../../base/tema/tema.dart';
 import '../../dados/atualiza.dart';
 import '../../dados/repositorio.dart';
 import '../inicio/estado.dart';
+import 'toque.dart';
 
 /// Uma coisa nova. [previa] usa as peças de verdade do app sempre que dá:
 /// assim ela nunca fica diferente do que a pessoa vai encontrar.
@@ -38,9 +39,56 @@ class Novidade {
   final void Function(BuildContext context, Casa casa)? ir;
 }
 
+/// O que esta versão tem de mais legal, em um título e duas linhas. Aparece pra
+/// quem está instalando. Nulo quando não tem nada que mereça: aí vai uma dica.
+/// Com foto, ela fica em `tool/destaque.webp`.
+const Destaque? destaque = Destaque(
+  'Lembrete em tela cheia',
+  'Ele toca até você responder. Ligue no Perfil, em Avisos.',
+  'lembrete',
+);
+
 /// As 3 últimas versões. A primeira é a atual. Um teste cobra os dois. Toda
 /// versão nova entra aqui, com atalho e, se der, uma prévia.
 final novidades = <(String, List<Novidade>)>[
+  (
+    '2.0.3',
+    [
+      Novidade(
+        'Lembrete em tela cheia',
+        'Na hora, ele ocupa a tela e toca até você responder. Ligue e escolha '
+            'o toque no Perfil.',
+        atalho: 'Escolher o toque',
+        icone: LucideIcons.bell_ring,
+        ir: (c, casa) {
+          casa.vai(Aba.perfil);
+          abreToque(c);
+        },
+      ),
+      Novidade(
+        'Só o que falta hoje',
+        'Toque na contagem do Início pra ver só os lembretes de hoje ou só os '
+            'atrasados.',
+        atalho: 'Ver a agenda',
+        icone: LucideIcons.list_checks,
+        ir: (_, casa) => casa.foca(Foco.hoje),
+      ),
+      const Novidade(
+        'Notas importadas na sua frente',
+        'Depois de importar, o app já mostra o que chegou.',
+      ),
+      const Novidade(
+        'Checklist com espaço',
+        'Com linhas ou quadriculado na nota, os itens ficam do tamanho normal '
+            'e o fundo se ajusta a eles.',
+      ),
+      const Novidade(
+        'Melhorias visuais',
+        'Painéis mais fluidos, menu mais limpo e correção do tema que voltava '
+            'pro claro.',
+      ),
+    ],
+  ),
   (
     '2.0.2',
     [
@@ -62,8 +110,8 @@ final novidades = <(String, List<Novidade>)>[
       ),
       Novidade(
         'Sair avisa o que você perde',
-        'Antes de sair, o app mostra quantas notas e lembretes somem e '
-            'lembra de exportar uma cópia.',
+        'Antes de sair, o app avisa que tudo some e lembra de exportar uma '
+            'cópia.',
         atalho: 'Ver no Perfil',
         icone: LucideIcons.user,
         ir: (_, casa) => casa.vai(Aba.perfil),
@@ -105,29 +153,6 @@ final novidades = <(String, List<Novidade>)>[
       const Novidade(
         'Linhas e quadriculado mais leves',
         'O desenho do fundo da nota aparece menos, e o texto fica na frente.',
-      ),
-    ],
-  ),
-  (
-    '2.0.0',
-    [
-      const Novidade(
-        'O Deixa no tablet',
-        'A lista fica de um lado e o que você abriu fica do outro. Funciona '
-            'deitado e em pé, e a nota pode ocupar a tela toda.',
-      ),
-      const Novidade(
-        'Ferramentas na lateral',
-        'No tablet, a barra da nota fica em pé, perto da mão. O botão embaixo '
-            'dela troca de lado.',
-      ),
-      Novidade(
-        'Sugestão na cor da nota',
-        'O botão que sugere o lembrete agora acompanha o tema da nota e ficou '
-            'fácil de ler.',
-        atalho: 'Ver as notas',
-        icone: LucideIcons.file_text,
-        ir: (_, casa) => casa.notas(),
       ),
     ],
   ),

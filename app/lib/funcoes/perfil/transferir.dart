@@ -12,24 +12,27 @@ import '../../base/tema/tema.dart';
 import '../../dados/repositorio.dart';
 import '../../dados/transferir.dart';
 import '../../nativo/nativo.dart';
+import '../inicio/estado.dart';
 import 'conta.dart' show contagem;
 
 Future<void> abreImportar(BuildContext context, {bool copia = false}) =>
-    abre(context, Chegada.painelAlto, (_) => _Importar(copia ? 2 : 0));
+    abre(context, Chegada.painelAlto, (_) => _Importar(copia));
 
 Future<void> abreExportar(BuildContext context) =>
     abre(context, Chegada.painelAlto, (_) => const _Exportar());
 
 class _Importar extends ConsumerStatefulWidget {
-  const _Importar(this.origem);
-  final int origem;
+  const _Importar(this.copia);
+
+  /// Vindo do primeiro uso: só a cópia do Deixa, e o app ainda não abriu.
+  final bool copia;
 
   @override
   ConsumerState<_Importar> createState() => _ImportarState();
 }
 
 class _ImportarState extends ConsumerState<_Importar> {
-  late int _origem = widget.origem;
+  late int _origem = widget.copia ? 2 : 0;
   bool _fotos = true;
   bool _lendo = false;
 
@@ -54,10 +57,13 @@ class _ImportarState extends ConsumerState<_Importar> {
           minhas: ref.read(notasProvider).value ?? const [],
           meus: ref.read(lembretesProvider).value ?? const [],
         );
-        fala = n + m == 0
-            ? 'Você já tinha tudo que está nesse arquivo'
-            : 'Importado: ${contagem(n, m)}';
-        if (n + m > 0) Vibra.sucesso();
+        fala = n + m == 0 ? 'Você já tinha tudo que está nesse arquivo' : '';
+        if (n + m > 0) {
+          if (!mounted) return;
+          Vibra.sucesso();
+          setState(() => _lendo = false);
+          return _chegou(n, m);
+        }
       }
     } on Exception {
       fala = 'Não consegui ler o arquivo. Confira de onde ele veio.';
@@ -65,6 +71,40 @@ class _ImportarState extends ConsumerState<_Importar> {
     if (!mounted) return;
     setState(() => _lendo = false);
     Aviso.mostra(context, fala);
+  }
+
+  /// Conta o que chegou, fecha tudo e mostra as notas entrando na lista.
+  Future<void> _chegou(int notas, int lembretes) async {
+    final caixa = ProviderScope.containerOf(context, listen: false);
+    final navegador = Navigator.of(context);
+    await avisaPronto(
+      context,
+      titulo: notas == 0
+          ? 'Lembretes importados'
+          : lembretes == 0
+          ? 'Notas importadas'
+          : 'Tudo importado',
+      texto: 'Mais ${contagem(notas, lembretes)} no app.',
+      ok: widget.copia
+          ? 'Continuar'
+          : notas > 0
+          ? 'Ver as notas'
+          : 'Ver os lembretes',
+    );
+    if (widget.copia) {
+      if (navegador.mounted) navegador.pop();
+      return;
+    }
+    if (notas > 0) {
+      caixa.read(filtroProvider.notifier).usa('todas');
+      caixa.read(chegandoProvider.notifier).usa(true);
+      caixa.read(casaProvider.notifier).notas();
+    } else {
+      caixa.read(casaProvider.notifier).agenda();
+    }
+    if (navegador.mounted) navegador.popUntil((r) => r.isFirst);
+    await Future<void>.delayed(Tempos.tela);
+    caixa.read(chegandoProvider.notifier).usa(false);
   }
 
   @override

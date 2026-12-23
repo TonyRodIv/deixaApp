@@ -163,10 +163,10 @@ class _BarraQueAbreState extends State<BarraQueAbre>
               ),
               child: t < .5
                   ? Opacity(
-                      opacity: 1 - 2 * t,
+                      opacity: (1 - 2 * t).clamp(0, 1),
                       child: IconeNegrito(cor: corDe),
                     )
-                  : Opacity(opacity: 2 * t - 1, child: x),
+                  : Opacity(opacity: (2 * t - 1).clamp(0, 1), child: x),
             ),
     );
   }

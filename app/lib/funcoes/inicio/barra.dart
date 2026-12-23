@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/movimento.dart';
 import '../../base/pecas/campo.dart';
+import '../../base/pecas/desfoque.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/imagem.dart';
 import '../../base/pecas/toque.dart';
@@ -29,24 +30,15 @@ class BarraInferior extends ConsumerWidget {
 
     return Stack(
       children: [
-        // O fim da lista some atrás da barra, como no Figma. O toque passa:
-        // embaixo do esfumado ainda tem coisa pra tocar.
+        // O fim da lista desfoca antes de chegar nos botões. O toque passa:
+        // embaixo dele ainda tem coisa pra tocar.
         Positioned.fill(
           child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [c.surfaceCard.withValues(alpha: 0), c.surfaceCard],
-                  stops: const [0, .55],
-                ),
-              ),
-            ),
+            child: RepaintBoundary(child: Desfoque(cor: c.surfaceCard)),
           ),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(24, 28, 24, base + 12),
+          padding: EdgeInsets.fromLTRB(24, 56, 24, base + 12),
           child: const BarraLigada(),
         ),
       ],
