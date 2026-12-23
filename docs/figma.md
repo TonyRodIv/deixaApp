@@ -14,7 +14,7 @@ Arquivo: https://www.figma.com/design/AVTbKhJ9t1yhI76qpQXOwR/NoteApp
 
 ## Telas
 
-A página App tem 12 seções, em 4 linhas. Em cada uma, o claro fica em cima e o noturno embaixo.
+A página App tem 12 seções, em 4 linhas, e uma proposta acima delas. Em cada uma, o claro fica em cima e o noturno embaixo.
 
 ### 1 · Primeiro uso
 
@@ -29,6 +29,19 @@ Seção `269:6451`.
 | Primeiro uso · 5 Calendário | `261:5872` | `261:6413` |
 | Primeiro uso · 6 Avisos | `261:5943` | `261:6484` |
 | Primeiro uso · 7 Primeiro lembrete | `261:6001` | `261:6542` |
+
+#### Proposta em 4 passos
+
+Seção `507:12988`, acima da atual. Ainda não aprovada. O código está no branch `onboarding-novo`.
+
+| Tela | Claro | Noturno |
+| --- | --- | --- |
+| 1 Abertura | `507:12995` | `507:13276` |
+| 2 Sua vez | `507:13043` | `507:13324` |
+| 2 Sua vez · Com a frase | `507:13083` | `507:13364` |
+| 3 Avisos | `507:13123` | `507:13404` |
+| 4 Nome | `507:13168` | `507:13449` |
+| 4 Nome · Preenchido | `507:13222` | `507:13503` |
 
 ### 2 · Início
 
