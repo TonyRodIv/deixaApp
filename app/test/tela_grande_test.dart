@@ -300,7 +300,7 @@ void main() {
     await _anda(t);
     await t.tap(find.bySemanticsLabel('Notas').last);
     await _anda(t);
-    await t.tap(find.byType(CardNota).last);
+    await t.tap(find.byType(CardNota).first);
     await _anda(t);
     expect(find.byType(BarraEmPe), findsOneWidget);
     expect(find.bySemanticsLabel('Abrir em tela inteira'), findsNothing);

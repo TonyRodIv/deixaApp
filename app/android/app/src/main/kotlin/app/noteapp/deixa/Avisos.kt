@@ -52,8 +52,13 @@ object Alarmes {
         val agora = System.currentTimeMillis()
         val marcados = mapOf("tocar" to mutableSetOf<String>(), "antes" to mutableSetOf())
 
-        fun poe(ms: Long, p: PendingIntent) {
-            if (exato(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, p)
+        fun poe(ms: Long, p: PendingIntent, cheia: Boolean = false) {
+            // Com o celular parado há horas, o Android segura os outros tipos
+            // por vários minutos e às vezes não deixa abrir a tela. O de
+            // despertador ele nunca atrasa.
+            if (cheia && exato(c)) {
+                am.setAlarmClock(AlarmManager.AlarmClockInfo(ms, Avisos.abre(c, "agenda")), p)
+            } else if (exato(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, p)
             else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, p)
         }
 
@@ -63,15 +68,15 @@ object Alarmes {
                 // Na hora, sempre. O aviso antes é a mais, e some se já passou.
                 .flatMap { i ->
                     listOfNotNull(
-                        Triple("tocar", i.chave, i.quando),
-                        if (i.avisar > 0) Triple("antes", i.chave, i.quando - i.avisar * 60_000L) else null,
+                        Triple("tocar", i, i.quando),
+                        if (i.avisar > 0) Triple("antes", i, i.quando - i.avisar * 60_000L) else null,
                     )
                 }
                 .filter { it.third > agora }
                 .sortedBy { it.third }.take(QUANTOS)
-                .forEach { (tipo, chave, ms) ->
-                    marcados.getValue(tipo) += chave
-                    poe(ms, pendente(c, intencao(c, tipo, chave))!!)
+                .forEach { (tipo, i, ms) ->
+                    marcados.getValue(tipo) += i.chave
+                    poe(ms, pendente(c, intencao(c, tipo, i.chave))!!, tipo == "tocar" && i.cheia(c))
                 }
         }
         prefs.edit().apply { marcados.forEach { (t, l) -> putStringSet(GUARDA[t], l) } }.apply()
@@ -169,7 +174,7 @@ object Avisos {
         c: Context, i: Item, noLocal: String? = null, calado: Boolean = false, antes: Boolean = false,
     ) {
         canais(c)
-        val cheia = Toque.cheia(c) && noLocal == null && !calado && !antes
+        val cheia = i.cheia(c) && noLocal == null && !calado && !antes
         val falta = i.quando - System.currentTimeMillis()
         val titulo = if (noLocal == null && falta > 60_000) "${i.titulo} em ${Dias.falta(falta)}" else i.titulo
         val texto = when {
@@ -340,6 +345,7 @@ class Religa : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
             AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> {
+                if (i.action == Intent.ACTION_MY_PACKAGE_REPLACED) VersaoNova.some(c)
                 Alarmes.marca(c)
                 Chegadas.marca(c)
                 Widgets.atualiza(c)

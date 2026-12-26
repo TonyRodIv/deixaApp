@@ -17,8 +17,8 @@ void main() {
     final nomes = [for (var i = 0; i < 12; i++) (v = v.publica()).nome];
     expect(nomes.first, '1.0.1');
     expect(nomes[9], '1.0.10');
-    expect(nomes[10], '1.1.1');
-    expect(nomes[11], '1.1.2');
+    expect(nomes[10], '1.1.0');
+    expect(nomes[11], '1.1.1');
   });
 
   test('teste começa em 0010 e leva o número da estável que vai virar', () {
@@ -27,7 +27,7 @@ void main() {
     v = v.proximoTeste();
     expect(v.nome, '1.0.1.0011');
     expect(v.publica().nome, '1.0.1');
-    expect(const Versao(1, 0, 10).proximoTeste().nome, '1.1.1.0010');
+    expect(const Versao(1, 0, 10).proximoTeste().nome, '1.1.0.0010');
   });
 
   test('a grande recomeça do zero', () {
@@ -50,9 +50,9 @@ void main() {
     }
   });
 
-  test('pular pro meio volta a direita pro 1 e continua subindo', () {
+  test('pular pro meio volta a direita pro 0 e continua subindo', () {
     const de = Versao(1, 0, 4);
-    expect(de.proximaDoMeio().nome, '1.1.1');
+    expect(de.proximaDoMeio().nome, '1.1.0');
     expect(de.proximaDoMeio().build, greaterThan(de.build));
   });
 }

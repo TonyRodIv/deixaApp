@@ -3,14 +3,18 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../base/cantos/cantos.dart';
+import '../../base/icones/categorias_icone.dart';
 import '../../base/icones/icone_duotone.dart';
+import '../../base/pecas/botoes.dart';
 import '../../base/pecas/escolhas.dart';
+import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/linhas.dart';
+import '../../base/pecas/toque.dart';
+import '../../base/pecas/transicoes.dart';
 import '../../base/pecas/noir.dart';
-import '../../base/pecas/painel.dart';
 import '../../base/tema/tema.dart';
-import '../inicio/barra.dart';
 import '../lembretes/campos.dart';
+import '../lembretes/texto_com_links.dart';
 import '../lembretes/tocando.dart';
 import '../notas/tema_nota.dart';
 
@@ -214,34 +218,6 @@ class PreviaNomeLongo extends StatelessWidget {
   );
 }
 
-class PreviaContagem extends StatelessWidget {
-  const PreviaContagem({super.key});
-
-  @override
-  Widget build(BuildContext context) => const _Palco(
-    noir: true,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        LinhaFrase([
-          TextoFrase('Hoje são'),
-          PilulaNoir('7 lembretes', icone: Duotone.lembrete),
-        ]),
-        SizedBox(height: 6),
-        LinhaFrase([
-          TextoFrase('Você tem'),
-          PilulaNoir(
-            '2 atrasados',
-            icone: Duotone.lembrete,
-            fundo: Paleta.red200,
-            frente: Paleta.red900,
-          ),
-        ]),
-      ],
-    ),
-  );
-}
-
 class PreviaConfiguracoes extends StatelessWidget {
   const PreviaConfiguracoes({super.key});
 
@@ -282,75 +258,6 @@ class PreviaConfiguracoes extends StatelessWidget {
   );
 
   static void _liga(bool _) {}
-}
-
-class PreviaImportou extends StatelessWidget {
-  const PreviaImportou({super.key});
-
-  @override
-  Widget build(BuildContext context) => const _Palco(
-    child: _Cartao(
-      child: DesenhoPronto(
-        'Tudo importado',
-        'Mais 12 notas e 3 lembretes no app.',
-        'Ver as notas',
-        aoFechar: _nada,
-      ),
-    ),
-  );
-}
-
-class PreviaChecklist extends StatelessWidget {
-  const PreviaChecklist({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.cores;
-    return _Palco(
-      child: ClipPath(
-        clipper: ShapeBorderClipper(shape: Cantos.todos(Raios.xl)),
-        child: ColoredBox(
-          color: c.surfaceCard,
-          child: CustomPaint(
-            painter: PintaPapel(
-              FundoDaNota.linhas,
-              c.borderSubtle,
-              passo: passoDoPapel,
-              inicio: const Offset(0, passoDoPapel),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                children: [
-                  for (final (t, feito) in [
-                    ('Pão', true),
-                    ('Leite', false),
-                    ('Café', false),
-                    ('Banana', false),
-                  ])
-                    SizedBox(
-                      height: passoDoPapel,
-                      child: Row(
-                        children: [
-                          CaixaCheck(feito: feito, aoTocar: null, solta: true),
-                          const SizedBox(width: 12),
-                          Text(
-                            t,
-                            style: Textos.itemTitulo.copyWith(
-                              color: feito ? c.textSecondary : c.textPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Texto e checklist na mesma folha, com a grade igual do começo ao fim.
@@ -401,13 +308,14 @@ class PreviaPapel extends StatelessWidget {
   }
 }
 
-/// O topo quase preto, com o painel logo embaixo. Sempre no noturno.
+/// O topo quase preto, com o painel logo embaixo.
 class PreviaTopo extends StatelessWidget {
-  const PreviaTopo({super.key});
+  const PreviaTopo({super.key, this.claro = false});
+  final bool claro;
 
   @override
   Widget build(BuildContext context) => Theme(
-    data: temaNoturno,
+    data: claro ? temaClaro : temaNoturno,
     child: Builder(
       builder: (context) {
         final c = context.cores;
@@ -419,8 +327,8 @@ class PreviaTopo extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
                 child: Text(
-                  'Boa noite, Ana',
-                  style: Textos.tituloPainel.copyWith(color: c.textPrimary),
+                  claro ? 'Boa tarde, Ana' : 'Boa noite, Ana',
+                  style: Textos.tituloPainel.copyWith(color: Paleta.neutral0),
                 ),
               ),
               Container(
@@ -442,10 +350,203 @@ class PreviaTopo extends StatelessWidget {
   );
 }
 
-class PreviaBarra extends StatelessWidget {
-  const PreviaBarra({super.key});
+class PreviaModo extends StatelessWidget {
+  const PreviaModo({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const _Palco(child: _Cartao(child: BarraDesenho(emCasa: true)));
+  Widget build(BuildContext context) => const _Palco(
+    child: _Cartao(child: EscolheModo(true, aoEscolher: _escolhe)),
+  );
+
+  static void _escolhe(bool _) {}
+}
+
+class PreviaAnotacao extends StatelessWidget {
+  const PreviaAnotacao({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _Palco(
+    child: _Cartao(
+      child: QuadroDeTexto(
+        'Anotação',
+        child: TextoComLinks(
+          'Levar os exames.\nResultados em www.laboratorio.com.br',
+        ),
+      ),
+    ),
+  );
+}
+
+class PreviaEscolheLocal extends StatelessWidget {
+  const PreviaEscolheLocal({super.key});
+
+  @override
+  Widget build(BuildContext context) => _Palco(
+    child: _Cartao(
+      child: Column(
+        children: [
+          LinhaDupla(
+            const Quatro.todos(Raios.lg),
+            const [
+              (LucideIcons.locate_fixed, 'Local atual', _nada),
+              (LucideIcons.map, 'No mapa', _nada),
+            ],
+            fundo: context.cores.surfaceContainerHigh,
+          ),
+          const SizedBox(height: 10),
+          const _Mapa(),
+        ],
+      ),
+    ),
+  );
+}
+
+class PreviaEvento extends StatelessWidget {
+  const PreviaEvento({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _Palco(
+    child: _Cartao(
+      child: GradeDados([
+        LinhaDado(
+          icone: Duotone.horainicio,
+          titulo: '08:30',
+          apoio: 'Início',
+          grande: true,
+        ),
+        LinhaDado(
+          icone: Duotone.horafim,
+          titulo: '09:00',
+          apoio: 'Término',
+          grande: true,
+        ),
+        LinhaDado(icone: Duotone.pessoal, titulo: 'Ana', apoio: 'Anfitrião'),
+        LinhaDado(
+          icone: Duotone.computador,
+          titulo: 'Discord',
+          apoio: 'Online',
+        ),
+      ]),
+    ),
+  );
+}
+
+/// Abre e fecha no toque, com a mesma peça do app.
+class PreviaAnimacao extends StatefulWidget {
+  const PreviaAnimacao({super.key});
+
+  @override
+  State<PreviaAnimacao> createState() => _PreviaAnimacaoState();
+}
+
+class _PreviaAnimacaoState extends State<PreviaAnimacao> {
+  bool _aberto = true;
+
+  @override
+  Widget build(BuildContext context) => _Palco(
+    child: _Cartao(
+      child: Toque(
+        aoTocar: () => setState(() => _aberto = !_aberto),
+        rotulo: _aberto ? 'Fechar' : 'Abrir',
+        encolhe: false,
+        child: Column(
+          children: [
+            const LinhaDado(
+              icone: Duotone.lembrete,
+              titulo: 'Avisar antes',
+              apoio: 'Toque pra abrir e fechar',
+            ),
+            Aparece(
+              se: _aberto,
+              vao: 14,
+              child: const LinhaDado(
+                icone: Duotone.aviso,
+                titulo: '10 min antes',
+                apoio: 'E também na hora',
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class PreviaNotaSimples extends StatefulWidget {
+  const PreviaNotaSimples({super.key});
+
+  @override
+  State<PreviaNotaSimples> createState() => _PreviaNotaSimplesState();
+}
+
+class _PreviaNotaSimplesState extends State<PreviaNotaSimples> {
+  final _titulo = TextEditingController(text: 'Perguntas pro médico');
+
+  @override
+  void dispose() {
+    _titulo.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _Palco(
+    child: _Cartao(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          CampoDaDobra(controle: _titulo, dica: 'Título da nota'),
+          const BotaoLargo('Criar e conectar', aoTocar: _nada),
+        ],
+      ),
+    ),
+  );
+}
+
+class PreviaIcones extends StatelessWidget {
+  const PreviaIcones({super.key});
+
+  @override
+  Widget build(BuildContext context) => _Palco(
+    child: _Cartao(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (i, g) in const [
+            CategoriaDeIcone.casa,
+            CategoriaDeIcone.saude,
+          ].indexed) ...[
+            if (i > 0) const SizedBox(height: 16),
+            Text(
+              g.nome,
+              style: Textos.apoioTexto.copyWith(
+                color: context.cores.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [for (final d in g.icones.take(4)) QuadroIcone(d)],
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+class PreviaVersaoNova extends StatelessWidget {
+  const PreviaVersaoNova({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _Palco(
+    child: _Cartao(
+      child: LinhaDado(
+        icone: Duotone.lembrete,
+        titulo: 'Deixa 2.1.0 está disponível',
+        apoio: 'Toque pra atualizar.',
+      ),
+    ),
+  );
 }

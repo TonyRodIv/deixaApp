@@ -219,7 +219,7 @@ class AjustesDoPerfil extends ConsumerWidget {
                 forma: f,
                 icone: LucideIcons.bell_ring,
                 titulo: 'Tela cheia e toque',
-                valor: a.telaCheia ? nomeDoToque(a) : 'Desligado',
+                valor: a.telaCheia ? nomeDoToque(a) : 'Só notificação',
                 aoTocar: () => abreToque(context),
               ),
               (f) => LinhaAjuste(

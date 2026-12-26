@@ -17,6 +17,7 @@ import '../../base/pecas/painel.dart';
 import '../../base/pecas/tela_noir.dart';
 import '../../base/rota.dart';
 import '../../base/tema/tema.dart';
+import '../../dados/chamada.dart';
 import '../../dados/repositorio.dart';
 import '../../nativo/nativo.dart';
 import 'campos.dart';
@@ -169,8 +170,9 @@ class _TelaConfirmarState extends ConsumerState<TelaConfirmar> {
     final nav = Navigator.of(context);
     avisaCriado(nav.overlay!.context, ref, l);
     // Salvou: o painel de trás já não tem o que fazer.
-    if (widget.painel case final p? when p.isActive)
+    if (widget.painel case final p? when p.isActive) {
       p.navigator?.removeRoute(p);
+    }
     setState(() => _saiu = true);
     nav.pop();
   }
@@ -204,6 +206,7 @@ class _TelaConfirmarState extends ConsumerState<TelaConfirmar> {
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
+    final cheia = r.abreCheia(ref.watch(ajustesProvider).value);
     final base = MediaQuery.viewPaddingOf(context).bottom;
     final borda = MediaQuery.viewPaddingOf(context);
     final tamanho = MediaQuery.sizeOf(context);
@@ -259,6 +262,14 @@ class _TelaConfirmarState extends ConsumerState<TelaConfirmar> {
                 ]),
                 if (r.avisar > 0) const LinhaFrase([TextoFrase('e na hora')]),
                 LinhaFrase([
+                  const TextoFrase('com'),
+                  PilulaNoir(
+                    cheia ? 'tela cheia' : 'notificação',
+                    icone: cheia ? Duotone.alarme : Duotone.lembrete,
+                    aoTocar: () => _troca(Campo.modo),
+                  ),
+                ]),
+                LinhaFrase([
                   PilulaNoir(
                     r.repetirNome,
                     limite: 60,
@@ -270,8 +281,19 @@ class _TelaConfirmarState extends ConsumerState<TelaConfirmar> {
                   LinhaFrase([
                     PilulaNoir(
                       r.local,
-                      icone: Duotone.local,
+                      icone: iconeDoLocal(
+                        r.lat == null ? appEscrito(r.local) : null,
+                      ),
                       aoTocar: () => _troca(Campo.local),
+                    ),
+                  ]),
+                if (r.anotacao.trim().isNotEmpty)
+                  LinhaFrase([
+                    PilulaNoir(
+                      r.anotacao.trim().replaceAll(RegExp(r'\s+'), ' '),
+                      icone: Duotone.nota,
+                      limite: 60,
+                      aoTocar: () => _troca(Campo.anotacao),
                     ),
                   ]),
               ]),

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart' as p;
 import 'package:pdf/pdf.dart';
@@ -9,6 +10,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../base/frase/datas.dart';
 import '../base/frase/repeticao.dart';
+import 'banco.dart' show lembreteDeAntes;
 import 'bloco.dart';
 import 'markdown.dart';
 import 'repositorio.dart';
@@ -97,7 +99,9 @@ String _lista(List<Lembrete> l, {bool md = false}) => [
   md ? '# Lembretes\n' : 'Lembretes\n',
   for (final x in l)
     '${md ? '- ' : ''}${x.titulo}: ${_quando(x)}'
-        '${x.local.isEmpty ? '' : ', ${x.local}'}',
+        '${x.local.isEmpty ? '' : ', ${x.local}'}'
+        // Com o recuo, a linha continua sendo do mesmo item.
+        '${x.anotacao.isEmpty ? '' : '\n  ${x.anotacao.replaceAll('\n', '\n  ')}'}',
 ].join('\n');
 
 String _quando(Lembrete x) {
@@ -282,6 +286,14 @@ Future<Uint8List> _pdf(
                 _quando(l),
                 style: const pw.TextStyle(fontSize: 10, color: cinza),
               ),
+              if (l.anotacao.isNotEmpty)
+                pw.Padding(
+                  padding: const pw.EdgeInsets.only(top: 3),
+                  child: pw.Text(
+                    l.anotacao,
+                    style: const pw.TextStyle(fontSize: 10.5),
+                  ),
+                ),
             ],
           ),
         ),
@@ -345,7 +357,7 @@ void _copia(Trazido t, Uint8List bytes) {
   ]);
   t.lembretes.addAll([
     for (final l in j['lembretes'] as List)
-      Lembrete.fromJson({'avisaLocal': 'chegar', ...l as Map<String, dynamic>}),
+      Lembrete.fromJson({...lembreteDeAntes, ...l as Map<String, dynamic>}),
   ]);
 }
 
@@ -477,25 +489,13 @@ Future<(int, int)> guardaTrazido(
   for (final l in t.lembretes) {
     if (lembretesDaqui.containsKey(l.id)) continue;
     await repo.salvaLembrete(
-      Lembrete(
-        id: l.id,
-        titulo: l.titulo,
-        dia: l.dia,
-        hora: l.hora,
-        avisar: l.avisar,
-        repetir: l.repetir,
-        local: l.local,
-        lat: l.lat,
-        lon: l.lon,
-        avisaLocal: l.avisaLocal,
-        notaId: novos[l.notaId] ?? l.notaId,
-        icone: l.icone,
+      l.copyWith(
+        notaId: Value(novos[l.notaId] ?? l.notaId),
         fotos: [
           if (l.fotos.isNotEmpty)
             for (final f in l.fotos.split('\n'))
               if (await foto(f) case final x?) x,
         ].join('\n'),
-        mudouEm: l.mudouEm,
       ),
     );
     lembretes++;

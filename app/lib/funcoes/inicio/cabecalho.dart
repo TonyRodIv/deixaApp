@@ -10,6 +10,7 @@ import '../../base/pecas/imagem.dart';
 import '../../base/pecas/noir.dart';
 import '../../base/pecas/transicoes.dart';
 import '../../base/tema/tema.dart';
+import '../../dados/chamada.dart';
 import '../../dados/repositorio.dart';
 import '../../nativo/nativo.dart';
 import '../lembretes/lembrete_aberto.dart';
@@ -170,13 +171,22 @@ class CabecalhoFrase extends ConsumerWidget {
       ),
       TipoCaso.local => (
         [
-          const TextoFrase('Próximo em'),
-          PilulaNoir(
-            i!.lembrete!.local,
-            icone: Duotone.local,
-            fundo: Paleta.teal200,
-            frente: Paleta.teal900,
+          TextoFrase(
+            appDoLembrete(i!.lembrete!) == null ? 'Próximo em' : 'Próximo no',
           ),
+          switch (appDoLembrete(i.lembrete!)) {
+            null => PilulaNoir(
+              i.lembrete!.local,
+              icone: Duotone.local,
+              fundo: Paleta.teal200,
+              frente: Paleta.teal900,
+            ),
+            final app => PilulaNoir(
+              app.nome,
+              icone: iconeDoLocal(app),
+              aoTocar: () => abreItem(context, i),
+            ),
+          },
         ],
         [TextoFrase('É ${crase(i.quando.hour)}'), hora(i.quando)],
         'Ver rota',

@@ -76,7 +76,7 @@ class Passo {
 }
 
 /// O movimento de cada ícone, por camada. O que vem antes carrega o que vem
-/// depois. A landing lê esta lista: veja `landing/fonte/duotone.py`.
+/// depois. O site lê esta lista: veja `site/fonte/duotone.py`.
 List<Passo> gestoDe(Duotone i) => switch (i) {
   Duotone.agenda => const [
     Passo([2, 3], Gesto.pula, ate: .5),
@@ -108,6 +108,11 @@ List<Passo> gestoDe(Duotone i) => switch (i) {
   Duotone.agua => const [
     Passo([], Gesto.pula, ate: .65),
     Passo([1], Gesto.risca, de: .3),
+  ],
+  Duotone.alarme => const [
+    Passo([], Gesto.balanca, pivo: Offset(12, 21), ate: .85, forca: .5),
+    Passo([1, 2], Gesto.pula, ate: .5, forca: .5),
+    Passo([3], Gesto.pulsa, pivo: Offset(12, 13.2), de: .45, forca: 1.2),
   ],
   Duotone.aniversario => const [
     Passo([3], Gesto.balanca, pivo: Offset(12, 6.6), ate: .8, forca: 1.2),
@@ -231,6 +236,20 @@ List<Passo> gestoDe(Duotone i) => switch (i) {
   Duotone.geral => const [
     Passo([2], Gesto.balanca, pivo: Offset(10.6, 5.6), ate: .85),
     Passo([3], Gesto.balanca, pivo: Offset(10.6, 5.6), de: .1, forca: .7),
+  ],
+  Duotone.horainicio => const [
+    Passo([2], Gesto.gira, pivo: Offset(12, 12), ate: .85),
+  ],
+  Duotone.horafim => const [
+    Passo([2], Gesto.gira, pivo: Offset(12, 12), ate: .85),
+  ],
+  Duotone.diainicio => const [
+    Passo([2, 3], Gesto.pula, ate: .5),
+    Passo([5], Gesto.pulsa, de: .3),
+  ],
+  Duotone.diafim => const [
+    Passo([2, 3], Gesto.pula, ate: .5),
+    Passo([5], Gesto.pulsa, de: .3),
   ],
   Duotone.hora => const [
     Passo([1], Gesto.gira, pivo: Offset(12, 12), ate: .85),

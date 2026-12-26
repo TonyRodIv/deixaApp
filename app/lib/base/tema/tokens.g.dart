@@ -159,6 +159,7 @@ class Cores extends ThemeExtension<Cores> {
     required this.categoriaChecklist,
     required this.categoriaNota,
     required this.categoriaHora,
+    required this.categoriaAlarme,
     required this.categoriaCasa,
     required this.categoriaCompras,
     required this.categoriaComida,
@@ -272,6 +273,8 @@ class Cores extends ThemeExtension<Cores> {
   final Color categoriaNota;
   /// categoria/hora
   final Color categoriaHora;
+  /// categoria/alarme
+  final Color categoriaAlarme;
   /// categoria/casa
   final Color categoriaCasa;
   /// categoria/compras
@@ -404,7 +407,7 @@ class Cores extends ThemeExtension<Cores> {
     surfaceContainer: Color(0xFFE6E6E3),
     surfaceContainerHigh: Color(0xFFD8D8D4),
     surfaceCard: Color(0xFFFFFFFF),
-    surfaceNoir: Paleta.neutral950,
+    surfaceNoir: Color(0xFF050505),
     textPrimary: Color(0xFF111111),
     textSecondary: Color(0xFF636360),
     accentPrimary: Color(0xFF111111),
@@ -424,6 +427,7 @@ class Cores extends ThemeExtension<Cores> {
     categoriaChecklist: Paleta.cyan600,
     categoriaNota: Paleta.orange500,
     categoriaHora: Paleta.orange500,
+    categoriaAlarme: Paleta.red500,
     categoriaCasa: Paleta.indigo500,
     categoriaCompras: Paleta.green600,
     categoriaComida: Paleta.orange500,
@@ -514,6 +518,7 @@ class Cores extends ThemeExtension<Cores> {
     categoriaChecklist: Paleta.cyan500,
     categoriaNota: Paleta.orange400,
     categoriaHora: Paleta.orange400,
+    categoriaAlarme: Paleta.red400,
     categoriaCasa: Paleta.indigo400,
     categoriaCompras: Paleta.green500,
     categoriaComida: Paleta.orange400,
@@ -605,6 +610,7 @@ class Cores extends ThemeExtension<Cores> {
     Color? categoriaChecklist,
     Color? categoriaNota,
     Color? categoriaHora,
+    Color? categoriaAlarme,
     Color? categoriaCasa,
     Color? categoriaCompras,
     Color? categoriaComida,
@@ -693,6 +699,7 @@ class Cores extends ThemeExtension<Cores> {
     categoriaChecklist: categoriaChecklist ?? this.categoriaChecklist,
     categoriaNota: categoriaNota ?? this.categoriaNota,
     categoriaHora: categoriaHora ?? this.categoriaHora,
+    categoriaAlarme: categoriaAlarme ?? this.categoriaAlarme,
     categoriaCasa: categoriaCasa ?? this.categoriaCasa,
     categoriaCompras: categoriaCompras ?? this.categoriaCompras,
     categoriaComida: categoriaComida ?? this.categoriaComida,
@@ -784,6 +791,7 @@ class Cores extends ThemeExtension<Cores> {
     categoriaChecklist: Color.lerp(categoriaChecklist, other.categoriaChecklist, t)!,
     categoriaNota: Color.lerp(categoriaNota, other.categoriaNota, t)!,
     categoriaHora: Color.lerp(categoriaHora, other.categoriaHora, t)!,
+    categoriaAlarme: Color.lerp(categoriaAlarme, other.categoriaAlarme, t)!,
     categoriaCasa: Color.lerp(categoriaCasa, other.categoriaCasa, t)!,
     categoriaCompras: Color.lerp(categoriaCompras, other.categoriaCompras, t)!,
     categoriaComida: Color.lerp(categoriaComida, other.categoriaComida, t)!,

@@ -19,6 +19,9 @@ class Item(val j: JSONObject) {
 
     /** Minutos do aviso antes. Zero não tem. Na hora, toca sempre. */
     val avisar: Int get() = j.optInt("avisar", 0)
+
+    /** Se abre em tela cheia. Retrato de versão antiga não diz: vale o Perfil. */
+    fun cheia(c: Context): Boolean = if (j.has("cheia")) j.optBoolean("cheia") else Toque.cheia(c)
     val chave: String get() = "$id@$quando"
 }
 

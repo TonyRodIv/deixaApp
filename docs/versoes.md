@@ -9,11 +9,11 @@ Todo agente que entrega uma versão do app segue estas regras. O número nunca �
 | Parte | Quando muda | Exemplo |
 |---|---|---|
 | Direita | Toda atualização comum: correção, ajuste ou função nova, com os testes passando | 1.0.0 → 1.0.1 |
-| Meio | Sozinho, quando a direita passa de 10, ou quando o Tony pede. A direita volta pro 1 | 1.0.10 → 1.1.1 |
+| Meio | Quando a entrega é muito grande, quando a direita passa de 10 ou quando o Tony pede. A direita volta pro 0 | 1.0.10 → 1.1.0 |
 | Grande | Só com o sim do Tony. O resto volta pro zero | 1.4.6 → 2.0.0 |
 | Beta | Só o que não foi testado ou é experimental. Começa em 0010 | 1.0.1.0010 → 1.0.1.0011 |
 
-O meio não tem limite: depois de 1.9.10 vem 1.10.1. A grande nunca muda por contagem.
+O meio não tem limite: depois de 1.9.10 vem 1.10.0. A grande nunca muda por contagem.
 
 ## Comum ou beta
 
@@ -32,7 +32,16 @@ Em 22/12/2026 a contagem foi refeita com essa regra. As de 1.0.0.0010 até 1.0.0
 - Aprovou, os quatro dígitos caem e sai 1.0.1.
 - A próxima estável recomeça em 0010.
 
-## O que é uma mudança grande
+## Quando pular pro próximo do meio
+
+Rode `meio` no lugar de `publica` quando a entrega é muito grande, mesmo que a direita não tenha chegado em 10. Não precisa perguntar. Vale quando acontece pelo menos uma destas:
+
+- entra uma função de peso, como guardar no Google Drive;
+- várias telas mudam ou ganham função nova na mesma entrega.
+
+Correção e ajuste, mesmo em quantidade, ficam na direita. Exemplo: a que vem depois da 2.0.5 traz o Drive, a anotação, o modo de aviso e o mapa, então é a 2.1.0.
+
+## O que muda o primeiro número
 
 Pergunte ao Tony quando acontecer pelo menos uma destas:
 
@@ -40,7 +49,7 @@ Pergunte ao Tony quando acontecer pelo menos uma destas:
 - os dados mudam de um jeito que a versão antiga não lê mais;
 - entra algo que muda o que o app é, como compartilhar com outras pessoas.
 
-Muitas mudanças pequenas juntas não viram uma grande. Na dúvida, pergunte. Sem um sim claro nesta conversa, fica na direita.
+Muitas mudanças juntas não mudam o primeiro número. Na dúvida, pergunte. Sem um sim claro nesta conversa, use a direita ou o meio.
 
 ## Comandos
 
@@ -51,7 +60,7 @@ Rode dentro de `app/`.
 | `dart run tool/versao.dart` | Mostra a versão atual |
 | `dart run tool/versao.dart teste` | Próxima beta |
 | `dart run tool/versao.dart publica` | Próxima atualização comum. Se a atual é beta, só tira os quatro dígitos |
-| `dart run tool/versao.dart meio` | Pula pro próximo do meio, como 1.0.4 → 1.1.1. Só quando o Tony pedir |
+| `dart run tool/versao.dart meio` | Pula pro próximo do meio, como 1.0.4 → 1.1.0. Em entrega muito grande ou quando o Tony pedir |
 | `dart run tool/versao.dart grande` | Abre as betas da próxima grande. Só depois do sim |
 
 A beta precisa do nome completo na hora de gerar o APK, porque o `pubspec.yaml` só aceita três partes:
@@ -62,7 +71,7 @@ flutter build apk --build-name=$(dart run tool/versao.dart)
 
 ## Passo a passo do agente
 
-1. Atualização comum? Rode `publica`, confira se os testes passam, gere e instale.
+1. Atualização comum? Rode `publica`, ou `meio` se a entrega é muito grande. Confira se os testes passam, gere e instale.
 2. Não testou ou é experiência? Rode `teste`, uma vez por instalação que muda alguma coisa.
 3. Commit comum não muda o número. Só entrega muda.
 4. Escreva as Novidades antes de instalar. Veja abaixo.

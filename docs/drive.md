@@ -49,7 +49,7 @@ Usar **só** `https://www.googleapis.com/auth/drive.appdata`.
      (`app/lib/dados/drive.dart`). Não é segredo, pode ir no código.
 4. **Google Auth Platform → Branding**: nome "Deixa", logo, e-mail de
    suporte, página inicial e **política de privacidade no mesmo domínio**
-   da página inicial (a landing serve; criar a página de privacidade).
+   da página inicial (o site serve; criar a página de privacidade).
 5. Verificar a propriedade do domínio no
    [Google Search Console](https://search.google.com/search-console)
    com a mesma conta dona/editora do projeto; cadastrar os domínios

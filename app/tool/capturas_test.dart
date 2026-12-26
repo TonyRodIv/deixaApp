@@ -1,6 +1,6 @@
-// As telas do app que aparecem na landing, com os dados de exemplo.
+// As telas do app que aparecem no site, com os dados de exemplo.
 // Rode em app/: TELAS=<pasta> flutter test tool/capturas_test.dart
-// Depois, em landing/fonte/: python capturas.py <pasta>
+// Depois, em site/fonte/: python capturas.py <pasta>
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -73,7 +73,7 @@ void main() {
           },
           foto: File('assets/fotos/gatos.webp').absolute.path,
         );
-        // Só na landing: a nota dos gatinhos no azul da foto.
+        // Só no site: a nota dos gatinhos no azul da foto.
         for (final (id, tema) in [
           ('exemplo1', 'azul/pontos'),
           ('exemplo2', 'roxo/quadriculado'),
@@ -83,6 +83,14 @@ void main() {
             id,
           ]);
         }
+        // O cartão do site fala da nota ligada: sem mapa, ela cabe na foto.
+        // O horário fica à frente de agora, pra não sair como atrasado.
+        final hora = (DateTime.now().hour + 2).clamp(19, 23) * 60;
+        await b.customStatement(
+          'UPDATE lembretes SET hora = ?, lat = NULL, lon = NULL '
+          "WHERE titulo = 'Passar no mercado'",
+          [hora],
+        );
       });
       await t.pumpWidget(
         RepaintBoundary(
@@ -135,7 +143,12 @@ void main() {
       await foto(t, 'mes');
       await toca(t, find.text('25').hitTestable().last);
       await foto(t, 'natal');
-      await toca(t, find.text('22').hitTestable().last);
+      await toca(t, find.text('${DateTime.now().day}').hitTestable().last);
+      await t.drag(
+        find.text('Tomar remédio').hitTestable().last,
+        const Offset(0, -300),
+      );
+      await _anda(t);
       await toca(t, find.text('Passar no mercado').last);
       await foto(t, 'lembrete');
       await fecha(t);

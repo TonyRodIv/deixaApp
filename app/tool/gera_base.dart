@@ -13,6 +13,10 @@ const _aviso =
 const _corDoIcone = {
   'manha': 'categoria/hora',
   'tarde': 'categoria/hora',
+  'horainicio': 'categoria/hora',
+  'horafim': 'categoria/hora',
+  'diainicio': 'categoria/agenda',
+  'diafim': 'categoria/agenda',
   'noite': 'categoria/projetos',
 };
 

@@ -2,7 +2,7 @@
 
 App de notas e lembretes: a pessoa escreve como fala e o app entende o dia e a hora.
 
-> Em desenvolvimento. O design e a landing estão prontos. O app em Flutter está no começo.
+> Em desenvolvimento. O design e o site estão prontos. O app em Flutter está no começo.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/abertura-noturno.webp">
@@ -25,15 +25,15 @@ App de notas e lembretes: a pessoa escreve como fala e o app entende o dia e a h
   <img src="docs/imagens/cartoes-claro.webp" alt="Oito cartões: confirmação do lembrete, widgets, modelos prontos, notas, calendário, aviso ao chegar, sincronização com o Drive e topo que muda com o dia">
 </picture>
 
-As imagens são da landing, com as telas feitas no Figma.
+As imagens são do site, com as telas feitas no Figma.
 
 ## Pastas
 
 | Pasta | O que tem |
 | --- | --- |
 | `app/` | Aplicativo em Flutter (pacote `deixa_app`) |
-| `landing/site/` | Página do Deixa, em HTML puro, pronta pra publicar |
-| `landing/fonte/` | Peças e scripts que geram a página |
+| `site/publico/` | Página do Deixa, em HTML puro, pronta pra publicar |
+| `site/fonte/` | Peças e scripts que geram a página |
 | `docs/` | Regras de design, tokens, ícones e mapa do Figma |
 
 ## Rodar o app
@@ -44,10 +44,12 @@ flutter pub get
 flutter run
 ```
 
-## Abrir a landing
+## Abrir o site
 
-Abra `landing/site/index.html` no navegador. Não precisa instalar nada.
+Abra `site/publico/index.html` no navegador. Não precisa instalar nada.
 
 ## Design
+
+[Documentação do design](https://deixaapp.vercel.app/docs/): cores, ícones, componentes e regras de tela.
 
 [Arquivo no Figma](https://www.figma.com/design/AVTbKhJ9t1yhI76qpQXOwR/NoteApp)

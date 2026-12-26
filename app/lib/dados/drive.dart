@@ -45,8 +45,9 @@ abstract final class Drive {
       final conta = await GoogleSignIn.instance.authenticate(
         scopeHint: const [escopo],
       );
-      final autorizacao =
-          await conta.authorizationClient.authorizeScopes(const [escopo]);
+      final autorizacao = await conta.authorizationClient.authorizeScopes(
+        const [escopo],
+      );
       _conta = conta;
       _token = autorizacao.accessToken;
       return conta;
@@ -59,11 +60,12 @@ abstract final class Drive {
   /// Tenta voltar para a conta já autorizada, sem abrir tela nenhuma.
   static Future<bool> volta() async {
     await _inicia();
-    final conta =
-        await GoogleSignIn.instance.attemptLightweightAuthentication();
+    final conta = await GoogleSignIn.instance
+        .attemptLightweightAuthentication();
     if (conta == null) return false;
-    final autorizacao =
-        await conta.authorizationClient.authorizationForScopes(const [escopo]);
+    final autorizacao = await conta.authorizationClient.authorizationForScopes(
+      const [escopo],
+    );
     if (autorizacao == null) return false;
     _conta = conta;
     _token = autorizacao.accessToken;
@@ -102,8 +104,8 @@ class DriveNuvem implements Nuvem {
   bool get conectada => Drive.conectado;
 
   Future<Map<String, String>> get _cabecalho async => {
-        'Authorization': 'Bearer ${await Drive.token()}',
-      };
+    'Authorization': 'Bearer ${await Drive.token()}',
+  };
 
   Future<http.Response> _pede(Future<http.Response> Function() faz) async {
     var r = await faz();
@@ -123,12 +125,14 @@ class DriveNuvem implements Nuvem {
     final arquivos = <ArquivoNaNuvem>[];
     String? pagina;
     do {
-      final uri = Uri.parse('$_api/files').replace(queryParameters: {
-        'spaces': 'appDataFolder',
-        'fields': 'nextPageToken,files(id,name,modifiedTime)',
-        'pageSize': '1000',
-        if (pagina != null) 'pageToken': pagina,
-      });
+      final uri = Uri.parse('$_api/files').replace(
+        queryParameters: {
+          'spaces': 'appDataFolder',
+          'fields': 'nextPageToken,files(id,name,modifiedTime)',
+          'pageSize': '1000',
+          if (pagina != null) 'pageToken': pagina,
+        },
+      );
       final r = await _pede(
         () async => _http.get(uri, headers: await _cabecalho),
       );
@@ -172,13 +176,18 @@ class DriveNuvem implements Nuvem {
       // Multipart: metadados (nome + pasta privada) e o conteúdo.
       const fronteira = 'deixa-fronteira';
       final corpo = BytesBuilder()
-        ..add(utf8.encode(
-          '--$fronteira\r\n'
-          'Content-Type: application/json; charset=UTF-8\r\n\r\n'
-          '${jsonEncode({'name': nome, 'parents': ['appDataFolder']})}\r\n'
-          '--$fronteira\r\n'
-          'Content-Type: application/octet-stream\r\n\r\n',
-        ))
+        ..add(
+          utf8.encode(
+            '--$fronteira\r\n'
+            'Content-Type: application/json; charset=UTF-8\r\n\r\n'
+            '${jsonEncode({
+              'name': nome,
+              'parents': ['appDataFolder'],
+            })}\r\n'
+            '--$fronteira\r\n'
+            'Content-Type: application/octet-stream\r\n\r\n',
+          ),
+        )
         ..add(bytes)
         ..add(utf8.encode('\r\n--$fronteira--'));
       final r = await _pede(

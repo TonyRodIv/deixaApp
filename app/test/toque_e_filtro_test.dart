@@ -18,6 +18,8 @@ void main() {
           repetir: '',
           local: '',
           avisaLocal: 'chegar',
+          anotacao: '',
+          modoAviso: '',
           icone: '',
           fotos: '',
           mudouEm: agora,

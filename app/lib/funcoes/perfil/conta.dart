@@ -23,11 +23,18 @@ Future<void> abreConta(BuildContext context) =>
 /// Entra com o Google e liga a pasta privada do Drive (drive.appdata).
 /// Falta só o cadastro do app no Google Cloud: docs/drive.md.
 Future<void> entraComGoogle(BuildContext context) async {
+  // Sem o cadastro, tentar só daria erro.
+  if (Drive.clienteWeb.isEmpty) {
+    return Aviso.mostra(
+      context,
+      'Ainda não dá pra entrar com o Google. Por enquanto, tudo fica neste '
+      'aparelho.',
+    );
+  }
   try {
     final conta = await Drive.entra();
     if (conta == null || !context.mounted) return;
-    ProviderScope.containerOf(context, listen: false)
-        .invalidate(nuvemProvider);
+    ProviderScope.containerOf(context, listen: false).invalidate(nuvemProvider);
     Aviso.mostra(context, 'Conectado como ${conta.email}.');
   } catch (_) {
     if (!context.mounted) return;

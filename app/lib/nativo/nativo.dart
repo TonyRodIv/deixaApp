@@ -17,6 +17,12 @@ class EventoCelular {
       link = m['link'] as String? ?? '',
       pessoas = [for (final p in m['pessoas'] as List? ?? const []) '$p'],
       dono = m['dono'] as String? ?? '',
+      _convite = m['descricao'] as String? ?? '',
+      regra = m['regra'] as String? ?? '',
+      calendario = m['calendario'] as String? ?? '',
+      organizador = m['organizador'] as String? ?? '',
+      anfitriao = m['anfitriao'] as String? ?? '',
+      alertas = [for (final a in m['alertas'] as List? ?? const []) a as int],
       icone = null,
       feriado = false,
       nacional = false;
@@ -35,6 +41,12 @@ class EventoCelular {
        link = '',
        pessoas = const [],
        dono = '',
+       _convite = '',
+       regra = '',
+       calendario = '',
+       organizador = '',
+       anfitriao = '',
+       alertas = const [],
        feriado = true;
 
   EventoCelular._outro(EventoCelular e, this.titulo, this.icone)
@@ -46,6 +58,12 @@ class EventoCelular {
       link = e.link,
       pessoas = e.pessoas,
       dono = e.dono,
+      _convite = e._convite,
+      regra = e.regra,
+      calendario = e.calendario,
+      organizador = e.organizador,
+      anfitriao = e.anfitriao,
+      alertas = e.alertas,
       feriado = e.feriado,
       nacional = e.nacional;
 
@@ -64,6 +82,23 @@ class EventoCelular {
   /// Conta dona do calendário. Os de feriado do Google são assim:
   /// `pt.brazilian#holiday@group.v.calendar.google.com`.
   final String dono;
+
+  /// O texto do convite, já sem HTML. Só quem abre o evento paga a limpeza.
+  late final descricao = textoDoConvite(_convite);
+  final String _convite;
+
+  /// Repetição no padrão iCalendar. Ver `Repeticao.doCalendario`.
+  final String regra;
+
+  /// Nome do calendário, como aparece no app de calendário.
+  final String calendario;
+
+  /// E-mail de quem criou o evento, e o nome quando o convite traz.
+  final String organizador;
+  final String anfitriao;
+
+  /// Minutos antes. Quem avisa é o app de calendário, não o Deixa.
+  final List<int> alertas;
   final Duotone? icone;
 
   /// Veio da lista de datas do app.
@@ -74,6 +109,77 @@ class EventoCelular {
   late final _partes = _deFeriado.firstMatch(dono);
   String get lingua => _partes?[1] ?? '';
   String get pais => _partes?[2] ?? '';
+}
+
+/// O convite do Meet e do Teams vem em HTML. Fica o texto, com as quebras de
+/// linha e os endereços inteiros.
+String textoDoConvite(String s) {
+  if (s.trim().isEmpty) return '';
+  // O Teams escreve o endereço assim: texto<https://...>.
+  var t = s.replaceAllMapped(
+    RegExp(r'<((?:https?://|mailto:)[^<>\s]+)>'),
+    (m) => ' ${m[1]!.replaceFirst('mailto:', '')} ',
+  );
+  if (RegExp(r'</?[a-zA-Z][^>]*>').hasMatch(t)) {
+    // Quebra de linha no meio do HTML é só espaço.
+    if (RegExp(r'<(br|p|div)\b', caseSensitive: false).hasMatch(t)) {
+      t = t.replaceAll(RegExp(r'\s*\r?\n\s*'), ' ');
+    }
+    t = t
+        .replaceAll(
+          RegExp(
+            r'<(style|script|head)\b.*?</\1>',
+            caseSensitive: false,
+            dotAll: true,
+          ),
+          '',
+        )
+        .replaceAllMapped(
+          RegExp(
+            r'''<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>(.*?)</a>''',
+            caseSensitive: false,
+            dotAll: true,
+          ),
+          (m) {
+            final link = m[1]!.replaceFirst('mailto:', '');
+            final nome = m[2]!.replaceAll(RegExp('<[^>]*>'), '').trim();
+            return nome.isEmpty || nome == link || nome.startsWith('http')
+                ? link
+                : '$nome: $link';
+          },
+        )
+        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+        .replaceAll(RegExp(r'<li\b[^>]*>', caseSensitive: false), '\n• ')
+        .replaceAll(
+          RegExp(r'</(p|div|tr|ul|ol|h\d)>', caseSensitive: false),
+          '\n',
+        )
+        .replaceAll(RegExp(r'</?[a-zA-Z][^>]*>'), '');
+  }
+  // Os riscos que separam o rodapé do convite.
+  t = t.replaceAll(RegExp(r'[_\-=~]{6,}'), '\n');
+  const nomes = {
+    'nbsp': ' ',
+    'lt': '<',
+    'gt': '>',
+    'quot': '"',
+    'apos': "'",
+    'amp': '&',
+  };
+  return t
+      .replaceAllMapped(RegExp(r'&(#x?[\da-fA-F]{1,6}|\w+);'), (m) {
+        final e = m[1]!;
+        if (!e.startsWith('#')) return nomes[e] ?? m[0]!;
+        final n = e.startsWith('#x')
+            ? int.tryParse(e.substring(2), radix: 16)
+            : int.tryParse(e.substring(1));
+        return n == null || n > 0x10FFFF ? '' : String.fromCharCode(n);
+      })
+      .split('\n')
+      .map((l) => l.replaceAll(RegExp(r'[ \t\r\u00A0]+'), ' ').trim())
+      .join('\n')
+      .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+      .trim();
 }
 
 class Lugar {
@@ -173,12 +279,25 @@ abstract final class Nativo {
     return [for (final e in l ?? const []) EventoCelular(e as Map)];
   }
 
-  static Future<List<Lugar>> lugares(String texto) async {
-    final l = await _chama<List>('lugares', texto);
-    return [
-      for (final e in l ?? const [])
-        Lugar(e['nome'], e['endereco'], e['lat'], e['lon']),
-    ];
+  static Lugar _lugar(Map e) =>
+      Lugar(e['nome'], e['endereco'], e['lat'], e['lon']);
+
+  /// Os de perto vêm primeiro, quando a pessoa já deixou ver onde ela está.
+  static Future<List<Lugar>> lugares(String texto) async => [
+    for (final e in await _chama<List>('lugares', texto) ?? const [])
+      _lugar(e as Map),
+  ];
+
+  /// Onde o celular está agora. Precisa da permissão `local`.
+  static Future<Lugar?> localAtual() async {
+    final m = await _chama<Map>('localAtual');
+    return m == null ? null : _lugar(m);
+  }
+
+  /// O endereço de um ponto do mapa.
+  static Future<Lugar?> enderecoDe(double lat, double lon) async {
+    final m = await _chama<Map>('enderecoDe', {'lat': lat, 'lon': lon});
+    return m == null ? null : _lugar(m);
   }
 
   static Future<bool> abreRota(String nome, double? lat, double? lon) async =>
@@ -187,6 +306,10 @@ abstract final class Nativo {
 
   static Future<bool> abreLink(String link) async =>
       await _chama<bool>('link', link) ?? false;
+
+  /// O ícone de um app instalado. Nulo se a pessoa não tem nenhum deles.
+  static Future<Uint8List?> iconeDoApp(List<String> pacotes) =>
+      _chama<Uint8List>('iconeDoApp', pacotes);
 
   /// A pessoa escolhe onde guardar. Devolve falso se desistiu.
   static Future<bool> guarda(String nome, String tipo, Uint8List bytes) async =>
@@ -232,6 +355,9 @@ abstract final class Nativo {
   /// formato do retrato. Os dois vazios voltam pro padrão.
   static Future<void> escolheWidget(String escolha, String? dados) =>
       _chama('escolheWidget', {'escolha': escolha, 'dados': dados});
+
+  /// Confere de tempos em tempos se saiu versão nova, com o app fechado.
+  static Future<void> vigiaVersao() => _chama('vigiaVersao');
 
   static Future<bool> poucaBateria() async =>
       await _chama<bool>('economia') ?? false;

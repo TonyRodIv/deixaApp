@@ -15,6 +15,7 @@ import 'package:deixa_app/funcoes/notas/card.dart';
 import 'package:deixa_app/funcoes/notas/blocos.dart';
 import 'package:deixa_app/funcoes/notas/tema_nota.dart';
 import 'package:deixa_app/funcoes/perfil/calendario.dart';
+import 'package:deixa_app/funcoes/inicio/barra.dart';
 import 'package:deixa_app/funcoes/inicio/tela_inicio.dart';
 import 'package:deixa_app/app.dart';
 import 'package:deixa_app/base/frase/datas.dart';
@@ -134,6 +135,8 @@ void main() {
       repetir: 'dia',
       local: '',
       avisaLocal: 'chegar',
+      anotacao: '',
+      modoAviso: '',
       icone: '',
       fotos: '',
       mudouEm: DateTime(2026, 12),
@@ -214,6 +217,8 @@ void main() {
               repetir: '',
               local: 'Escritório',
               avisaLocal: 'chegar',
+              anotacao: '',
+              modoAviso: '',
               icone: '',
               fotos: '',
               mudouEm: hoje,
@@ -317,6 +322,39 @@ void main() {
         await t.fling(alca, Offset(0, embaixo * .2), 1500);
         await anda(t);
         expect(y(), closeTo(embaixo, 1));
+        semErro(t);
+        await fecha(t);
+      });
+
+      testWidgets('arrastar a barra não abre a agenda: celular $nome', (
+        t,
+      ) async {
+        await monta(t, comecou: true);
+        final alca = find
+            .descendant(
+              of: find.byType(TelaInicio),
+              matching: find.byType(Alca),
+            )
+            .first;
+        double y() => t.getTopLeft(alca).dy;
+        await anda(t);
+        await anda(t);
+        final embaixo = y();
+        final barra = find.byType(BarraInferior);
+        await t.fling(barra, const Offset(0, -200), 1500);
+        await anda(t);
+        expect(y(), closeTo(embaixo, 1));
+        // No painel, o mesmo gesto abre.
+        await t.fling(alca, Offset(0, -embaixo * .2), 1500);
+        await anda(t);
+        expect(y(), lessThan(embaixo * .4));
+        await t.fling(alca, Offset(0, embaixo * .2), 1500);
+        await anda(t);
+        // E os botões da barra continuam respondendo.
+        await t.tap(find.bySemanticsLabel('Calendário').last);
+        await anda(t);
+        expect(find.byType(BarraInferior), findsOneWidget);
+        expect(find.bySemanticsLabel('Voltar pro Início'), findsOneWidget);
         semErro(t);
         await fecha(t);
       });
@@ -470,6 +508,8 @@ void main() {
                 repetir: '',
                 local: '',
                 avisaLocal: 'chegar',
+                anotacao: '',
+                modoAviso: '',
                 icone: '',
                 fotos: '',
                 mudouEm: DateTime(2027),

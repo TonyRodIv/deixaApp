@@ -29,27 +29,30 @@ String nomeDoToque(Escolhas a) =>
 Future<void> abreToque(BuildContext context) =>
     abre(context, Chegada.painelAlto, (_) => const _Toque());
 
-/// Precisa dos avisos e, no Android 14 pra cima, de mais uma permissão.
+/// Precisa dos avisos e, no Android 14 pra cima, de mais uma permissão. Falso
+/// quando a pessoa não deixou, e ela já fica sabendo o que falta.
+Future<bool> liberaTelaCheia(BuildContext context, WidgetRef ref) async {
+  final a = ref.read(ajustesProvider).value;
+  if (!Nativo.existe) return true;
+  final avisos = (a?.avisos ?? false) || await ligaAvisos(ref);
+  if (avisos &&
+      (await Nativo.tem('telaCheia') || await Nativo.pede('telaCheia'))) {
+    return true;
+  }
+  if (context.mounted) {
+    Aviso.mostra(
+      context,
+      avisos
+          ? 'Falta permitir a tela cheia nos ajustes do celular.'
+          : 'Os avisos estão bloqueados. Libere nos ajustes do celular.',
+    );
+  }
+  return false;
+}
+
 Future<void> _liga(BuildContext context, WidgetRef ref, bool v) async {
   final repo = ref.read(repoProvider);
-  if (v) {
-    final a = ref.read(ajustesProvider).value;
-    final avisos = (a?.avisos ?? false) || await ligaAvisos(ref);
-    final cheia =
-        avisos &&
-        (await Nativo.tem('telaCheia') || await Nativo.pede('telaCheia'));
-    if (!cheia) {
-      if (context.mounted) {
-        Aviso.mostra(
-          context,
-          avisos
-              ? 'Falta permitir a tela cheia nos ajustes do celular.'
-              : 'Os avisos estão bloqueados. Libere nos ajustes do celular.',
-        );
-      }
-      return;
-    }
-  }
+  if (v && !await liberaTelaCheia(context, ref)) return;
   await repo.ajusta({'telaCheia': simNao(v)});
 }
 
@@ -115,19 +118,18 @@ class _ToqueState extends ConsumerState<_Toque> {
           (f) => LinhaAjuste(
             forma: f,
             icone: LucideIcons.bell_ring,
-            titulo: 'Abrir em tela cheia',
-            apoio:
-                'Na hora, o lembrete toca até você responder, por até 1 minuto',
+            titulo: 'Usar em lembretes novos',
+            apoio: 'Você pode trocar em cada lembrete, no campo Como avisar',
             aoTocar: () => _liga(context, ref, !a.telaCheia),
             fim: Interruptor(
               ligado: a.telaCheia,
-              rotulo: 'Abrir em tela cheia',
+              rotulo: 'Usar tela cheia em lembretes novos',
               aoMudar: (v) => _liga(context, ref, v),
             ),
           ),
         ]),
         Aparece(
-          se: a.telaCheia && _falta,
+          se: _falta,
           vao: 16,
           child: GrupoLinhas([
             (f) => LinhaAjuste(
@@ -142,9 +144,8 @@ class _ToqueState extends ConsumerState<_Toque> {
             ),
           ]),
         ),
-        Aparece(
-          se: a.telaCheia,
-          vao: 16,
+        Padding(
+          padding: const EdgeInsets.only(top: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -190,8 +191,9 @@ class _ToqueState extends ConsumerState<_Toque> {
                 icone: null,
                 titulo: 'Usa o volume do alarme',
                 apoio:
-                    'Toca mesmo no silencioso. Se você estiver usando outro '
-                    'app na hora, o aviso aparece no alto da tela.',
+                    'Toca até você responder, por até 1 minuto, mesmo no '
+                    'silencioso. Se você estiver usando outro app na hora, o '
+                    'aviso aparece no alto da tela.',
               ),
             ],
           ),

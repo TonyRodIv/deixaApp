@@ -32,7 +32,7 @@ class MapaDoLocal extends StatefulWidget {
 class _MapaDoLocalState extends State<MapaDoLocal> {
   Vizinhanca? _ruas;
   ui.Image? _foto;
-  (double, double, _CoresDoMapa)? _feita;
+  (double, double, CoresDoMapa)? _feita;
   bool _falhou = false;
 
   @override
@@ -59,7 +59,7 @@ class _MapaDoLocalState extends State<MapaDoLocal> {
     });
   }
 
-  void _desenha(double largura, double densidade, _CoresDoMapa cores) {
+  void _desenha(double largura, double densidade, CoresDoMapa cores) {
     final ruas = _ruas;
     final qual = (largura, densidade, cores);
     if (ruas == null || _feita == qual) return;
@@ -93,7 +93,7 @@ class _MapaDoLocalState extends State<MapaDoLocal> {
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
-    final cores = _CoresDoMapa.de(c);
+    final cores = CoresDoMapa.de(c);
     final densidade = min(MediaQuery.devicePixelRatioOf(context), 3.0);
     return Toque(
       aoTocar: () => Nativo.abreRota(widget.nome, widget.lat, widget.lon),
@@ -117,7 +117,7 @@ class _MapaDoLocalState extends State<MapaDoLocal> {
                   opacity: _foto == null ? 0 : 1,
                   child: RawImage(image: _foto, fit: BoxFit.cover),
                 ),
-                const Center(child: _Alfinete()),
+                const Center(child: Alfinete()),
                 if (_falhou && _foto == null)
                   Positioned(
                     left: 12,
@@ -133,31 +133,7 @@ class _MapaDoLocalState extends State<MapaDoLocal> {
                   )
                 else if (_foto != null)
                   // Quem fez o mapa pede pra aparecer junto dele.
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: ExcludeSemantics(
-                      child: Container(
-                        padding: const EdgeInsets.fromLTRB(8, 2, 14, 3),
-                        decoration: ShapeDecoration(
-                          color: cores.quadra.withValues(alpha: .85),
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(Raios.sm),
-                            ),
-                          ),
-                        ),
-                        child: Text(
-                          'OpenFreeMap © OpenMapTiles © OpenStreetMap',
-                          textScaler: TextScaler.noScaling,
-                          style: Textos.apoioMinimo.copyWith(
-                            fontSize: 9,
-                            color: c.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  const Positioned(right: 0, bottom: 0, child: CreditoDoMapa()),
               ],
             );
           },
@@ -167,8 +143,37 @@ class _MapaDoLocalState extends State<MapaDoLocal> {
   }
 }
 
-class _Alfinete extends StatelessWidget {
-  const _Alfinete();
+/// Obrigatório em todo mapa.
+class CreditoDoMapa extends StatelessWidget {
+  const CreditoDoMapa({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    return ExcludeSemantics(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(8, 2, 14, 3),
+        decoration: ShapeDecoration(
+          color: CoresDoMapa.de(c).quadra.withValues(alpha: .85),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.only(topLeft: Radius.circular(Raios.sm)),
+          ),
+        ),
+        child: Text(
+          'OpenFreeMap © OpenMapTiles © OpenStreetMap',
+          textScaler: TextScaler.noScaling,
+          style: Textos.apoioMinimo.copyWith(
+            fontSize: 9,
+            color: c.textSecondary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class Alfinete extends StatelessWidget {
+  const Alfinete({super.key});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -202,9 +207,9 @@ class _Alfinete extends StatelessWidget {
 typedef _Cinco = (Color, Color, Color, Color, Color);
 
 @immutable
-class _CoresDoMapa {
-  const _CoresDoMapa._(this._c);
-  factory _CoresDoMapa.de(Cores c) => _CoresDoMapa._(
+class CoresDoMapa {
+  const CoresDoMapa._(this._c);
+  factory CoresDoMapa.de(Cores c) => CoresDoMapa._(
     c.surfaceCard.computeLuminance() > .5
         ? (
             c.surfaceContainer,
@@ -230,7 +235,7 @@ class _CoresDoMapa {
   Color get nome => _c.$5;
 
   @override
-  bool operator ==(Object o) => o is _CoresDoMapa && o._c == _c;
+  bool operator ==(Object o) => o is CoresDoMapa && o._c == _c;
 
   @override
   int get hashCode => _c.hashCode;
@@ -245,10 +250,34 @@ double _grossura(Traco t) => switch (t) {
   _ => 4,
 };
 
-void _pinta(Canvas canvas, Size t, Vizinhanca v, _CoresDoMapa c) {
+void _pinta(Canvas canvas, Size t, Vizinhanca v, CoresDoMapa c) {
   canvas
     ..drawColor(c.quadra, BlendMode.src)
     ..translate(t.width / 2, t.height / 2);
+  _ruas(canvas, v, c);
+  // O alfinete e o crédito já ocupam o lugar deles.
+  _nomes(canvas, t, v, c, [
+    const Rect.fromLTRB(-34, -34, 34, 34),
+    Rect.fromLTRB(t.width / 2 - 230, t.height / 2 - 20, t.width / 2, 200),
+  ]);
+}
+
+/// Um quadrado do mapa que anda, com o zero no meio. Fora dele nada é pintado:
+/// quem cobre o resto é o vizinho.
+void pintaQuadrado(Canvas canvas, Vizinhanca v, CoresDoMapa c) {
+  const t = Size.square(Mapas.lado);
+  canvas.clipRect(
+    Rect.fromCenter(
+      center: Offset.zero,
+      width: t.width + 1,
+      height: t.height + 1,
+    ),
+  );
+  _ruas(canvas, v, c);
+  _nomes(canvas, t, v, c, []);
+}
+
+void _ruas(Canvas canvas, Vizinhanca v, CoresDoMapa c) {
   final caminhos = {for (final x in Traco.values) x: Path()};
   for (final (x, pontos) in v.linhas) {
     final area = x.index <= Traco.agua.index;
@@ -278,11 +307,15 @@ void _pinta(Canvas canvas, Size t, Vizinhanca v, _CoresDoMapa c) {
         },
     );
   }
-  // O alfinete e o crédito já ocupam o lugar deles.
-  final ocupado = [
-    const Rect.fromLTRB(-34, -34, 34, 34),
-    Rect.fromLTRB(t.width / 2 - 230, t.height / 2 - 20, t.width / 2, 200),
-  ];
+}
+
+void _nomes(
+  Canvas canvas,
+  Size t,
+  Vizinhanca v,
+  CoresDoMapa c,
+  List<Rect> ocupado,
+) {
   for (final n in v.nomes) {
     final letra = Textos.apoioMinimo.copyWith(fontSize: 10, height: 1);
     TextPainter monta(Paint p) => TextPainter(

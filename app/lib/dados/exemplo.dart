@@ -545,6 +545,8 @@ Future<void> enche(
           lat: l.local == 'Mercado do bairro' ? -23.5614 : null,
           lon: l.local == 'Mercado do bairro' ? -46.6559 : null,
           avisaLocal: 'chegar',
+          anotacao: _anotacoes[l.$1] ?? '',
+          modoAviso: l.$1 == 'Reunião com a Marina' ? 'cheia' : '',
           notaId: l.nota == null ? null : 'exemplo${l.nota}',
           icone: '',
           fotos: '',
@@ -572,3 +574,9 @@ Future<void> enche(
     ]);
   });
 }
+
+const _anotacoes = {
+  'Reunião com a Marina': 'Levar as duas opções de cor e o orçamento.',
+  'Dentista': 'Chegar 10 minutos antes e levar a carteirinha.',
+  'Buscar encomenda': 'Está no nome da Bia. Levar um documento com foto.',
+};

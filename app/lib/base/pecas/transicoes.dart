@@ -26,7 +26,12 @@ class Aparece extends StatelessWidget {
     transitionBuilder: (f, a) => FadeTransition(
       // O espaço abre antes de o conteúdo aparecer, e na volta ele some antes.
       opacity: a.drive(Tween(begin: -.4, end: 1)),
-      child: SizeTransition(sizeFactor: a, axisAlignment: -1, child: f),
+      child: SizeTransition(
+        sizeFactor: a,
+        axisAlignment: -1,
+        // Desenha uma vez. Os outros quadros só mudam o espaço.
+        child: RepaintBoundary(child: f),
+      ),
     ),
     child: se
         ? Padding(
@@ -493,7 +498,7 @@ class _SomeState extends State<_Some> with SingleTickerProviderStateMixin {
       child: SizeTransition(
         sizeFactor: _curva,
         axisAlignment: -1,
-        child: widget.child,
+        child: RepaintBoundary(child: widget.child),
       ),
     ),
   );

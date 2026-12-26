@@ -12,6 +12,7 @@ import '../../base/movimento.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/noir.dart';
 import '../../base/tema/tema.dart';
+import '../../dados/chamada.dart';
 import '../../dados/repositorio.dart';
 import '../../nativo/nativo.dart';
 
@@ -43,7 +44,8 @@ class TelaTocando extends ConsumerWidget {
           titulo: l?.titulo ?? '',
           hora: horaDe(quando),
           local: l?.local ?? '',
-          aoAbrirRota: l == null
+          iconeLocal: iconeDoLocal(l == null ? null : appDoLembrete(l)),
+          aoAbrirRota: l == null || appDoLembrete(l) != null
               ? null
               : () => Nativo.abreRota(l.local, l.lat, l.lon),
           aoConcluir: l == null
@@ -78,6 +80,7 @@ class DesenhoTocando extends StatelessWidget {
     required this.titulo,
     required this.hora,
     this.local = '',
+    this.iconeLocal = Duotone.local,
     this.aoAbrirRota,
     required this.aoConcluir,
     required this.aoAdiar,
@@ -88,6 +91,7 @@ class DesenhoTocando extends StatelessWidget {
   /// fica parado.
   final bool vivo;
   final String titulo, hora, local;
+  final Duotone iconeLocal;
   final VoidCallback? aoAbrirRota;
   final VoidCallback aoConcluir, aoAdiar;
 
@@ -180,7 +184,7 @@ class DesenhoTocando extends StatelessWidget {
               const SizedBox(height: 20),
               SobreNoir(
                 child: Pilula(
-                  duotone: Duotone.local,
+                  duotone: iconeLocal,
                   texto: curto(local, 24),
                   tom: TomBotao.escuroNoNoir,
                   altura: 48,

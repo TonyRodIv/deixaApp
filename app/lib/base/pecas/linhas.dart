@@ -7,6 +7,7 @@ import '../icones/icone_vivo.dart';
 import '../movimento.dart';
 import '../tema/tema.dart';
 import 'forma_viva.dart';
+import 'texto_que_rola.dart';
 import 'toque.dart';
 
 /// Rótulo cinza de 14 com o conteúdo embaixo.
@@ -279,8 +280,11 @@ class _Traco extends CustomPainter {
 
 /// Ícone duotone num quadro de 46 sem fundo, só com borda.
 class QuadroIcone extends StatelessWidget {
-  const QuadroIcone(this.icone, {super.key});
+  const QuadroIcone(this.icone, {super.key, this.imagem});
   final Duotone icone;
+
+  /// O ícone de outro app, no lugar do nosso.
+  final ImageProvider? imagem;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -293,7 +297,17 @@ class QuadroIcone extends StatelessWidget {
         borda: BorderSide(color: context.cores.borderSubtle),
       ),
     ),
-    child: IconeDuotone(icone),
+    child: switch (imagem) {
+      null => IconeDuotone(icone),
+      final i => Image(
+        image: i,
+        width: 28,
+        height: 28,
+        filterQuality: FilterQuality.medium,
+        gaplessPlayback: true,
+        excludeFromSemantics: true,
+      ),
+    },
   );
 }
 
@@ -305,6 +319,7 @@ class LinhaDado extends StatelessWidget {
     required this.titulo,
     required this.apoio,
     this.fim,
+    this.imagem,
     this.aoTocar,
     this.grande = false,
     this.riscado = false,
@@ -314,6 +329,7 @@ class LinhaDado extends StatelessWidget {
   final String titulo;
   final String apoio;
   final Widget? fim;
+  final ImageProvider? imagem;
   final VoidCallback? aoTocar;
   final bool grande;
   final bool riscado;
@@ -321,33 +337,31 @@ class LinhaDado extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
+    final coluna =
+        context.dependOnInheritedWidgetOfExactType<_EmColuna>() != null;
+    Widget texto(String t, TextStyle e) => coluna
+        ? TextoQueRola(t, estilo: e)
+        : Text(t, maxLines: 2, overflow: TextOverflow.ellipsis, style: e);
     final linha = Row(
       children: [
-        QuadroIcone(icone),
+        QuadroIcone(icone, imagem: imagem),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              texto(
                 titulo,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Textos.itemTitulo.copyWith(
+                Textos.itemTitulo.copyWith(
                   color: c.textPrimary,
                   fontSize: grande ? 18 : null,
                   height: 1.25,
                 ),
               ),
-              Text(
+              texto(
                 apoio,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Textos.apoioTexto.copyWith(
-                  color: c.textSecondary,
-                  height: 1.3,
-                ),
+                Textos.apoioTexto.copyWith(color: c.textSecondary, height: 1.3),
               ),
             ],
           ),
@@ -361,45 +375,51 @@ class LinhaDado extends StatelessWidget {
   }
 }
 
-/// Dois dados na mesma linha. Se algum texto não cabe inteiro, um vai pra
-/// baixo do outro: nada quebra nem some.
-class DadosLadoALado extends StatelessWidget {
-  const DadosLadoALado(this.um, this.dois, {super.key});
-  final LinhaDado um;
-  final LinhaDado dois;
-
-  static bool _cabe(BuildContext context, LinhaDado d, double largura) {
-    bool mede(String t, TextStyle e) {
-      final p = TextPainter(
-        text: TextSpan(text: t, style: e),
-        textDirection: TextDirection.ltr,
-        textScaler: MediaQuery.textScalerOf(context),
-      )..layout();
-      final cabe = p.width + 1 <= largura;
-      p.dispose();
-      return cabe;
-    }
-
-    return mede(d.titulo, Textos.itemTitulo.copyWith(fontSize: 18)) &&
-        mede(d.apoio, Textos.apoioTexto);
-  }
+class _EmColuna extends InheritedWidget {
+  const _EmColuna({required super.child});
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, l) {
-      // Metade da linha, menos o quadro do ícone e o vão dele.
-      final texto = (l.maxWidth - 8) / 2 - 46 - 12;
-      final juntos = _cabe(context, um, texto) && _cabe(context, dois, texto);
-      return juntos
-          ? Row(
-              spacing: 8,
-              children: [
-                Expanded(child: um),
-                Expanded(child: dois),
-              ],
-            )
-          : Column(spacing: 14, children: [um, dois]);
-    },
+  bool updateShouldNotify(_EmColuna _) => false;
+}
+
+/// Dados curtos em duas colunas, sempre lado a lado. O que não cabe na coluna
+/// rola devagar. Quando sobra um, ele ocupa a linha inteira.
+class GradeDados extends StatelessWidget {
+  const GradeDados(this.dados, {super.key});
+  final List<Widget> dados;
+
+  @override
+  Widget build(BuildContext context) => _EmColuna(
+    child: Column(
+      spacing: 16,
+      children: [
+        for (var i = 0; i < dados.length; i += 2)
+          Row(
+            spacing: 12,
+            children: [
+              Expanded(child: dados[i]),
+              if (i + 1 < dados.length) Expanded(child: dados[i + 1]),
+            ],
+          ),
+      ],
+    ),
+  );
+}
+
+/// Texto da pessoa, com fundo próprio pra se separar dos dados.
+class QuadroDeTexto extends StatelessWidget {
+  const QuadroDeTexto(this.titulo, {super.key, required this.child});
+  final String titulo;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+    decoration: ShapeDecoration(
+      color: context.cores.surfaceContainer,
+      shape: Cantos.todos(Raios.xl),
+    ),
+    child: Secao(titulo, vao: 6, child: child),
   );
 }
 
@@ -623,8 +643,11 @@ class Bloquinho extends StatelessWidget {
 /// Uma linha do grupo dividida em dois botões: Importar e Exportar, Galeria
 /// e Câmera.
 class LinhaDupla extends StatelessWidget {
-  const LinhaDupla(this.forma, this.lados, {super.key});
+  const LinhaDupla(this.forma, this.lados, {super.key, this.fundo});
   final Quatro forma;
+
+  /// Dentro de outro bloco, um tom acima dele.
+  final Color? fundo;
   final List<(IconData, String, VoidCallback)> lados;
 
   @override
@@ -640,7 +663,8 @@ class LinhaDupla extends StatelessWidget {
               rotulo: nome,
               child: FormaViva(
                 altura: 56,
-                cor: c.surfaceContainer,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                cor: fundo ?? c.surfaceContainer,
                 cantos: Quatro(
                   i == 0 ? forma.ce : Raios.sm,
                   i == 0 ? Raios.sm : forma.cd,
@@ -652,9 +676,13 @@ class LinhaDupla extends StatelessWidget {
                   children: [
                     Icon(icone, size: 20, color: c.textPrimary),
                     const SizedBox(width: 10),
-                    Text(
-                      nome,
-                      style: Textos.itemTitulo.copyWith(color: c.textPrimary),
+                    Flexible(
+                      child: Text(
+                        nome,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Textos.itemTitulo.copyWith(color: c.textPrimary),
+                      ),
                     ),
                   ],
                 ),

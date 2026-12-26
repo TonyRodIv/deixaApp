@@ -40,6 +40,73 @@ abstract final class Repeticao {
     };
   }
 
+  /// Pra quem abre o lembrete e quer a regra inteira.
+  static String porExtenso(String regra, DateTime inicio) => switch (regra) {
+    '' => 'Só uma vez',
+    'mes' => 'Todo mês no dia ${inicio.day}',
+    _ => nome(regra, inicio),
+  };
+
+  static const _siglas = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+
+  static String _todo(List<int> dias) {
+    final nomes = [for (final d in dias) diasInteiros[d]];
+    final fim = nomes.removeLast();
+    return '${dias.first == 0 || dias.first == 6 ? 'Todo' : 'Toda'} '
+        '${nomes.isEmpty ? fim : '${nomes.join(', ')} e $fim'}';
+  }
+
+  /// A regra de repetição do calendário do celular, no padrão iCalendar.
+  /// Vazio quando não repete ou a regra não é conhecida.
+  static String doCalendario(String rrule, DateTime inicio) {
+    final p = {
+      for (final x in rrule.replaceFirst('RRULE:', '').split(';'))
+        if (x.split('=') case [final k, final v]) k.trim(): v.trim(),
+    };
+    final passo = int.tryParse(p['INTERVAL'] ?? '') ?? 1;
+    final por = [
+      for (final x in (p['BYDAY'] ?? '').split(','))
+        if (RegExp(r'^([+-]?\d*)(SU|MO|TU|WE|TH|FR|SA)$').firstMatch(x)
+            case final m?)
+          (int.tryParse(m[1]!) ?? 0, _siglas.indexOf(m[2]!)),
+    ];
+    // De segunda a domingo, que é a ordem da semana aqui.
+    final dias = [for (final (_, d) in por) d]
+      ..sort((a, b) => (a + 6) % 7 - (b + 6) % 7);
+    final uteis = dias.length == 5 && !dias.contains(0) && !dias.contains(6);
+    String? acaba() {
+      final m = RegExp(r'^(\d{4})(\d\d)(\d\d)').firstMatch(p['UNTIL'] ?? '');
+      if (m == null) return null;
+      final d = DateTime(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
+      return ', até ${diaEMes(d)} de ${d.year}';
+    }
+
+    final texto = switch (p['FREQ']) {
+      'DAILY' when passo > 1 => 'A cada $passo dias',
+      'DAILY' when uteis => 'De segunda a sexta',
+      'DAILY' => 'Todo dia',
+      'WEEKLY' when passo > 1 => 'A cada $passo semanas',
+      'WEEKLY' when uteis => 'De segunda a sexta',
+      'WEEKLY' when dias.length == 7 => 'Todo dia',
+      'WEEKLY' => _todo(dias.isEmpty ? [diaDaSemana(inicio)] : dias),
+      'MONTHLY' when passo > 1 => 'A cada $passo meses',
+      'MONTHLY' when por.length == 1 && por.first.$1 != 0 => () {
+        final (n, d) = por.first;
+        final ele = d == 0 || d == 6;
+        final qual = n < 0
+            ? (ele ? 'último' : 'última')
+            : '$n${ele ? 'º' : 'ª'}';
+        return '${ele ? 'Todo' : 'Toda'} $qual ${diasInteiros[d]} do mês';
+      }(),
+      'MONTHLY' when p['BYMONTHDAY'] == '-1' => 'Todo mês no último dia',
+      'MONTHLY' => 'Todo mês no dia ${p['BYMONTHDAY'] ?? inicio.day}',
+      'YEARLY' when passo > 1 => 'A cada $passo anos',
+      'YEARLY' => 'Todo ano',
+      _ => '',
+    };
+    return texto.isEmpty ? '' : '$texto${acaba() ?? ''}';
+  }
+
   /// Horários, em minutos, em que o lembrete cai neste dia.
   static List<int> noDia(
     String regra,

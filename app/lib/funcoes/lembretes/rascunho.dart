@@ -22,6 +22,8 @@ class Rascunho {
       lat = l.lat;
       lon = l.lon;
       avisaLocal = l.avisaLocal;
+      anotacao = l.anotacao;
+      modoAviso = l.modoAviso;
       notaId = l.notaId;
       fotos = l.fotos.isEmpty ? [] : l.fotos.split('\n');
     } else {
@@ -48,6 +50,13 @@ class Rascunho {
 
   /// `chegar`, `sair` ou `nao`.
   String avisaLocal = 'chegar';
+
+  /// Detalhe escrito no próprio lembrete.
+  String anotacao = '';
+
+  /// `cheia` ou `aviso`. Vazio segue o Perfil.
+  String modoAviso = '';
+  bool abreCheia(Escolhas? a) => resolveCheia(modoAviso, a?.telaCheia ?? false);
   String? notaId;
   List<String> fotos = [];
 
@@ -124,6 +133,8 @@ class Rascunho {
     lat: lat,
     lon: lon,
     avisaLocal: avisaLocal,
+    anotacao: anotacao.trim(),
+    modoAviso: modoAviso,
     notaId: notaId,
     icone: icone,
     fotos: fotos.join('\n'),

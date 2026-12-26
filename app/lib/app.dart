@@ -25,6 +25,7 @@ import 'funcoes/lembretes/tocando.dart';
 import 'funcoes/notas/modelos.dart';
 import 'funcoes/notas/tela_nota.dart';
 import 'funcoes/perfil/atualizando.dart';
+import 'funcoes/perfil/sobre.dart';
 import 'funcoes/primeiro_uso/tela_primeiro_uso.dart';
 import 'nativo/nativo.dart';
 
@@ -74,6 +75,8 @@ class _Rolagem extends MaterialScrollBehavior {
 
 /// O alarme toca sem o app aberto, então o Android guarda uma cópia da escolha.
 final _toqueProvider = Provider<void>((ref) {
+  // O exemplo não mexe nos avisos de verdade.
+  if (ref.watch(exemploProvider) != null) return;
   final v = ref.watch(
     ajustesProvider.select((a) {
       final v = a.value;
@@ -153,6 +156,7 @@ class _RaizState extends ConsumerState<Raiz> {
     await _aplica();
     if (!mounted) return;
     unawaited(ref.read(atualizaProvider.notifier).sozinho());
+    if (Atualizador.existe) unawaited(Nativo.vigiaVersao());
     ref
       ..invalidate(agoraProvider)
       ..invalidate(eventosProvider)
@@ -219,6 +223,10 @@ class _RaizState extends ConsumerState<Raiz> {
         await abreCriarRapido(c);
       case 'criarNota':
         await abreModelos(c);
+      case 'versao':
+        casa.vai(Aba.perfil);
+        unawaited(ref.read(atualizaProvider.notifier).procura());
+        await abreSobre(c);
       case 'agenda':
         casa.agenda(resto.isEmpty ? null : leDia(resto));
       case 'notas':

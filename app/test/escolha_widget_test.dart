@@ -31,6 +31,8 @@ Lembrete lembrete(
   repetir: repetir,
   local: '',
   avisaLocal: 'chegar',
+  anotacao: '',
+  modoAviso: '',
   icone: '',
   fotos: '',
   mudouEm: DateTime(2026, 12),

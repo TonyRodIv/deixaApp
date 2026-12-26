@@ -45,14 +45,90 @@ class Novidade {
 /// quem está instalando. Nulo quando não tem nada que mereça: aí vai uma dica.
 /// Com foto, ela fica em `tool/destaque.webp`.
 const Destaque? destaque = Destaque(
-  'Todo lembrete avisa na hora',
-  'E antes também, com o tempo que você escolher.',
+  'Cada lembrete avisa do seu jeito',
+  'Escolha entre notificação e tela cheia.',
   'lembrete',
 );
 
 /// As 3 últimas versões. A primeira é a atual. Um teste cobra os dois. Toda
 /// versão nova entra aqui, com atalho e prévia.
 final novidades = <(String, List<Novidade>)>[
+  (
+    '2.1.0',
+    [
+      Novidade(
+        'Notificação ou tela cheia',
+        'Agora você escolhe em cada lembrete como ele avisa. O que está no '
+            'Perfil vale pros novos.',
+        previa: (_) => const PreviaModo(),
+        atalho: 'Criar lembrete',
+        icone: LucideIcons.alarm_clock,
+        ir: (c, _) => abreCriarRapido(c),
+      ),
+      Novidade(
+        'Anotação no lembrete',
+        'Guarde telefone, link ou detalhe junto do lembrete. O link abre no '
+            'toque.',
+        previa: (_) => const PreviaAnotacao(),
+        atalho: 'Criar lembrete',
+        icone: LucideIcons.text_align_start,
+        ir: (c, _) => abreCriarRapido(c),
+      ),
+      Novidade(
+        'Local atual e escolha no mapa',
+        'Use onde você está ou arraste o mapa até o ponto certo. A busca '
+            'mostra primeiro os lugares perto de você.',
+        previa: (_) => const PreviaEscolheLocal(),
+        atalho: 'Criar lembrete',
+        icone: LucideIcons.map_pin,
+        ir: (c, _) => abreCriarRapido(c),
+      ),
+      Novidade(
+        'Compromissos com todos os dados',
+        'O evento do calendário do celular mostra início, término, anfitrião, '
+            'pessoas e o app da reunião, como Discord ou Google Meet.',
+        previa: (_) => const PreviaEvento(),
+        atalho: 'Ver o calendário',
+        icone: LucideIcons.calendar,
+        ir: (_, casa) => casa.vai(Aba.calendario),
+      ),
+      Novidade(
+        'Nota criada dentro do lembrete',
+        'Em Nota, toque em Criar nota simples. Ela já fica conectada e '
+            'aparece em Notas.',
+        previa: (_) => const PreviaNotaSimples(),
+      ),
+      Novidade(
+        'Ícones por categoria',
+        'Os ícones estão separados por assunto, e chegou o de alarme.',
+        previa: (_) => const PreviaIcones(),
+      ),
+      Novidade(
+        'Abrir e fechar sem travar',
+        'As animações não pulam mais o começo quando você acabou de abrir o '
+            'app.',
+        previa: (_) => const PreviaAnimacao(),
+      ),
+      Novidade(
+        'Aviso de versão nova',
+        'Quando sair uma atualização, você recebe uma notificação, mesmo com '
+            'o app fechado.',
+        previa: (_) => const PreviaVersaoNova(),
+      ),
+      Novidade(
+        'Tela cheia mais confiável',
+        'O lembrete em tela cheia não atrasa mais com o celular parado e não '
+            'some quando a tela apaga.',
+        previa: (_) => const PreviaTocando(),
+      ),
+      Novidade(
+        'Topo igual nos dois temas',
+        'O topo do Início, do Calendário e do Perfil é quase preto também no '
+            'tema claro.',
+        previa: (_) => const PreviaTopo(claro: true),
+      ),
+    ],
+  ),
   (
     '2.0.5',
     [
@@ -131,48 +207,6 @@ final novidades = <(String, List<Novidade>)>[
         atalho: 'Criar lembrete',
         icone: LucideIcons.map_pin,
         ir: (c, _) => abreCriarRapido(c),
-      ),
-    ],
-  ),
-  (
-    '2.0.3',
-    [
-      Novidade(
-        'Lembrete em tela cheia',
-        'Na hora, ele ocupa a tela e toca até você responder. Ligue e escolha '
-            'o toque no Perfil.',
-        previa: (_) => const PreviaTocando(),
-        atalho: 'Escolher o toque',
-        icone: LucideIcons.bell_ring,
-        ir: (c, casa) {
-          casa.vai(Aba.perfil);
-          abreToque(c);
-        },
-      ),
-      Novidade(
-        'Só o que falta hoje',
-        'Toque na contagem do Início pra ver só os lembretes de hoje ou só os '
-            'atrasados.',
-        previa: (_) => const PreviaContagem(),
-        atalho: 'Ver a agenda',
-        icone: LucideIcons.list_checks,
-        ir: (_, casa) => casa.foca(Foco.hoje),
-      ),
-      Novidade(
-        'Notas importadas na sua frente',
-        'Depois de importar, o app já mostra o que chegou.',
-        previa: (_) => const PreviaImportou(),
-      ),
-      Novidade(
-        'Checklist com espaço',
-        'Com linhas ou quadriculado na nota, os itens ganharam mais espaço.',
-        previa: (_) => const PreviaChecklist(),
-      ),
-      Novidade(
-        'Melhorias visuais',
-        'Painéis mais fluidos, menu mais limpo e correção do tema que voltava '
-            'pro claro.',
-        previa: (_) => const PreviaBarra(),
       ),
     ],
   ),

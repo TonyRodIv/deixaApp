@@ -46,16 +46,57 @@ abstract final class Mapas {
   @visibleForTesting
   static set falso(Future<Uint8List> Function(int x, int y)? f) {
     _abertos.clear();
+    _soltos.clear();
     _falso = f;
   }
 
   static Future<Uint8List> Function(int x, int y)? _falso;
 
-  static (double, double) _ponto(double lat, double lon) {
+  /// O lugar no mapa inteiro, contado em quadrados.
+  static (double, double) ponto(double lat, double lon) {
     final n = pow(2, _zoom).toDouble();
     final r = lat.clamp(-85.0, 85.0) * pi / 180;
     return ((lon + 180) / 360 * n, (1 - log(tan(r) + 1 / cos(r)) / pi) / 2 * n);
   }
+
+  /// O caminho de volta de [ponto].
+  static (double, double) lugar(double x, double y) {
+    final n = pow(2, _zoom).toDouble();
+    final t = pi * (1 - 2 * y / n);
+    return (atan((exp(t) - exp(-t)) / 2) * 180 / pi, x / n * 360 - 180);
+  }
+
+  /// Quantos quadrados tem de um lado ao outro do mundo.
+  static const quantos = 1 << _zoom;
+
+  static final _soltos = <(int, int), Future<Vizinhanca?>>{};
+
+  /// Um quadrado inteiro, com o zero no meio dele. Pro mapa que anda.
+  static Future<Vizinhanca?> quadrado(int x, int y) {
+    final k = (x, y);
+    if (_soltos[k] case final f?) return f;
+    if (_soltos.length > 24) _soltos.remove(_soltos.keys.first);
+    final f = _soltos[k] = () async {
+      try {
+        final b = await _quadrado(x % quantos, y);
+        return await compute(_inteiro, b);
+      } catch (_) {
+        return null;
+      }
+    }();
+    unawaited(
+      f.then((v) {
+        if (v == null) _soltos.remove(k);
+      }),
+    );
+    return f;
+  }
+
+  static Vizinhanca _inteiro(Uint8List b) => junta(
+    [(b, -lado / 2, -lado / 2)],
+    limite: (lado / 2, lado / 2),
+    nomeAte: (lado / 2 - 12, lado / 2 - 12),
+  );
 
   /// `null` quando não deu pra buscar. Aí a próxima vez tenta de novo.
   static Future<Vizinhanca?> em(double lat, double lon) {
@@ -73,7 +114,7 @@ abstract final class Mapas {
 
   static Future<Vizinhanca?> _le(double lat, double lon) async {
     try {
-      final (x, y) = _ponto(lat, lon);
+      final (x, y) = ponto(lat, lon);
       const dx = meiaLargura / lado, dy = meiaAltura / lado;
       final n = 1 << _zoom;
       final quais = [
@@ -84,7 +125,7 @@ abstract final class Mapas {
       final bytes = await Future.wait([
         for (final (i, j) in quais) _quadrado(i % n, j),
       ]);
-      return await compute(junta, [
+      return await compute(_perto, [
         for (final (k, (i, j)) in quais.indexed)
           (bytes[k], (i - x) * lado, (j - y) * lado),
       ]);
@@ -92,6 +133,8 @@ abstract final class Mapas {
       return null;
     }
   }
+
+  static Vizinhanca _perto(List<(Uint8List, double, double)> l) => junta(l);
 
   static Future<Uint8List> _quadrado(int x, int y) async {
     if (_falso case final f?) return f(x, y);
@@ -150,11 +193,18 @@ abstract final class Mapas {
 }
 
 /// Lê os quadrados e deixa só o que aparece. Roda fora da tela.
-Vizinhanca junta(List<(Uint8List, double, double)> quadrados) {
+///
+/// [limite] é o que aparece a partir do meio, e [nomeAte], até onde um nome de
+/// rua pode ir.
+Vizinhanca junta(
+  List<(Uint8List, double, double)> quadrados, {
+  (double, double) limite = (Mapas.meiaLargura, Mapas.meiaAltura),
+  (double, double) nomeAte = (180, 56),
+}) {
   final linhas = <Linha>[];
   final nomes = <String, NomeDeRua>{};
   for (final (b, x, y) in quadrados) {
-    _Quadrado(x, y, linhas, nomes).le(b);
+    _Quadrado(x, y, linhas, nomes, limite, nomeAte).le(b);
   }
   linhas.sort((a, b) => a.$1.index - b.$1.index);
   return (
@@ -165,7 +215,8 @@ Vizinhanca junta(List<(Uint8List, double, double)> quadrados) {
 
 /// O mínimo do formato Mapbox Vector Tile, que é protobuf.
 class _Quadrado {
-  _Quadrado(this.x, this.y, this.linhas, this.nomes);
+  _Quadrado(this.x, this.y, this.linhas, this.nomes, this.limite, this.nomeAte);
+  final (double, double) limite, nomeAte;
   final double x, y;
   final List<Linha> linhas;
   final Map<String, NomeDeRua> nomes;
@@ -318,7 +369,7 @@ class _Quadrado {
     if (pontos.length >= 4) yield Float32List.fromList(pontos);
   }
 
-  static bool _aparece(Float32List f) {
+  bool _aparece(Float32List f) {
     var x0 = double.infinity, y0 = x0, x1 = -x0, y1 = -x0;
     for (var i = 0; i < f.length; i += 2) {
       x0 = min(x0, f[i]);
@@ -326,10 +377,10 @@ class _Quadrado {
       y0 = min(y0, f[i + 1]);
       y1 = max(y1, f[i + 1]);
     }
-    return x1 > -Mapas.meiaLargura - 12 &&
-        x0 < Mapas.meiaLargura + 12 &&
-        y1 > -Mapas.meiaAltura - 12 &&
-        y0 < Mapas.meiaAltura + 12;
+    return x1 > -limite.$1 - 12 &&
+        x0 < limite.$1 + 12 &&
+        y1 > -limite.$2 - 12 &&
+        y0 < limite.$2 + 12;
   }
 
   /// Guarda o maior pedaço quase reto da rua que está à vista.
@@ -353,10 +404,10 @@ class _Quadrado {
     var t0 = 0.0, t1 = 1.0;
     final dx = bx - ax, dy = by - ay;
     for (final (d, q) in [
-      (-dx, ax + 180),
-      (dx, 180 - ax),
-      (-dy, ay + 56),
-      (dy, 56 - ay),
+      (-dx, ax + nomeAte.$1),
+      (dx, nomeAte.$1 - ax),
+      (-dy, ay + nomeAte.$2),
+      (dy, nomeAte.$2 - ay),
     ]) {
       if (d == 0) {
         if (q < 0) return;

@@ -43,6 +43,8 @@ void main() {
     // Volta o banco pro jeito que a 2.0.4 deixa.
     cru
       ..execute('ALTER TABLE lembretes DROP COLUMN avisa_local')
+      ..execute('ALTER TABLE lembretes DROP COLUMN anotacao')
+      ..execute('ALTER TABLE lembretes DROP COLUMN modo_aviso')
       ..execute('PRAGMA user_version = 2');
     final b = Banco(NativeDatabase.opened(cru));
     addTearDown(b.close);

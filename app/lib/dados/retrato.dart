@@ -10,6 +10,7 @@ import 'package:path/path.dart' as p;
 
 import '../base/frase/datas.dart';
 import '../base/icones/icone_duotone.dart';
+import '../base/ritmo.dart';
 import '../base/tema/tema.dart';
 import '../base/versao.g.dart';
 import '../nativo/nativo.dart';
@@ -23,7 +24,8 @@ const diasNoRetrato = 60;
 const _limite = 400;
 const _notas = 8;
 
-Map<String, dynamic> itemDoRetrato(ItemAgenda i) => {
+/// Com [cheia], a escolha do Perfil, o lembrete já vai com a dele resolvida.
+Map<String, dynamic> itemDoRetrato(ItemAgenda i, {bool? cheia}) => {
   'id': i.lembrete?.id ?? i.evento!.id,
   'evento': i.evento != null,
   'titulo': i.titulo,
@@ -34,6 +36,7 @@ Map<String, dynamic> itemDoRetrato(ItemAgenda i) => {
   'local': i.lembrete?.local ?? i.evento!.local,
   if (i.lembrete case final l?) ...{
     'avisar': l.avisar,
+    if (cheia != null) 'cheia': resolveCheia(l.modoAviso, cheia),
     if (l.lat != null) ...{
       'lat': l.lat,
       'lon': l.lon,
@@ -113,6 +116,8 @@ Map<String, dynamic> montaRetrato({
     icone: n.desenho?.name ?? iconeDaCategoria(n.categoria),
     caminho: caminho,
   );
+  Map<String, dynamic> item(ItemAgenda i) =>
+      itemDoRetrato(i, cheia: escolhas.telaCheia);
   final emOrdem = notasNaOrdem(notas);
 
   final hoje = soDia(agora);
@@ -123,7 +128,7 @@ Map<String, dynamic> montaRetrato({
   final itens = <Map<String, dynamic>>[];
   final fim = entreDias(comeco, hoje) + diasNoRetrato;
   for (var d = 0; d < fim && itens.length < _limite; d++) {
-    itens.addAll(dia(maisDias(comeco, d)).map(itemDoRetrato));
+    itens.addAll(dia(maisDias(comeco, d)).map(item));
   }
   return {
     'gerado': agora.millisecondsSinceEpoch,
@@ -139,7 +144,7 @@ Map<String, dynamic> montaRetrato({
       'notas': escolhas.resumoNotas,
     },
     'itens': itens.take(_limite).toList(),
-    'atrasados': [for (final i in atrasados.take(20)) itemDoRetrato(i)],
+    'atrasados': [for (final i in atrasados.take(20)) item(i)],
     'notas': [for (final n in emOrdem.take(_notas)) nota(n)],
     // Só o que os widgets pediram e não está nas listas de cima.
     'escolhidos': {
@@ -178,6 +183,21 @@ final retratoProvider = Provider<void>((ref) {
   final espera = Timer(const Duration(milliseconds: 400), () async {
     final pasta = await _desenhos();
     final escolhidos = await Nativo.escolhidos();
+    // São uns 90 dias de conta. Aos poucos, e com a tela parada, ela não trava
+    // a animação de quem acabou de mexer.
+    await quandoParar();
+    final hoje = soDia(DateTime.now());
+    final de = maisDias(hoje, -40), ate = maisDias(hoje, diasNoRetrato + 1);
+    final perto = [
+      for (final e in eventos)
+        if (e.inicio.isBefore(ate) && !e.fim.isBefore(de)) e,
+    ];
+    final dias = <DateTime, List<ItemAgenda>>{};
+    for (var d = de; d.isBefore(ate); d = maisDias(d, 1)) {
+      if (!vale) return;
+      dias[d] = montaDia(d, lembretes, feitos, perto);
+      if (dias.length % 8 == 0) await Future<void>.delayed(Duration.zero);
+    }
     if (!vale) return;
     await Nativo.agenda(
       jsonEncode({
@@ -194,7 +214,7 @@ final retratoProvider = Provider<void>((ref) {
         ...montaRetrato(
           agora: DateTime.now(),
           escolhas: escolhas,
-          dia: (d) => montaDia(d, lembretes, feitos, eventos),
+          dia: (d) => dias[d] ?? montaDia(d, lembretes, feitos, perto),
           atrasados: ref.read(atrasadosProvider),
           notas: notas,
           iconeDaCategoria: (id) =>

@@ -5,12 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'base/pecas/desfoque.dart';
+import 'base/ritmo.dart';
 import 'dados/repositorio.dart';
 import 'funcoes/casa/abertura.dart';
 import 'funcoes/widgets/escolha.dart';
 
 Future<void> _prepara() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  Ritmo.prepara();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await Fotos.prepara();
 }

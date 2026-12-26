@@ -23,7 +23,9 @@ Texto tirado da página Documentação do Figma em 22/12/2026. Se o Figma mudar,
 | Notas | Encontrar uma nota | Tela cheia: filtros, busca e grade de 188 |
 | Nota aberta | Ler e escrever | Com ou sem capa. Sincronia no topo, formatação e Me lembrar no rodapé |
 | Busca | Encontrar nota ou lembrete | Campo ativo, resultados por tipo e teclado. Sem resultados, oferece a criação |
-| Lembrete aberto | Consultar e agir | Somente leitura e ações. Se estiver atrasado, o dia dá lugar a um aviso e Adiar passa a ser Remarcar |
+| Evento do celular | Consultar um compromisso, feriado ou data | Painel alto, somente leitura. No rodapé, Entrar agora quando há link e as opções de criar lembrete ou nota |
+| Escolher no mapa | Marcar um ponto exato | Painel alto. O mapa ocupa quase todo o painel, com o marcador fixo no centro, o endereço embaixo e o botão no rodapé |
+| Lembrete aberto | Consultar e agir | Dados em duas colunas. Somente leitura e ações. Se estiver atrasado, o dia dá lugar a um aviso e Adiar passa a ser Remarcar |
 | Editar lembrete | Mudar os campos | Campos fechados que expandem um por vez |
 | Nova nota | Começar em branco ou por modelo | 10 modelos que abrem uma nota com seções prontas. Lista de compras e Mala de viagem já vêm com itens |
 | Perfil | Ajustes e conta | Topo noir com a pessoa + painel de ajustes. O texto da versão abre Sobre |
@@ -61,6 +63,8 @@ A contagem é a mesma do Início: apenas os lembretes pendentes de hoje.
 - Todo lembrete avisa na hora marcada. Não é uma opção.
 - Avisar antes é um aviso a mais: Não, 10 min, 1 hora, 1 dia ou Personalizado, em minutos, horas ou dias, até 30 dias. O padrão é 10 min. Se esse momento já passou, vale somente o da hora.
 - O aviso antes é uma notificação comum. A tela cheia aparece somente na hora.
+- Cada lembrete define como avisa: Notificação ou Tela cheia. O interruptor do Perfil define o padrão dos novos. Um lembrete que nunca teve essa escolha segue o Perfil.
+- Ao escolher Tela cheia, o app verifica as permissões e solicita as que faltam. Sem elas, a escolha não muda.
 - A hora muda de 5 em 5 min pelas setas. Tocar na hora ou nos minutos permite digitar o número exato. Ao completar a hora, o cursor passa para os minutos.
 
 ## Prioridade do cabeçalho do Início
@@ -76,31 +80,37 @@ Tocar na contagem do cabeçalho expande a agenda já filtrada: Próxima hora, Pr
 
 ## Barra inferior e topo das listas
 
+- A área da barra não rola nem expande o painel. Somente os botões dela respondem ao toque.
 - Atrás da barra inferior há um único blur progressivo: forte na base e zero no topo. Começa 12 acima dos botões. O fundo acompanha, de 90% a 0.
 - Na economia de bateria não há blur, e o fundo vai de 100% a 0.
 - Na agenda, nas notas e no calendário, a lista passa por trás do cabeçalho e desaparece antes de chegar ao topo da busca. O esfumado desce 40 além do cabeçalho e só aparece depois que a pessoa rola.
 
 ## Lembrete em tela cheia
 
-- É opcional e fica em Perfil, Avisos. Exige a permissão de tela cheia do Android.
+- É escolhida em cada lembrete. O padrão, o toque e a vibração ficam em Perfil, Avisos, e continuam visíveis com o interruptor desligado. Exige a permissão de tela cheia do Android.
 - Usa a tela Tocando, na versão Simples. O som se repete por até 1 minuto, no volume do alarme, inclusive com o celular no silencioso. Durante uma ligação, somente vibra. Sem resposta, o som para e o aviso permanece na lista.
 - O sino balança e solta anéis, e o relógio dá uma volta, a cada 2,2 s, até a pessoa responder. Com pouca bateria ou movimento reduzido, a tela fica parada.
 - Com o celular em uso em outro app, o Android mostra somente o aviso no topo.
+- É marcada como despertador no Android, para não atrasar quando o celular fica parado por muito tempo. O ícone de alarme do sistema aparece enquanto há um lembrete assim marcado.
 - Há cinco toques próprios, o alarme do celular e os sons do aparelho. Tocar em um deles reproduz a prévia.
 
 ## Mapa do local
 
 - Aparece no lembrete aberto e no campo Local quando a pessoa escolhe um endereço. Só com o nome escrito, não há mapa.
 - Com um endereço, há três opções: Ao chegar, Ao sair e Não avisar. O padrão é Ao chegar. O aviso de local vale somente no dia do lembrete.
-- Mede 136 de altura, com raio 24, e mostra cerca de 600 m de largura. O lugar fica no centro, com o marcador laranja.
+- Abaixo do campo há duas opções: Local atual e Escolher no mapa. A permissão de localização é solicitada somente ao tocar em uma delas e vale apenas durante o uso.
+- Com a permissão, a busca mostra primeiro os lugares próximos.
+- Em Escolher no mapa, a pessoa arrasta e aproxima o mapa, e o marcador permanece no centro. O endereço aparece ao soltar. Sem endereço, o ponto é salvo do mesmo jeito.
+- No lembrete aberto, mede 136 de altura, com raio 24, e mostra cerca de 600 m de largura. O lugar fica no centro, com o marcador laranja.
 - Tem somente quadras, ruas, áreas verdes, água e os nomes que cabem. Usa as cores do tema, inclusive no noturno.
 - Tocar abre a rota no app de mapas do celular.
 - Os dados são do OpenStreetMap, pelo OpenFreeMap. O crédito no canto é obrigatório.
-- O pedido contém apenas a região, com cerca de 2 km de lado. O endereço exato não é enviado. O mapa fica guardado no celular por 90 dias e abre sem internet.
+- O pedido contém apenas a região, com cerca de 2 km de lado. O endereço exato não é enviado ao serviço do mapa. Para virar texto, o ponto é enviado ao serviço de endereços do Android. O mapa fica guardado no celular por 90 dias e abre sem internet.
 - Sem internet e sem mapa guardado, o espaço mostra o marcador e o aviso.
 
 ## Atualização
 
+- Com o app fechado, uma verificação a cada 12 horas procura versão nova. Quando encontra, envia uma única notificação por versão, que abre Sobre o Deixa. Não há notificação com os avisos desligados.
 - Durante a instalação, uma tela cheia mostra a marca, o título, uma barra sem fim e um cartão no fim da tela.
 - O cartão tem imagem de 72, título de uma linha e texto de duas. Mostra a novidade da versão somente quando ela é relevante. Nos demais casos, mostra uma dica de uso.
 - Ajustes pequenos são resumidos como Melhorias visuais.
@@ -112,7 +122,7 @@ Tocar na contagem do cabeçalho expande a agenda já filtrada: Próxima hora, Pr
 | bg/canvas | #F3F3F1 | #0C0C0C | Fundo geral |
 | bg/atras | #000000 | #000000 | Atrás dos painéis altos |
 | surface/card | #FFFFFF | #141414 | Painel e cartão |
-| surface/noir | #0C0C0C | #050505 | Topo do Início, Calendário e Perfil |
+| surface/noir | #050505 | #050505 | Topo do Início, Calendário e Perfil |
 | surface/container | #E6E6E3 | #1B1B1B | Botão, input, item de grupo |
 | surface/container-high | #D8D8D4 | #292929 | Um nível acima do container |
 | text/primary | #111111 | #F5F5F5 | Título e corpo de nota |
@@ -122,7 +132,7 @@ Tocar na contagem do cabeçalho expande a agenda já filtrada: Próxima hora, Pr
 | feedback/danger-container | #FFC2BF | #6B1914 | Fundo de excluir |
 | feedback/on-danger | #8C201A | #FFA5A0 | Texto e ícone de excluir |
 
-O topo de Início, Calendário, Perfil e das telas no mesmo estilo usa surface/noir. No noturno ele é quase preto, para se separar do painel.
+O topo de Início, Calendário, Perfil e das telas no mesmo estilo usa surface/noir, quase preto e igual nos dois temas. No noturno, isso também separa o topo do painel.
 
 ## Raios, cantos e espaços
 
@@ -156,7 +166,7 @@ Os valores estão em `tokens.json`.
 
 ## Ícones
 
-São 73 duotone, em `docs/icones/`. No Figma, ficam na página Documentação, seção Ícones.
+São 78 duotone, em `docs/icones/`. No app, a escolha do ícone é organizada em 10 categorias, e cada ícone pertence a uma só. No Figma, ficam na página Documentação, seção Ícones.
 
 **Camadas**
 
@@ -184,7 +194,7 @@ São 73 duotone, em `docs/icones/`. No Figma, ficam na página Documentação, s
 - A entrada e o movimento duram 1,4 s no total. Tocar em uma opção repete apenas o movimento, em 1 s.
 - Camadas transparentes vizinhas se movem juntas, para que não haja sobreposição visível.
 - Na economia de bateria ou com "reduzir movimento", o ícone aparece estático.
-- A landing usa os mesmos movimentos. Após uma alteração, execute `landing/fonte/duotone.py`.
+- O site usa os mesmos movimentos. Após uma alteração, execute `site/fonte/duotone.py`.
 
 **Como criar um novo**
 
@@ -306,6 +316,12 @@ O texto reconhecido aparece como sugestão no botão, com o dia em azul e a hora
 
 - Consultar e editar são telas separadas. No calendário, os dias passados ficam esmaecidos.
 - Excluir usa as cores de feedback/danger e é sempre a última opção. O painel alto fica sobre preto (bg/atras), com a tela anterior 12 acima, reduzida a 90%, com sua cor ou foto.
+- O lembrete aberto mostra os dados em duas colunas, sempre lado a lado, com o valor em cima e o nome embaixo. A ordem segue a importância: Horário e Data, tipo de alerta e aviso antes, anotação, local, Repetição e Categoria.
+- O texto de um dado ocupa uma única linha, sem quebra. Quando não cabe, desliza na horizontal a 22 por segundo, até três vezes, com pausa de 1,6 s em cada ponta. Com Reduzir movimento ligado, termina em reticências.
+- Datas nos dados são abreviadas: "Sáb, 26 dez". Quando o ano é diferente do atual, usam o formato "04/01/2027".
+- Quando o local é um aplicativo, como Discord ou Google Meet, ele não é tratado como endereço: usa o ícone do aplicativo instalado ou o duotone de computador, aparece por último e não tem Ver rota. O cabeçalho do Início segue a mesma regra e não exibe botão.
+- A anotação é um texto livre do próprio lembrete. Tem seção própria, sem cortes, e os endereços de internet abrem com um toque.
+- No campo Nota, é possível criar uma nota simples, com título e texto. Ela fica conectada ao lembrete e aparece em Notas.
 - Dados e vínculos usam duotone em um quadro sem fundo, com borda de 1 em border/subtle. Os campos de edição usam Lucide.
 - As cores têm significado: azul para dia, laranja para hora e amarelo para aviso. A regra vale para o texto reconhecido, o relógio e o sino. O destaque avança 4 de cada lado da palavra, e o espaço vizinho cresce junto para que ela não encoste na outra.
 
@@ -322,7 +338,7 @@ O texto reconhecido aparece como sugestão no botão, com o dia em azul e a hora
 
 ### Calendário
 
-- O calendário do celular é acessado somente para leitura. Os feriados do Brasil são fornecidos pelo app, ficam ativos por padrão e têm ícones próprios.
+- O calendário do celular é acessado somente para leitura. O evento aberto omite o que estiver vazio e segue esta ordem: início e término, cada um com o próprio ícone, local físico com Ver rota, anfitrião, pessoas, descrição, alerta e repetição, calendário e aplicativo da reunião e, por último, o e-mail que recebeu o evento. Em eventos de mais de um dia, o início e o término mostram a data em cima e a hora embaixo. Os feriados do Brasil são fornecidos pelo app, ficam ativos por padrão e têm ícones próprios.
 - São lidos apenas o mês atual, os dois seguintes e o anterior. A partir do dia 25, o anterior deixa de ser lido. Os demais meses são carregados quando a pessoa os abre no calendário. A busca considera somente os meses carregados.
 - O ícone de cada evento do celular é definido por palavras do título. Sem correspondência, usa-se o ícone de agenda.
 - Adicionar foto exibe a câmera e as 6 fotos mais recentes em uma lista horizontal. O acesso às fotos é solicitado ao abrir o painel. Sem acesso, um botão permite concedê-lo, e a galeria do sistema continua disponível.
@@ -486,6 +502,7 @@ A direção indica a posição da tela na navegação. A tela sai sempre pelo me
 | Painéis sem oscilação | Ultrapassar a posição final deixaria um espaço vazio na base da tela. |
 | Tela em repouso | Não há animação em repetição. O padrão de fundo é uma imagem fixa. |
 | Reduzir movimento | Com o ajuste do celular ligado, os movimentos são substituídos por um fade de 0,2 s. |
+| Quadros atrasados | Quando um quadro demora mais de 34 ms, a animação avança só 17 ms, por até três quadros seguidos. Trabalho pesado em segundo plano espera a animação terminar. |
 | Abrir | Exibe imediatamente o conteúdo salvo no celular. A sincronização ocorre em seguida, sem tela de espera. |
 | Salvar | Grava no celular meio segundo após a última tecla. O envio ao Drive é feito em lote. |
 | Avisos de hora | São agendados no sistema. Tocam com o app fechado e sem internet. |

@@ -17,6 +17,7 @@ const pistasDeIcone = <String, List<String>>{
   'pipa': [r'pipa$', 'dia das criancas'],
   'vela': [r'velas?\b(?! d[oae] (carro|moto))', 'finados', 'cemiterio'],
   'brasil': ['tiradentes', 'independencia do brasil', 'desfile de 7'],
+  'alarme': ['alarme', 'despertador'],
   'aniversario': [r'aniversari', 'parabens', r'bolo$', 'festa'],
   'remedio': [
     'remedi',

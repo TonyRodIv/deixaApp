@@ -3,7 +3,7 @@
 //   dart run tool/versao.dart           mostra a versão atual
 //   dart run tool/versao.dart teste     próxima versão de teste
 //   dart run tool/versao.dart publica   próxima versão estável
-//   dart run tool/versao.dart meio      pula pro próximo do meio, só a pedido
+//   dart run tool/versao.dart meio      pula pro próximo do meio, em entrega muito grande
 //   dart run tool/versao.dart grande    abre os testes da próxima versão grande
 //
 // O pubspec é a única fonte. O teste mora dentro do número de build, porque
@@ -45,7 +45,7 @@ class Versao {
 
   Versao get _seguinte => direita < _maiorDaDireita
       ? Versao(grande, meio, direita + 1)
-      : Versao(grande, meio + 1, 1);
+      : Versao(grande, meio + 1, 0);
 
   Versao proximoTeste() {
     if (teste case final t?) return Versao(grande, meio, direita, t + 1);
@@ -55,7 +55,7 @@ class Versao {
 
   Versao publica() => teste == null ? _seguinte : Versao(grande, meio, direita);
 
-  Versao proximaDoMeio() => Versao(grande, meio + 1, 1);
+  Versao proximaDoMeio() => Versao(grande, meio + 1, 0);
 
   Versao proximaGrande() => Versao(grande + 1, 0, 0, _primeiroTeste);
 }

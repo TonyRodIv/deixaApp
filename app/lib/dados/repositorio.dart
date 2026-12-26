@@ -539,6 +539,10 @@ class Repositorio {
   }
 }
 
+/// Se o lembrete abre em tela cheia. Sem escolha, vale a do Perfil.
+bool resolveCheia(String modo, bool padrao) =>
+    modo.isEmpty ? padrao : modo == 'cheia';
+
 extension LembreteUtil on Lembrete {
   Duotone get desenho =>
       Duotone.values.asNameMap()[icone] ?? iconePeloTexto(titulo);

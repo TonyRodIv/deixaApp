@@ -1,4 +1,5 @@
 import '../../base/frase/datas.dart';
+import '../../dados/chamada.dart';
 import '../../dados/repositorio.dart';
 
 enum TipoCaso { livre, tudoFeito, urgentes, local, reuniao, atrasado, resumo }
@@ -11,7 +12,10 @@ class CasoInicio {
   final int total;
   final int feitos;
 
-  bool get temBotao => tipo != TipoCaso.resumo;
+  /// Pra um app não existe rota, e a pessoa pode nem ter ele no celular.
+  bool get temBotao =>
+      tipo != TipoCaso.resumo &&
+      !(tipo == TipoCaso.local && appDoLembrete(item!.lembrete!) != null);
 }
 
 CasoInicio casoDoInicio({

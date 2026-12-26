@@ -73,6 +73,10 @@
             android:name=".TocaSom"
             android:exported="false"
             android:foregroundServiceType="systemExempted" />
+        <service
+            android:name=".VersaoNova"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <receiver
             android:name=".Receptor"
             android:exported="false" />
@@ -273,5 +277,17 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- Só pra mostrar o ícone do app da reunião. A lista é a de chamada.dart. -->
+        <package android:name="com.Slack"/>
+        <package android:name="com.cisco.webex.meetings"/>
+        <package android:name="com.discord"/>
+        <package android:name="com.google.android.apps.meetings"/>
+        <package android:name="com.google.android.apps.tachyon"/>
+        <package android:name="com.google.android.youtube"/>
+        <package android:name="com.microsoft.teams"/>
+        <package android:name="com.whatsapp"/>
+        <package android:name="com.whatsapp.w4b"/>
+        <package android:name="org.telegram.messenger"/>
+        <package android:name="us.zoom.videomeetings"/>
     </queries>
 </manifest>

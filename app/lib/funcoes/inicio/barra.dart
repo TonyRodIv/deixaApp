@@ -28,20 +28,24 @@ class BarraInferior extends ConsumerWidget {
     final c = context.cores;
     final base = MediaQuery.viewPaddingOf(context).bottom;
 
-    return Stack(
-      children: [
-        // O fim da lista desfoca antes de chegar nos botões. O toque passa:
-        // embaixo dele ainda tem coisa pra tocar.
-        Positioned.fill(
-          child: IgnorePointer(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: () {},
+      onVerticalDragUpdate: (_) {},
+      child: Stack(
+        children: [
+          // O fim da lista desfoca antes de chegar nos botões. A barra inteira
+          // segura o dedo: errar um botão não toca nem arrasta o painel de trás.
+          Positioned.fill(
             child: RepaintBoundary(child: Desfoque(cor: c.surfaceCard)),
           ),
-        ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(24, 12, 24, base + 12),
-          child: const BarraLigada(),
-        ),
-      ],
+          Padding(
+            padding: EdgeInsets.fromLTRB(24, 12, 24, base + 12),
+            child: const BarraLigada(),
+          ),
+        ],
+      ),
     );
   }
 }

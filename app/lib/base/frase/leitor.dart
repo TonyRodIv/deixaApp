@@ -102,7 +102,7 @@ final _cache = <String, RegExp>{};
 RegExp _re(String x) => _cache[x] ??= RegExp('$_antes$x$_depois');
 
 /// Entende dia, hora e repetição numa frase em português.
-/// Portado de `landing/fonte/entende.js`. As respostas têm que ser iguais.
+/// Portado de `site/fonte/entende.js`. As respostas têm que ser iguais.
 Leitura leFrase(String txt, [DateTime? momento]) {
   final agora = momento ?? DateTime.now();
   final hoje = soDia(agora);

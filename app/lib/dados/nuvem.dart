@@ -55,7 +55,8 @@ abstract final class Pacote {
   static Uint8List lembrete(Lembrete l) => _fecha(l.toJson());
 
   static Nota abreNota(Uint8List b) => Nota.fromJson(_abre(b));
-  static Lembrete abreLembrete(Uint8List b) => Lembrete.fromJson(_abre(b));
+  static Lembrete abreLembrete(Uint8List b) =>
+      Lembrete.fromJson({...lembreteDeAntes, ..._abre(b)});
 
   static const _versao = 1;
   static Uint8List _fecha(Map<String, dynamic> m) =>

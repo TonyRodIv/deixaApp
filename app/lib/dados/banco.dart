@@ -36,6 +36,12 @@ class Lembretes extends Table {
 
   /// `chegar`, `sair` ou `nao`. Só vale com endereço.
   TextColumn get avisaLocal => text().withDefault(const Constant('chegar'))();
+
+  /// Texto livre do lembrete, sem criar uma nota.
+  TextColumn get anotacao => text().withDefault(const Constant(''))();
+
+  /// `cheia` ou `aviso`. Vazio segue o Perfil.
+  TextColumn get modoAviso => text().withDefault(const Constant(''))();
   TextColumn get notaId => text().nullable()();
 
   /// Nome do duotone que a pessoa escolheu. Vazio segue o texto do título.
@@ -101,7 +107,7 @@ class Banco extends _$Banco {
   Banco([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'deixa'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -113,6 +119,10 @@ class Banco extends _$Banco {
     onUpgrade: (m, de, _) async {
       if (de < 2) await m.addColumn(notas, notas.tema);
       if (de < 3) await m.addColumn(lembretes, lembretes.avisaLocal);
+      if (de < 4) {
+        await m.addColumn(lembretes, lembretes.anotacao);
+        await m.addColumn(lembretes, lembretes.modoAviso);
+      }
     },
   );
 
@@ -145,3 +155,11 @@ class Banco extends _$Banco {
     await _semeia();
   });
 }
+
+/// O que os lembretes ganharam depois da primeira versão. Cópia e arquivo
+/// antigos não têm.
+const lembreteDeAntes = {
+  'avisaLocal': 'chegar',
+  'anotacao': '',
+  'modoAviso': '',
+};

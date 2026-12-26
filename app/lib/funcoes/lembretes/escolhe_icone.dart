@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../base/icones/categorias_icone.dart';
 import '../../base/icones/icone_do_texto.dart';
 import '../../base/icones/icone_vivo.dart';
 import '../../base/icones/icone_duotone.dart';
@@ -85,6 +86,7 @@ Future<String?> _escolhe(BuildContext context, String atual, String titulo) =>
       );
     });
 
+/// Todos os ícones, separados por assunto.
 class GradeDeIcones extends StatelessWidget {
   const GradeDeIcones({
     super.key,
@@ -98,38 +100,61 @@ class GradeDeIcones extends StatelessWidget {
   /// Falso dentro de uma tela que já rola.
   final bool solta;
 
+  static const _grade = SliverGridDelegateWithMaxCrossAxisExtent(
+    maxCrossAxisExtent: 62,
+    mainAxisExtent: 54,
+    mainAxisSpacing: 6,
+    crossAxisSpacing: 6,
+  );
+
   @override
-  Widget build(BuildContext context) {
-    final c = context.cores;
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: solta ? null : const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.zero,
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 62,
-        mainAxisExtent: 54,
-        mainAxisSpacing: 6,
-        crossAxisSpacing: 6,
-      ),
-      itemCount: Duotone.values.length,
-      itemBuilder: (context, n) {
-        final i = Duotone.values[n];
-        final ativo = i.name == atual;
-        return Toque(
-          aoTocar: () => aoEscolher(i),
-          rotulo: nomeDoIcone(i),
-          escolhido: ativo,
-          child: FormaViva(
-            alinha: Alignment.center,
-            cor: ativo ? c.surfaceContainerHigh : c.surfaceContainer,
-            cantos: Quatro.todos(ativo ? Raios.lg : Raios.md),
-            borda: ativo
-                ? BorderSide(color: c.accentPrimary, width: 2)
-                : BorderSide.none,
-            child: IconeDuotone(i, tamanho: 26),
+  Widget build(BuildContext context) => CustomScrollView(
+    shrinkWrap: true,
+    physics: solta ? null : const NeverScrollableScrollPhysics(),
+    slivers: [
+      for (final g in CategoriaDeIcone.values) ...[
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: g == CategoriaDeIcone.values.first ? 4 : 20,
+              bottom: 8,
+            ),
+            child: Semantics(
+              header: true,
+              child: Text(
+                g.nome,
+                style: Textos.apoioTexto.copyWith(
+                  color: context.cores.textSecondary,
+                ),
+              ),
+            ),
           ),
-        );
-      },
+        ),
+        SliverGrid.builder(
+          gridDelegate: _grade,
+          itemCount: g.icones.length,
+          itemBuilder: (context, n) => _icone(context, g.icones[n]),
+        ),
+      ],
+    ],
+  );
+
+  Widget _icone(BuildContext context, Duotone i) {
+    final c = context.cores;
+    final ativo = i.name == atual;
+    return Toque(
+      aoTocar: () => aoEscolher(i),
+      rotulo: nomeDoIcone(i),
+      escolhido: ativo,
+      child: FormaViva(
+        alinha: Alignment.center,
+        cor: ativo ? c.surfaceContainerHigh : c.surfaceContainer,
+        cantos: Quatro.todos(ativo ? Raios.lg : Raios.md),
+        borda: ativo
+            ? BorderSide(color: c.accentPrimary, width: 2)
+            : BorderSide.none,
+        child: IconeDuotone(i, tamanho: 26),
+      ),
     );
   }
 }

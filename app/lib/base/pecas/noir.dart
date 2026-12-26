@@ -178,7 +178,7 @@ class PilulaHora extends StatelessWidget {
 }
 
 /// Um texto sai e só então o outro entra, com um deslize curto. Sem [sentido]
-/// é de baixo pra cima, igual à landing. Com ele, vai pro lado: 1 é pra frente
+/// é de baixo pra cima, igual ao site. Com ele, vai pro lado: 1 é pra frente
 /// no tempo e -1 é pra trás.
 class TextoQueTroca extends StatelessWidget {
   const TextoQueTroca(
@@ -327,7 +327,10 @@ class _RenderAteQuanto extends RenderProxyBox {
     var fixo = 0.0;
     for (var f = linha.firstChild; f != null; f = linha.childAfter(f)) {
       final cede = ((f.parentData! as FlexParentData).flex ?? 0) > 0;
-      final quer = f.getMaxIntrinsicWidth(double.infinity);
+      var quer = f.getMaxIntrinsicWidth(double.infinity);
+      // Um texto longo que vira curto encolhe aos poucos. Até lá, o que ele
+      // ocupa é mais do que o texto novo pede.
+      if (!cede) quer = max(quer, f.getDryLayout(const BoxConstraints()).width);
       fixo += cede ? min(quer, 120) : quer;
     }
     linha.layout(

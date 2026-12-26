@@ -8,7 +8,7 @@ Arquivo: https://www.figma.com/design/AVTbKhJ9t1yhI76qpQXOwR/NoteApp
 | --- | --- |
 | App | `0:1` |
 | Fluxo | `292:7202` |
-| Landing | `314:7204` |
+| Site | `314:7204` |
 | Documentação | `27:555` |
 | Material 3 · Backup (não usar) | `280:7202` |
 
@@ -95,6 +95,7 @@ Seção `269:6473`.
 | Lembrete com foto · Criar | `262:6294` | `262:7238` |
 | Editar lembrete | `222:1743` | `222:781` |
 | Lembrete com foto · Editar | `262:6205` | `262:7149` |
+| Escolher no mapa | `526:15432` | `526:15973` |
 
 ### 6 · Lembrete aberto
 
@@ -107,6 +108,7 @@ Seção `269:6469`.
 | Lembrete atrasado | `239:3590` | `239:4543` |
 | Lembrete tocando · Completo | `333:7405` | `333:7526` |
 | Lembrete tocando · Simples | `337:7340` | `334:7413` |
+| Evento do celular | `526:15121` | `526:15666` |
 
 ### 7 · Lista de notas
 
