@@ -88,6 +88,32 @@ Usar **só** `https://www.googleapis.com/auth/drive.appdata`.
 2. iOS: cliente OAuth iOS + URL scheme no `Info.plist` quando for lançar
    para iPhone.
 
+## Sincronização: fica pra 2.1.1
+
+Decidido pelo Tony em 26/12/2026:
+
+- A mesma nota mudou em dois aparelhos: ficam guardadas as duas versões, até
+  ele escolher.
+- Ao abrir a nota, ela avisa que há um conflito, mostra o que mudou de uma
+  versão pra outra e sugere ficar com a mais nova. Ele escolhe qual fica.
+- No Perfil, um cartão avisa que há conflito pra resolver, e ele acende o
+  pontinho da foto do Perfil (`temNovidadeProvider`).
+
+Proposta, ainda sem o sim dele:
+
+- Quando: baixa ao abrir o app e sobe alguns segundos depois de editar. Na
+  economia de bateria, só ao abrir, ao sair e em Sincronizar agora. É o que já
+  está em `docs/design.md`.
+- Lembrete mudado nos dois: vale o mais novo. Concluídos: junta os dois.
+- Apagada em um e editada no outro: fica a editada.
+- Guardar, por arquivo, como ele estava na última sincronização. É assim que se
+  sabe quem mudou e o que foi apagado.
+- Um arquivo de marca na pasta do Drive. Se ele sumiu ou é outro, a pasta foi
+  limpa: juntar tudo de novo, nunca apagar o que está no celular.
+- Com a nota aberta, não trocar o texto por baixo: a tela gravaria por cima.
+- Importar substituindo passa a apagar no Drive também. A pergunta precisa
+  dizer isso.
+
 ## Aviso do Play Protect (instalar/atualizar APK fora da Play)
 
 Assinar o APK **não** remove o aviso. O que remove é registrar o app:
