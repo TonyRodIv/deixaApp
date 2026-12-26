@@ -14,14 +14,22 @@
 | `app/lib/funcoes/perfil/conta.dart` | `entraComGoogle` chama `Drive.entra()` de verdade (antes era aviso) |
 | `app/pubspec.yaml` | `google_sign_in: ^7.2.0`, `http: ^1.7.0` |
 
-- `Drive.entra()` abre o seletor de conta e pede a permissão.
-- `Drive.volta()` reconecta sem abrir tela (chamar na abertura do app).
+- `Drive.entra()` abre o seletor de conta e pede a permissão. Também serve pra
+  trocar de conta: desistindo no meio, a de antes continua.
+- `voltaConta()` lembra da conta na abertura, sem tela e sem internet. Nos
+  ajustes fica só o e-mail (chave `google`). Não usar
+  `attemptLightweightAuthentication`: no Android ele abre a janela de escolher
+  conta pra quem nunca entrou.
 - `Drive.sai()` desconecta. Quem entrar/sair deve invalidar `nuvemProvider`.
-- `DriveNuvem` implementa `lista/baixa/envia/apaga` da interface `Nuvem`
-  usando a REST do Drive v3 com `spaces=appDataFolder`. Nomes seguem o
-  `Pacote` (`notas/<id>.json`, `lembretes/<id>.json`, `fotos/<nome>`),
-  guardados com o nome inteiro, sem pastas de verdade.
-- Token vencido (401) é renovado e a chamada repetida uma vez.
+- `DriveNuvem` implementa a interface `Nuvem` usando a REST do Drive v3 com
+  `spaces=appDataFolder`. Nomes seguem o `Pacote` (`notas/<id>.json`,
+  `lembretes/<id>.json`, `fotos/<nome>`), guardados com o nome inteiro, sem
+  pastas de verdade. `apagaTudo()` limpa só o que o Deixa guardou.
+- Token vencido (401) é tirado da memória do Google, renovado, e a chamada é
+  repetida uma vez. Google ocupado: tenta de novo, com espera. O resto vira
+  `FalhaNoDrive`, com o motivo.
+- A tela Sincronização mostra o e-mail e deixa trocar, sair, apagar do Drive e
+  apagar do Drive e do celular. Apagar do Drive também desconecta.
 
 ## A regra do escopo (o ponto principal)
 
@@ -42,14 +50,24 @@ Usar **só** `https://www.googleapis.com/auth/drive.appdata`.
 1. [Google Cloud Console](https://console.cloud.google.com) → projeto
    novo de produção (separado de qualquer projeto de teste).
 2. **APIs e serviços → Biblioteca** → ativar **Google Drive API**.
-3. **Credenciais → Criar credenciais → ID do cliente OAuth**:
-   - Tipo **Android**: package `app.noteapp.deixa` + SHA-1 da chave de
-     assinatura (debug e release; `keytool -list -v -keystore ...`).
-   - Tipo **Web**: guardar o ID e colar em `Drive.clienteWeb`
-     (`app/lib/dados/drive.dart`). Não é segredo, pode ir no código.
+3. **Google Auth Platform → Clients → Create client**, três vezes, no mesmo
+   projeto. O pacote dos dois Android é `app.noteapp.deixa`:
+   - **Android**, chave definitiva, SHA-1
+     `7F:22:79:9A:E6:93:6D:10:49:36:BB:65:E1:AA:CD:75:A0:05:CB:9F`
+   - **Android**, chave antiga, SHA-1
+     `8B:3D:D5:06:85:AD:37:87:FF:02:54:3E:7E:40:18:4E:8D:5B:87:09`. É a mesma
+     de debug do computador do Tony, então vale pro `flutter run` e pro
+     Android 8 ou anterior.
+   - **Web**: sem origem nem redirecionamento. Colar o ID em
+     `Drive.clienteWeb` (`app/lib/dados/drive.dart`). O ID não é segredo; a
+     chave secreta que aparece junto não é usada e não vai pro código.
+   - Se um dia for pra Play Store, falta mais um Android, com o SHA-1 que a
+     loja usa pra assinar.
 4. **Google Auth Platform → Branding**: nome "Deixa", logo, e-mail de
    suporte, página inicial e **política de privacidade no mesmo domínio**
-   da página inicial (a landing serve; criar a página de privacidade).
+   da página inicial (a landing serve; criar a página de privacidade). Só é
+   obrigatório pra publicar com marca verificada. O Google pede domínio
+   próprio e não diz se aceita `vercel.app`: conferir antes.
 5. Verificar a propriedade do domínio no
    [Google Search Console](https://search.google.com/search-console)
    com a mesma conta dona/editora do projeto; cadastrar os domínios
@@ -63,14 +81,11 @@ Usar **só** `https://www.googleapis.com/auth/drive.appdata`.
 
 ## O que falta no app (próximos passos)
 
-1. Chamar `Drive.volta()` na abertura e invalidar `nuvemProvider`.
-2. Sincronização em si: decidir quem sobe/baixa e quando, e o que fazer
+1. Sincronização em si: decidir quem sobe/baixa e quando, e o que fazer
    quando a mesma nota muda em dois aparelhos (a interface `Nuvem` já
    entrega `mudouEm` para comparar). Ainda não existe quem mande/busque
    sozinho — de propósito, até essa decisão.
-3. Tela de conta mostrar e-mail conectado e botão de sair
-   (`Drive.email`, `Drive.sai()`).
-4. iOS: cliente OAuth iOS + URL scheme no `Info.plist` quando for lançar
+2. iOS: cliente OAuth iOS + URL scheme no `Info.plist` quando for lançar
    para iPhone.
 
 ## Aviso do Play Protect (instalar/atualizar APK fora da Play)

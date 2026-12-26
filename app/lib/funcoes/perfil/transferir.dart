@@ -35,6 +35,7 @@ class _ImportarState extends ConsumerState<_Importar> {
   late int _origem = widget.copia ? 2 : 0;
   bool _fotos = true;
   bool _lendo = false;
+  bool _substitui = false;
 
   Future<void> _escolhe() async {
     final l = await Nativo.escolheArquivos(
@@ -50,19 +51,45 @@ class _ImportarState extends ConsumerState<_Importar> {
       if (t.vazio) {
         fala = 'Não achei nada pra importar. Confira de onde veio o arquivo.';
       } else {
-        final (n, m) = await guardaTrazido(
-          ref.read(repoProvider),
-          t,
-          fotos: _fotos,
-          minhas: ref.read(notasProvider).value ?? const [],
-          meus: ref.read(lembretesProvider).value ?? const [],
+        final minhas = await ref.read(notasProvider.future);
+        final meus = await ref.read(lembretesProvider.future);
+        // Só sai o que tem do mesmo tipo no arquivo.
+        final saem = contagem(
+          t.notas.isEmpty ? 0 : minhas.length,
+          t.lembretes.isEmpty ? 0 : meus.length,
         );
+        final troca = _substitui && saem != contagem(0, 0);
+        if (!mounted) return;
+        if (troca &&
+            !await confirma(
+              context,
+              titulo: 'Substituir o que você tem?',
+              texto:
+                  'Vai ser apagado do celular: $saem. No lugar entra: '
+                  '${contagem(t.notas.length, t.lembretes.length)}. Não dá '
+                  'pra desfazer.',
+              sim: 'Substituir',
+            )) {
+          if (mounted) setState(() => _lendo = false);
+          return;
+        }
+        if (!mounted) return;
+        final repo = ref.read(repoProvider);
+        final (n, m) = troca
+            ? await substituiPeloTrazido(repo, t, fotos: _fotos)
+            : await guardaTrazido(
+                repo,
+                t,
+                fotos: _fotos,
+                minhas: minhas,
+                meus: meus,
+              );
         fala = n + m == 0 ? 'Você já tinha tudo que está nesse arquivo' : '';
         if (n + m > 0) {
           if (!mounted) return;
           Vibra.sucesso();
           setState(() => _lendo = false);
-          return _chegou(n, m);
+          return _chegou(n, m, troca);
         }
       }
     } on Exception {
@@ -74,7 +101,7 @@ class _ImportarState extends ConsumerState<_Importar> {
   }
 
   /// Conta o que chegou, fecha tudo e mostra as notas entrando na lista.
-  Future<void> _chegou(int notas, int lembretes) async {
+  Future<void> _chegou(int notas, int lembretes, bool trocou) async {
     final caixa = ProviderScope.containerOf(context, listen: false);
     final navegador = Navigator.of(context);
     await avisaPronto(
@@ -84,7 +111,9 @@ class _ImportarState extends ConsumerState<_Importar> {
           : lembretes == 0
           ? 'Notas importadas'
           : 'Tudo importado',
-      texto: 'Mais ${contagem(notas, lembretes)} no app.',
+      texto: trocou
+          ? '${contagem(notas, lembretes)} no lugar do que você tinha.'
+          : 'Mais ${contagem(notas, lembretes)} no app.',
       ok: widget.copia
           ? 'Continuar'
           : notas > 0
@@ -114,7 +143,9 @@ class _ImportarState extends ConsumerState<_Importar> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'Nada do que você já tem é apagado',
+          _substitui
+              ? 'O que você já tem é apagado'
+              : 'Nada do que você já tem é apagado',
           textAlign: TextAlign.center,
           style: Textos.apoioTexto.copyWith(color: context.cores.textSecondary),
         ),
@@ -168,6 +199,32 @@ class _ImportarState extends ConsumerState<_Importar> {
           ),
         ),
       ]),
+      // No primeiro uso ainda não tem nada pra trocar.
+      if (!widget.copia) ...[
+        const SizedBox(height: 16),
+        Secao(
+          'E o que você já tem',
+          child: ListaOpcoes<bool>(
+            grupo: true,
+            opcoes: const [
+              Opcao(
+                false,
+                'Juntar',
+                apoio: 'Entra só o que falta',
+                icone: LucideIcons.combine,
+              ),
+              Opcao(
+                true,
+                'Substituir',
+                apoio: 'Sai o que está no celular e entra o do arquivo',
+                icone: LucideIcons.replace,
+              ),
+            ],
+            atual: _substitui,
+            aoEscolher: (v) => setState(() => _substitui = v),
+          ),
+        ),
+      ],
     ],
   );
 }
