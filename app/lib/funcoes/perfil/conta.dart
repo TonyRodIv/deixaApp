@@ -10,7 +10,9 @@ import '../../base/pecas/imagem.dart';
 import '../../base/pecas/linhas.dart';
 import '../../base/pecas/painel.dart';
 import '../../base/rota.dart';
+import '../../dados/drive.dart';
 import '../../dados/exemplo.dart';
+import '../../dados/nuvem.dart';
 import '../../dados/repositorio.dart';
 import '../inicio/estado.dart';
 import 'transferir.dart';
@@ -18,11 +20,23 @@ import 'transferir.dart';
 Future<void> abreConta(BuildContext context) =>
     abre(context, Chegada.painelAlto, (_) => const _Conta());
 
-/// Falta o cadastro do app no Google. Até lá, conta a verdade.
-void entraComGoogle(BuildContext context) => Aviso.mostra(
-  context,
-  'Ainda não dá pra entrar com o Google. Por enquanto, tudo fica neste aparelho.',
-);
+/// Entra com o Google e liga a pasta privada do Drive (drive.appdata).
+/// Falta só o cadastro do app no Google Cloud: docs/drive.md.
+Future<void> entraComGoogle(BuildContext context) async {
+  try {
+    final conta = await Drive.entra();
+    if (conta == null || !context.mounted) return;
+    ProviderScope.containerOf(context, listen: false)
+        .invalidate(nuvemProvider);
+    Aviso.mostra(context, 'Conectado como ${conta.email}.');
+  } catch (_) {
+    if (!context.mounted) return;
+    Aviso.mostra(
+      context,
+      'Não deu pra entrar com o Google agora. Tenta de novo daqui a pouco.',
+    );
+  }
+}
 
 /// "25 notas e 7 lembretes"
 String contagem(int notas, int lembretes) => notas + lembretes == 0

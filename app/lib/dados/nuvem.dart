@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'banco.dart';
+import 'drive.dart';
 
 /// Um arquivo lá na nuvem. [mudouEm] é o que diz quem é mais novo.
 typedef ArquivoNaNuvem = ({String nome, DateTime mudouEm});
@@ -37,7 +38,11 @@ class SemNuvem implements Nuvem {
   Future<void> apaga(String nome) async {}
 }
 
-final nuvemProvider = Provider<Nuvem>((_) => const SemNuvem());
+/// Com conta do Google conectada, o Drive; sem conta, só o aparelho.
+/// Quem entra/sai invalida este provider (ver perfil/conta.dart).
+final nuvemProvider = Provider<Nuvem>(
+  (_) => Drive.conectado ? DriveNuvem() : const SemNuvem(),
+);
 
 /// Vai um JSON pequeno por nota e por lembrete. O arquivo do banco nunca sobe,
 /// e as fotos vão separadas, em `fotos/`.
