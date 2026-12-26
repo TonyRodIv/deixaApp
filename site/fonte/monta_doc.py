@@ -112,7 +112,7 @@ MODELO={}
 for b in re.split(r'^=== ',open('doc_pecas.html').read(),flags=re.M)[1:]:
     c,_,h=b.partition('\n');n,_,r=c.partition('|');MODELO[n.strip()]=(r.strip(),h.strip())
 def exemplar(n,modo='claro'):
-    foto,nome=('../img/avatar.webp','Gabriel') if modo=='claro' else('../img/avatar-escuro.webp','Antony')
+    foto,nome=('../img/avatar.webp','Gabriel') if modo=='claro' else('../img/avatar-escuro.webp','Alice')
     h=MODELO[n][1].replace('{eu}',eu(foto,nome)).replace('{foto}',foto).replace('{nome}',nome).replace('{pin}',PIN).replace('{d:praia}',CLIMA)
     h=h.replace('{campos}',campos())
     return re.sub(r'\{([idp]):([\w-]+)\}',lambda m:{'i':svg,'d':d,'p':cheio}[m[1]](m[2]),h)

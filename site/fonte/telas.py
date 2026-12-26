@@ -53,8 +53,13 @@ def escurece(n,D,k,p=''):
     for i,c in enumerate(n.get('h',[])):escurece(c,D,k,f'{p}.{i}')
 def quem(n):
     if n['t']=='TE':
-        for q in n['s']:q[0]=q[0].replace('Gabriel','Antony').replace('gabriel@','antony@')
-    for c in n.get('h',[]):quem(c)
+        for q in n['s']:q[0]=q[0].replace('Gabriel','Alice').replace('gabriel@','alice@')
+    for c in n.get('h',[]):
+        quem(c)
+        # Alice é mais curto que Gabriel: a pílula do nome encolhe junto
+        if n.get('n','').startswith('Pílula') and c['t']=='TE' and c['s'][0][0]=='Alice':
+            d=round(31*c['s'][0][1]/28,1)
+            for x in(n,c):x['b'][2]=round(x['b'][2]-d,1)
 for k in list(Tl):
     if ES.get(k) or 'Gabriel' in json.dumps(Tl[k][0]):
         v,P=Tl[k];v=copy.deepcopy(v);escurece(v,ES.get(k,{}),k);quem(v);Tl['e_'+k]=(v,list(P))

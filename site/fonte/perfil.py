@@ -14,7 +14,9 @@ ONDE=[('inicio',(C,E),[(552,534,120),(1104,2628,144)]),('frase',(C,E),[(960,24,2
 def aplica():
     for fim,t in(C,E):
         r=redonda(f'perfil/{t}.webp',480);s=f'{IMG}avatar{fim}.webp'
-        if ImageChops.difference(r.convert('RGBa'),Image.open(s).convert('RGBA').resize((480,480)).convert('RGBa')).getbbox():r.save(s,quality=88,method=6)
+        # compara no meio da foto e ignora a diferença pequena da compressão
+        meio=lambda a:a.convert('RGB').resize((480,480)).crop((80,80,400,400)).resize((24,24),Image.BOX)
+        if sum(ImageStat.Stat(ImageChops.difference(meio(r),meio(Image.open(s).convert('RGBA')))).mean)>6:r.save(s,quality=88,method=6);print('trocou em',s)
     for n,temas,lugares in ONDE:
         for fim,t in temas:
             s=f'{IMG}{n}{fim}.webp';i=Image.open(s).convert('RGBA');mudou=False

@@ -15,7 +15,7 @@ App de notas e lembretes pra Android, em português. Você escreve como fala e o
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/app-noturno.webp">
-  <img src="docs/imagens/app-claro.webp" alt="Quatro telas do app: lista de notas, nota com foto de capa, detalhe de um lembrete e calendário do mês">
+  <img src="docs/imagens/app-claro.webp" alt="Quatro telas do app em celulares: tela inicial com a frase do dia, lista de notas, nota com foto de capa e detalhe de um lembrete">
 </picture>
 
 - **Lembretes em uma frase.** "Ligar pra Ana amanhã às 9h" já vira um lembrete. O dia aparece em azul e a hora em laranja.

@@ -27,7 +27,7 @@ Se editar o `index.html` direto, a próxima geração apaga a mudança. Escolha 
 
 A mesma foto aparece em vários mockups, e em alguns ela já está impressa na imagem. Pra trocar em todos:
 
-1. Substitua `perfil/claro.webp` (Gabriel) e `perfil/escuro.webp` (Antony). Qualquer tamanho serve, com o rosto no meio.
+1. Substitua `perfil/claro.webp` (Gabriel) e `perfil/escuro.webp` (Alice). Qualquer tamanho serve, com o rosto no meio.
 2. Rode `python perfil.py`.
 
 ## Fotos das notas

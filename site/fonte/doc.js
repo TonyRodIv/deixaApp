@@ -3,6 +3,7 @@ const $=i=>document.getElementById(i),$$=(s,e=document)=>[...e.querySelectorAll(
 // tema: a mesma chave e a mesma troca em círculo do site
 let noite=raiz.classList.contains('noite');
 const poeTema=()=>{raiz.classList.toggle('noite',noite);$('lua').setAttribute('aria-label',noite?'Usar modo claro':'Usar modo noturno');document.querySelector('meta[name=theme-color]').content=getComputedStyle(raiz).getPropertyValue('--l-fundo-abertura').trim()};poeTema();
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{let t;try{t=localStorage.getItem('deixa-tema')}catch(e){}if(t||e.matches===noite)return;noite=e.matches;raiz.classList.add('troca');poeTema();void raiz.offsetWidth;requestAnimationFrame(()=>raiz.classList.remove('troca'))});
 $('lua').onclick=()=>{const faz=()=>{raiz.classList.add('troca');noite=!noite;try{localStorage.setItem('deixa-tema',noite?'noite':'claro')}catch(e){}poeTema();void raiz.offsetWidth},fim=()=>raiz.classList.remove('troca');if(!document.startViewTransition||parado()){faz();requestAnimationFrame(fim);return}
 const r=$('lua').getBoundingClientRect(),x=r.left+22,y=r.top+22,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)),v=document.startViewTransition(faz);v.ready.then(()=>raiz.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:620,easing:'cubic-bezier(.45,.05,.15,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});v.finished.finally(fim)};
 // índice acompanha a rolagem

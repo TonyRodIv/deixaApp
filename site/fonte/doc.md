@@ -278,8 +278,8 @@ Partes da página, em ordem, e a função de cada uma. A estrutura é a mesma no
 | Dúvidas | Seis perguntas. Apenas uma fica aberta por vez |
 | Final | Campo de teste, que mostra o que o app reconhece no texto |
 | Rodapé | Frase, quatro links e a marca grande |
-| Tema | O tema inicial é o claro. O botão altera a página inteira, inclusive as telas dos celulares, e a escolha é salva |
-| Foto de perfil | No claro, Gabriel com a coruja. No noturno, Antony com o coelho |
+| Tema | O site abre no tema do aparelho. O botão altera a página inteira, inclusive as telas dos celulares, e a escolha é salva |
+| Foto de perfil | No claro, Gabriel. No noturno, Alice |
 | Modais | Fecham com o X, com Esc ou com um clique fora. As setas do teclado alternam as abas |
 | Celulares | São construídos em HTML, sem imagens. Cada parte é animada separadamente e acompanha o tema |
 

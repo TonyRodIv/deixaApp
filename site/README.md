@@ -45,9 +45,9 @@ No celular, esses botões ficam no menu. Ao tocar nele, a marca sai da barra e o
 
 ## Cores nos dois temas
 
-A página abre no claro. O botão da barra troca o tema e a escolha fica guardada no navegador, na chave `deixa-tema`.
+A página abre no tema do aparelho, claro ou noturno, e acompanha se ele mudar. O botão da barra troca o tema. A escolha fica guardada no navegador, na chave `deixa-tema`, e passa a valer no lugar do aparelho.
 
-As telas dos celulares também mudam: no claro aparece o Gabriel, com a coruja, e no noturno o Antony, com o coelho.
+As telas dos celulares também mudam: no claro aparece o Gabriel e no noturno a Alice.
 
 | Parte | Claro | Noturno |
 | --- | --- | --- |
