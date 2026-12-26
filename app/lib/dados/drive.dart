@@ -43,9 +43,10 @@ abstract final class Drive {
   static const escopo = 'https://www.googleapis.com/auth/drive.appdata';
 
   /// ID do cliente OAuth do tipo "Web" do projeto no Google Cloud.
-  /// Preencher depois de criar o projeto (docs/drive.md).
+  /// Do projeto `deixa-app`. Ver docs/drive.md.
   /// Não é segredo: pode ir no código.
-  static const clienteWeb = '';
+  static const clienteWeb =
+      '883521131858-l3ironterhv3qjcb20qd4cn0ka2m1s4s.apps.googleusercontent.com';
 
   static Future<void>? _inicio;
   static String? _email;
