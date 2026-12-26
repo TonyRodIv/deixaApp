@@ -368,8 +368,10 @@ class Repositorio {
   final bool exemplo;
 
   // Lembretes
+  /// Com `toCompanion(false)`, o que ficou vazio também é gravado: sem isso, a
+  /// nota ou o endereço retirados voltavam.
   Future<void> salvaLembrete(Lembrete l) =>
-      b.into(b.lembretes).insertOnConflictUpdate(l);
+      b.into(b.lembretes).insertOnConflictUpdate(l.toCompanion(false));
 
   Future<void> conclui(Lembrete l, DateTime quando, {bool pulado = false}) => b
       .into(b.feitos)
@@ -415,7 +417,8 @@ class Repositorio {
   }
 
   // Notas
-  Future<void> salvaNota(Nota n) => b.into(b.notas).insertOnConflictUpdate(n);
+  Future<void> salvaNota(Nota n) =>
+      b.into(b.notas).insertOnConflictUpdate(n.toCompanion(false));
 
   Future<Nota?> nota(String id) =>
       (b.select(b.notas)..where((t) => t.id.equals(id))).getSingleOrNull();

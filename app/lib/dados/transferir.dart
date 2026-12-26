@@ -433,6 +433,45 @@ Nota _nota(String titulo, List<Bloco> b, DateTime d, {bool fixada = false}) =>
       mudouEm: d,
     );
 
+/// Tira o que já existe e põe o que veio, só do tipo que veio: arquivo sem
+/// lembrete não mexe nos lembretes. Ou entra tudo, ou nada muda.
+Future<(int, int)> substituiPeloTrazido(
+  Repositorio repo,
+  Trazido t, {
+  required bool fotos,
+}) async {
+  final b = repo.b;
+  final antigas = <String>{};
+  final chegou = await b.transaction(() async {
+    if (t.notas.isNotEmpty) {
+      final ids = {for (final n in t.notas) n.id};
+      for (final n in await b.select(b.notas).get()) {
+        antigas.addAll([n.capa, ...Bloco.todasFotos(n.blocos)]);
+        // Solta o lembrete que apontava pra ela. A de mesmo id é trocada.
+        if (!ids.contains(n.id)) await repo.excluiNota(n.id);
+      }
+    }
+    if (t.lembretes.isNotEmpty) {
+      for (final l in await b.select(b.lembretes).get()) {
+        antigas.addAll(l.fotos.split('\n'));
+      }
+      await b.delete(b.feitos).go();
+      await b.delete(b.lembretes).go();
+    }
+    return guardaTrazido(
+      repo,
+      t,
+      fotos: fotos,
+      minhas: const [],
+      meus: const [],
+    );
+  });
+  for (final f in antigas) {
+    await repo.apagaFotoSemUso(f);
+  }
+  return chegou;
+}
+
 /// Junta com o que já existe. Nada é trocado nem apagado: se o id já está em
 /// uso com outro conteúdo, entra como nota nova.
 Future<(int, int)> guardaTrazido(

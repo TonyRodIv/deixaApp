@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'banco.dart';
 import 'drive.dart';
+import 'repositorio.dart' show repoProvider;
 
 /// Um arquivo lá na nuvem. [mudouEm] é o que diz quem é mais novo.
 typedef ArquivoNaNuvem = ({String nome, DateTime mudouEm});
@@ -12,14 +13,17 @@ typedef ArquivoNaNuvem = ({String nome, DateTime mudouEm});
 /// O encaixe do Google Drive. O app conversa só com isto: quando o Drive
 /// entrar, vira uma classe nova aqui e nenhuma tela muda.
 ///
-/// Falta decidir a permissão e o que fazer quando a mesma nota muda em dois
-/// aparelhos. Por isso ainda não existe quem mande e quem busque sozinho.
+/// Falta decidir o que fazer quando a mesma nota muda em dois aparelhos. Por
+/// isso ainda não existe quem mande e quem busque sozinho.
 abstract interface class Nuvem {
   bool get conectada;
   Future<List<ArquivoNaNuvem>> lista();
   Future<Uint8List> baixa(String nome);
   Future<void> envia(String nome, Uint8List bytes);
   Future<void> apaga(String nome);
+
+  /// Só o que o Deixa guardou. O que está no aparelho não muda.
+  Future<void> apagaTudo();
 }
 
 /// Sem conta: tudo fica só no aparelho.
@@ -36,13 +40,34 @@ class SemNuvem implements Nuvem {
   Future<void> envia(String nome, Uint8List bytes) async {}
   @override
   Future<void> apaga(String nome) async {}
+  @override
+  Future<void> apagaTudo() async {}
 }
 
 /// Com conta do Google conectada, o Drive; sem conta, só o aparelho.
 /// Quem entra/sai invalida este provider (ver perfil/conta.dart).
-final nuvemProvider = Provider<Nuvem>(
-  (_) => Drive.conectado ? DriveNuvem() : const SemNuvem(),
-);
+final nuvemProvider = Provider<Nuvem>((ref) {
+  if (!Drive.conectado) return const SemNuvem();
+  final n = DriveNuvem();
+  ref.onDispose(n.fecha);
+  return n;
+});
+
+/// Nos ajustes, o e-mail da conta conectada. Só ele: o acesso fica com o Google.
+const contaGuardada = 'google';
+
+/// Na abertura: lembra da conta, sem tela e sem internet.
+Future<void> voltaConta(ProviderContainer c) async {
+  final repo = c.read(repoProvider);
+  // No exemplo, a conta continua sendo a de verdade.
+  final b = repo.real ?? repo.b;
+  final a = await (b.select(
+    b.ajustes,
+  )..where((t) => t.chave.equals(contaGuardada))).getSingleOrNull();
+  if (a == null || a.valor.isEmpty) return;
+  Drive.volta(a.valor);
+  c.invalidate(nuvemProvider);
+}
 
 /// Vai um JSON pequeno por nota e por lembrete. O arquivo do banco nunca sobe,
 /// e as fotos vão separadas, em `fotos/`.

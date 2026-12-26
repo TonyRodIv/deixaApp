@@ -13,6 +13,7 @@ import 'base/rota.dart';
 import 'base/tema/tema.dart';
 import 'dados/atualiza.dart';
 import 'dados/exemplo.dart';
+import 'dados/nuvem.dart';
 import 'dados/repositorio.dart';
 import 'dados/retrato.dart';
 import 'base/pecas/imagem.dart';
@@ -121,6 +122,7 @@ class _RaizState extends ConsumerState<Raiz> {
         if (_semExemplo) ref.read(exemploProvider.notifier).desliga();
       }
       await Future.wait([
+        voltaConta(ProviderScope.containerOf(context, listen: false)),
         if (a?.comecou ?? false) ...[
           ref.read(lembretesProvider.future),
           ref.read(notasProvider.future),

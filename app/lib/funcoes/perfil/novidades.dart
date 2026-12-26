@@ -18,6 +18,7 @@ import '../../dados/atualiza.dart';
 import '../../dados/repositorio.dart';
 import '../inicio/estado.dart';
 import '../lembretes/criar_rapido.dart';
+import 'conta.dart';
 import 'previas.dart';
 import 'toque.dart';
 
@@ -91,6 +92,15 @@ final novidades = <(String, List<Novidade>)>[
         atalho: 'Ver o calendário',
         icone: LucideIcons.calendar,
         ir: (_, casa) => casa.vai(Aba.calendario),
+      ),
+      Novidade(
+        'Entrar com o Google',
+        'Conecte sua conta em Sincronização. As notas ainda ficam só no '
+            'celular: a cópia no Drive vem em outra versão.',
+        previa: (_) => const PreviaConta(),
+        atalho: 'Abrir Sincronização',
+        icone: LucideIcons.cloud,
+        ir: (c, _) => abreConta(c),
       ),
       Novidade(
         'Nota criada dentro do lembrete',

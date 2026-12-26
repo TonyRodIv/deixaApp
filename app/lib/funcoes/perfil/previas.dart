@@ -431,6 +431,22 @@ class PreviaEvento extends StatelessWidget {
   );
 }
 
+class PreviaConta extends StatelessWidget {
+  const PreviaConta({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _Palco(
+    child: _Cartao(
+      child: LinhaDado(
+        icone: Duotone.nuvem,
+        titulo: 'Conta do Google',
+        apoio: 'ana@exemplo.com',
+        grande: true,
+      ),
+    ),
+  );
+}
+
 /// Abre e fecha no toque, com a mesma peça do app.
 class PreviaAnimacao extends StatefulWidget {
   const PreviaAnimacao({super.key});

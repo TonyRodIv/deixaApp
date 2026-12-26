@@ -293,7 +293,9 @@ class _TelaPrimeiroUsoState extends ConsumerState<TelaPrimeiroUso>
     final (sim, aoSim, nao, aoNao) = switch (p) {
       1 => (
         'Continuar com o Google',
-        () => entraComGoogle(context),
+        () async {
+          if (await entraComGoogle(context) && mounted) _segue();
+        },
         'Usar sem conta',
         _segue,
       ),
