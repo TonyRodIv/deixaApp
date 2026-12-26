@@ -30,6 +30,10 @@ A mesma foto aparece em vários mockups, e em alguns ela já está impressa na i
 1. Substitua `perfil/claro.webp` (Gabriel) e `perfil/escuro.webp` (Antony). Qualquer tamanho serve, com o rosto no meio.
 2. Rode `python perfil.py`.
 
+## Fotos das notas
+
+Os originais ficam em `fotos/`, e as cópias da página, em `../publico/img/`: `gato`, `praia`, `mesa` e `quadro`. Vieram do Unsplash. Cada nota usa a foto do assunto dela: a escolha está em `fotos()`, no `telas.py`.
+
 ## Capturas
 
 As telas de notas, calendário, lembrete e tablet são fotos do app rodando com os dados de exemplo, no claro e no noturno. Mudou o design do app, tire de novo:
@@ -38,7 +42,7 @@ As telas de notas, calendário, lembrete e tablet são fotos do app rodando com 
 cd app
 $env:TELAS = "C:/pasta/das/fotos"
 flutter test tool/capturas_test.dart
-cd ../publico/fonte
+cd ../site/fonte
 python capturas.py C:/pasta/das/fotos
 ```
 

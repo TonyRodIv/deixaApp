@@ -48,7 +48,7 @@
 .no .tb{left:2.4em;right:2.4em;bottom:4em;height:5.6em;display:flex;align-items:center;justify-content:space-between}.tri svg{width:2em}.ml{display:flex;align-items:center;gap:.6em;font-size:1.6em;font-weight:600;height:3.5em;padding:0 1.25em;border-radius:1.75em}.ml svg{width:1.3em}
 .no u{left:50%;bottom:.8em;width:14.4em;height:.5em;margin-left:-7.2em;border-radius:.3em;background:#111}
 /* a nota que a pessoa monta: a foto fica embaixo da folha, e a aba Foto desce a folha. 30,8 é múltiplo de 2,8, pra linha continuar no lugar */
-.nota:not(.minha) :is(.fc,.fl){display:none}.minha::before{display:none}.nota .fc{position:absolute;inset:0 0 auto;height:36%;background:url(img/gatos.webp) 50% 62%/cover}
+.nota:not(.minha) :is(.fc,.fl){display:none}.minha::before{display:none}.nota .fc{position:absolute;inset:0 0 auto;height:36%;background:url(img/gato.webp) 50% 40%/cover}
 .fl{position:absolute;inset:0;font-size:calc(100cqw/44);background:var(--fo);transition:background-color .45s,translate .8s var(--mola),border-radius .5s;overflow:hidden}.capa .fl{translate:0 30.8em;border-radius:4.2em 4.2em 0 0}
 .fl::before{content:"";position:absolute;inset:0;--p:rgba(17,17,17,.09);background-size:2.8em 2.8em;background-position:.6em 0;-webkit-mask:linear-gradient(transparent 2em,#000 20em);mask:linear-gradient(transparent 2em,#000 20em)}.noite .fl::before{--p:rgba(245,245,245,.1)}
 .minha .nt>*{transition:translate .8s var(--mola)}.capa .nt>:is(.ti,.ctg){translate:0 21.2em}.capa .nt>.ctg~*{translate:0 19.6em}

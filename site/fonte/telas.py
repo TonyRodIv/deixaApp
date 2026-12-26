@@ -103,7 +103,7 @@ for E in('','e_'):
         if n['t']=='TE':
             if n['s'][0][1]>20:n['s'][0][0]='Fim de tarde na praia';n['b'][3]=38
             else:
-                n['b'][1]-=38;n['b'][3]=60;n['s'][0][0]='Fomos ver o mar antes de escurecer. Os gatos do quiosque vieram junto, como sempre.'
+                n['b'][1]-=38;n['b'][3]=60;n['s'][0][0]='Fomos ver o mar antes de escurecer. O quiosque ainda estava aberto, como sempre.'
                 q=copy.deepcopy(n);q['b'][1]+=76;q['b'][3]=30;q['s'][0][0]='Voltar lá na lua cheia e levar a câmera boa.';Tl[E+'capa'][0]['h'].append(q)
 # ícones duotone: o desenho vem de docs/icones, e o de cada lembrete segue o texto dele, como no app
 TROCA_TEXTO={'Organizar ideias do projeto':'Pagar a conta de luz','Organizar ideias':'Pagar a luz','Planejar a próxima semana':'Buscar o bolo da Lara','Enviar feedback do design':'Jantar na casa da vó','Separar fotos pro site':'Tirar o lixo'}
@@ -262,6 +262,16 @@ def no(n,P):
     if 'e' in n:o['e']=n['e']
     if n.get('h'):o['k']=[no(c,P) for c in n['h']]
     return[pool(o),x,y]
+# a foto de cada nota segue o assunto dela. As fotos ficam em fotos/ e o crédito, no README
+def textos(n):return (''.join(s[0] for s in n.get('s',[]))+' '+' '.join(textos(c) for c in n.get('h',[]))).strip()
+def fotos(n,pais=()):
+    if n.get('s') and 'O preto quase' in n['s'][0][0]:n['s'][0][0]='O mar logo depois das seis.'
+    for c in n.get('f',[]):
+        if isinstance(c,list) and c[0]=='I' and c[1].startswith('d7a9'):
+            t=next((t for t in map(textos,(n,*pais[::-1])) if len(t)>5),'')
+            c[1:4]=['mesa' if 'Revisão semanal' in t else 'quadro' if 'Planejamento' in t else 'praia','F',None]
+    for c in n.get('h',[]):fotos(c,(*pais,n))
+for v,_ in Tl.values():fotos(v)
 R={k:no(v,P) for k,(v,P) in Tl.items()}
 hashes=set(o['i'][0] for o in N if 'i' in o);print(hashes)
 js='window.TELAS='+json.dumps({'N':N,'R':R},ensure_ascii=False,separators=(',',':'))+';'

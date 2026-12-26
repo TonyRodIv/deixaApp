@@ -19,8 +19,7 @@
 .noite .no{color:#f5f5f5}.noite .no .sb [fill="#111"]{fill:#fff}.noite .no .sb [stroke="#111"]{stroke:#fff}.noite .av span,.noite .ck.ok{color:#aeaeb2}.noite .ck.ok i{background:#f5f5f5;color:#111}.noite .av b{color:#f5f5f5}.noite .no u{background:#fff}
 .noite .es button::before{box-shadow:0 0 0 1px rgba(255,255,255,.2)}.noite #vm .es [aria-pressed=true]::before{box-shadow:0 0 0 2.5px var(--av),0 0 0 4.5px #fff}.noite #vm .papel::before{--p:rgba(245,245,245,.4)}
 @media(max-width:480px){.roda{width:40px;height:40px;border-radius:20px}nav .nb.v{padding:0 18px;margin-left:6px}nav .bt{min-height:40px;font-size:16px}nav .lg svg:first-child{width:34px;height:34px}nav .lg svg:last-child{height:25px}.lua{margin-left:4px}}
-/* tablet e telas médias: os pares têm a mesma altura e o que está dentro preenche o cartão */
-@media(min-width:900px) and (max-width:1159px){.k.lar,.k.aut{height:auto;min-height:560px}.k.lar{padding-bottom:calc(min(100% - 68px,440px) + 54px)}.k.lar .wg{top:auto;bottom:34px;left:50%;right:auto;translate:-50% 0;width:min(100% - 68px,440px)}.k.lar p{max-width:22em;text-wrap:balance}.k.aut{display:flex;flex-direction:column}.k.aut .mo{flex:1;grid-template-rows:repeat(3,minmax(78px,1fr));margin-top:34px}.k.aut .mo li{height:auto}.k.aut .mo button{padding:0 20px;font-size:18px;gap:14px;border-radius:24px}.k.aut .mo svg{width:32px}}
+/* os widgets encostam embaixo do cartão */
 @media(max-width:899px){.k.lar{padding-bottom:calc(min(100% - 52px,420px) + 48px)}.k.lar .wg{top:auto;bottom:26px}}
 /* celular: tudo que é botão vai pro menu */
 .men{display:none}

@@ -7,7 +7,7 @@ const MODS=[
 ['menta','linhas','reuniao','Reunião','Reunião do time',['agenda','Agenda'],[['Quem e quando','Ana, Bruno e eu, terça às 10:00'],['Pauta','- Datas do lançamento','- Quem revisa os textos'],['Decisão','> O site sai em fevereiro,<br>com ou sem o vídeo.'],['Quem faz o quê','[x] Ana manda o cronograma','[ ] Bruno revisa os textos']]],
 ['amarelo','pontos','ideias','Ideia','Clube do livro',['ideias','Ideias'],[['Em uma frase','Um livro por mês e um encontro no salão.'],['Por que agora','Todo mundo se cruza no elevador,<br>mas quase ninguém se conhece.'],['Próximo passo','[x] Falar com o síndico','[ ] Perguntar no grupo do prédio'],'Reservar o salão|Amanhã às 09:00']]];
 // a nota que a pessoa personaliza, em Notas do seu jeito
-const MINHA=['azul','liso','','','Gatinhos da vizinha',['pessoal','Pessoal'],[['','Ela viaja na sexta e pediu pra eu cuidar dos dois.','[ ] Ração de manhã e à noite','[ ] Trocar a água','[ ] Limpar a caixa de areia']]];
+const MINHA=['verde','liso','','','Gatinhos da vizinha',['pessoal','Pessoal'],[['','Ela viaja na sexta e pediu pra eu cuidar dos dois.','[ ] Ração de manhã e à noite','[ ] Trocar a água','[ ] Limpar a caixa de areia']]];
 // Cada cartão: cor, título, [aba, ícone, tela, legenda, cor da aba, o que a aba muda na nota]
 const CARDS={
 confere:['#cfe4ff','Escreveu, ele entendeu',[['Você escreve',L('pencil'),'criar','Escreva do jeito que fala: ligar pra Ana amanhã 9h. O dia e a hora aparecem marcados na hora.'],['Ele confirma',L('check'),'confere','Antes de salvar, o app mostra numa frase o que entendeu.'],['Você corrige',L('calendar'),'dia','Era outro dia? Toque nele e escolha. O resto continua como estava.']]],

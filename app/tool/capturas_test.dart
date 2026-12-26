@@ -71,11 +71,15 @@ void main() {
             'nome': escuro ? 'Antony' : 'Gabriel',
             'novidades': novidades.first.$1,
           },
-          foto: File('assets/fotos/gatos.webp').absolute.path,
+          foto: File('../site/fonte/fotos/gato.webp').absolute.path,
         );
-        // Só no site: a nota dos gatinhos no azul da foto.
+        // A nota "Foto pra parede" fala da praia, então leva a foto dela.
+        await b.customStatement(
+          "UPDATE notas SET corpo = replace(corpo, 'gato.webp', 'praia.webp')",
+        );
+        // Só no site: a nota dos gatinhos na cor da foto.
         for (final (id, tema) in [
-          ('exemplo1', 'azul/pontos'),
+          ('exemplo1', 'verde/pontos'),
           ('exemplo2', 'roxo/quadriculado'),
         ]) {
           await b.customStatement('UPDATE notas SET tema = ? WHERE id = ?', [
