@@ -3,7 +3,7 @@ import 'icone_duotone.dart';
 /// Os assuntos em que os ícones se dividem. Ajudam a achar um na grade e dizem
 /// do que é o lembrete ou o compromisso. Todo duotone tem um, e só um.
 enum CategoriaDeIcone {
-  trabalho('Trabalho e estudos', Duotone.projetos, [
+  trabalho('Trabalho e estudos', 'Trabalho', Duotone.projetos, [
     Duotone.projetos,
     Duotone.reuniao,
     Duotone.computador,
@@ -15,7 +15,7 @@ enum CategoriaDeIcone {
     Duotone.feedback,
     Duotone.checklist,
   ]),
-  casa('Casa e rotina', Duotone.casa, [
+  casa('Casa e rotina', 'Casa', Duotone.casa, [
     Duotone.casa,
     Duotone.limpeza,
     Duotone.roupa,
@@ -29,7 +29,7 @@ enum CategoriaDeIcone {
     Duotone.tarde,
     Duotone.noite,
   ]),
-  saude('Saúde e bem-estar', Duotone.saude, [
+  saude('Saúde e bem-estar', 'Saúde', Duotone.saude, [
     Duotone.saude,
     Duotone.remedio,
     Duotone.treino,
@@ -39,25 +39,25 @@ enum CategoriaDeIcone {
     Duotone.fe,
     Duotone.bebe,
   ]),
-  compras('Compras e contas', Duotone.compras, [
+  compras('Compras e contas', 'Compras', Duotone.compras, [
     Duotone.compras,
     Duotone.dinheiro,
     Duotone.encomenda,
     Duotone.energia,
     Duotone.internet,
   ]),
-  alimentacao('Alimentação', Duotone.comida, [
+  alimentacao('Alimentação', 'Comida', Duotone.comida, [
     Duotone.comida,
     Duotone.cafe,
     Duotone.bar,
   ]),
-  pessoas('Pessoas e conversas', Duotone.pessoal, [
+  pessoas('Pessoas e conversas', 'Pessoas', Duotone.pessoal, [
     Duotone.pessoal,
     Duotone.telefone,
     Duotone.email,
     Duotone.coracao,
   ]),
-  transporte('Transporte e viagem', Duotone.viagem, [
+  transporte('Transporte e viagem', 'Viagem', Duotone.viagem, [
     Duotone.viagem,
     Duotone.carro,
     Duotone.onibus,
@@ -65,7 +65,7 @@ enum CategoriaDeIcone {
     Duotone.praia,
     Duotone.local,
   ]),
-  lazer('Lazer', Duotone.jogo, [
+  lazer('Lazer', 'Lazer', Duotone.jogo, [
     Duotone.jogo,
     Duotone.filme,
     Duotone.musica,
@@ -73,7 +73,7 @@ enum CategoriaDeIcone {
     Duotone.foto,
     Duotone.pipa,
   ]),
-  datas('Datas e festas', Duotone.aniversario, [
+  datas('Datas e festas', 'Datas', Duotone.aniversario, [
     Duotone.aniversario,
     Duotone.presente,
     Duotone.natal,
@@ -84,7 +84,7 @@ enum CategoriaDeIcone {
     Duotone.brasil,
     Duotone.vela,
   ]),
-  geral('Geral', Duotone.geral, [
+  geral('Geral', 'Geral', Duotone.geral, [
     Duotone.geral,
     Duotone.lembrete,
     Duotone.alarme,
@@ -102,8 +102,11 @@ enum CategoriaDeIcone {
     Duotone.chuva,
   ]);
 
-  const CategoriaDeIcone(this.nome, this.icone, this.icones);
+  const CategoriaDeIcone(this.nome, this.curto, this.icone, this.icones);
   final String nome;
+
+  /// No atalho em cima da grade.
+  final String curto;
 
   /// Representa o grupo inteiro.
   final Duotone icone;

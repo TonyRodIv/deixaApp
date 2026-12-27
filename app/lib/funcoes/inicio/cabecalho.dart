@@ -8,13 +8,18 @@ import '../../base/icones/icone_vivo.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/imagem.dart';
 import '../../base/pecas/noir.dart';
+import '../../base/pecas/painel.dart';
 import '../../base/pecas/transicoes.dart';
 import '../../base/tema/tema.dart';
 import '../../dados/chamada.dart';
 import '../../dados/repositorio.dart';
+import '../../dados/sincroniza.dart';
 import '../../nativo/nativo.dart';
 import '../lembretes/lembrete_aberto.dart';
+import '../agenda/linha.dart';
 import '../lembretes/remarcar.dart';
+import '../notas/tela_nota.dart';
+import '../perfil/conta.dart';
 import 'caso.dart';
 import 'estado.dart';
 
@@ -36,6 +41,13 @@ final casoProvider = Provider<CasoInicio>((ref) {
     hoje: itens,
     atrasados: ref.watch(atrasadosProvider),
     proximoDeDepois: depois,
+    notas: ref.watch(notasProvider).value ?? const [],
+    chegou: ref.watch(ajustesProvider).value?.chegou,
+    semSinc: semSincronizar(
+      ref.watch(sincProvider),
+      ref.watch(ajustesProvider).value ?? const Escolhas({}),
+      agora,
+    ),
   );
 });
 
@@ -128,6 +140,16 @@ class CabecalhoFrase extends ConsumerWidget {
       aoTocar: i == null ? null : () => abreItem(context, i),
     );
 
+    PilulaNoir laranja(String t) => PilulaNoir(
+      t,
+      icone: Duotone.hora,
+      fundo: Paleta.orange200,
+      frente: Paleta.orange900,
+    );
+    final sincroniza =
+        caso.tipo == TipoCaso.semSincronizar &&
+        ref.watch(sincProvider).fase == FaseSinc.rodando;
+
     final (segunda, terceira, texto, icone, aoTocar) = switch (caso.tipo) {
       TipoCaso.livre => (
         [const TextoFrase('Seu dia está'), verde('Livre')],
@@ -180,6 +202,7 @@ class CabecalhoFrase extends ConsumerWidget {
               icone: Duotone.local,
               fundo: Paleta.teal200,
               frente: Paleta.teal900,
+              aoTocar: () => _noMapa(context, i.lembrete!),
             ),
             final app => PilulaNoir(
               app.nome,
@@ -249,6 +272,93 @@ class CabecalhoFrase extends ConsumerWidget {
         caso.total == 1 ? 'Remarcar' : 'Remarcar o primeiro',
         LucideIcons.calendar,
         () => abreRemarcar(context, i),
+      ),
+      TipoCaso.agora => (
+        [const TextoFrase('Agora é'), soUm(i!)],
+        [
+          TextoFrase('Termina ${crase(i.evento!.fim.hour)}'),
+          hora(i.evento!.fim),
+        ],
+        i.evento!.link.isEmpty ? 'Ver compromisso' : 'Entrar agora',
+        i.evento!.link.isEmpty ? LucideIcons.calendar : LucideIcons.video,
+        () => i.evento!.link.isEmpty
+            ? abreItem(context, i)
+            : Nativo.abreLink(i.evento!.link),
+      ),
+      TipoCaso.fimDoDia => (
+        [const TextoFrase('Falta só'), soUm(i!)],
+        [TextoFrase('É ${crase(i.quando.hour)}'), hora(i.quando)],
+        'Ver lembrete',
+        LucideIcons.arrow_right,
+        () => abreItem(context, i),
+      ),
+      TipoCaso.acao => (
+        [const TextoFrase('Falta'), soUm(i!)],
+        [const TextoFrase('Prazo até'), hora(i.quando)],
+        'Abrir e-mail',
+        LucideIcons.mail,
+        () => Nativo.abreLink('mailto:'),
+      ),
+      TipoCaso.chegou => (
+        [
+          const TextoFrase('Chegou em'),
+          PilulaNoir(
+            i!.lembrete!.local,
+            icone: Duotone.local,
+            fundo: Paleta.teal200,
+            frente: Paleta.teal900,
+          ),
+        ],
+        [const TextoFrase('Pra fazer'), soUm(i)],
+        caso.nota == null ? 'Ver lembrete' : 'Abrir nota',
+        caso.nota == null ? LucideIcons.arrow_right : LucideIcons.file,
+        () => caso.nota == null
+            ? abreItem(context, i)
+            : abreNota(context, caso.nota!.id),
+      ),
+      TipoCaso.nota => (
+        [
+          const TextoFrase('Parou em'),
+          PilulaNoir(
+            caso.nota!.titulo,
+            icone: iconeDaNota(ref, caso.nota!),
+            aoTocar: () => abreNota(context, caso.nota!.id),
+          ),
+        ],
+        [
+          const TextoFrase('Mexeu nela'),
+          PilulaNoir(
+            entreDias(caso.nota!.mudouEm, agora) == 0 ? 'Hoje' : 'Ontem',
+            icone: Duotone.hora,
+          ),
+        ],
+        'Continuar nota',
+        LucideIcons.arrow_right,
+        () => abreNota(context, caso.nota!.id),
+      ),
+      TipoCaso.semSincronizar => (
+        [
+          TextoFrase(caso.desde == null ? 'Falta guardar' : 'Sem sincronizar'),
+          caso.desde == null
+              ? const PilulaNoir('No Drive', icone: Duotone.nuvem)
+              : laranja(
+                  'Há ${duracao(_redondo(agora.difference(caso.desde!)))}',
+                ),
+        ],
+        [const TextoFrase('Tudo salvo'), verde('No celular')],
+        sincroniza
+            ? 'Tentando...'
+            : caso.semAcesso
+            ? 'Entrar de novo'
+            : ref.watch(sincProvider).esperaWifi
+            ? 'Sincronizar agora'
+            : 'Tentar de novo',
+        caso.semAcesso ? LucideIcons.log_in : LucideIcons.refresh_cw,
+        sincroniza
+            ? () {}
+            : () => caso.semAcesso
+                  ? entraComGoogle(context)
+                  : sincronizaAgora(context),
       ),
       TipoCaso.resumo => (
         [
@@ -328,6 +438,23 @@ class CabecalhoFrase extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// Em horas até um dia, depois em dias.
+  static Duration _redondo(Duration d) =>
+      d.inHours < 24 ? Duration(hours: d.inHours) : Duration(days: d.inDays);
+
+  /// Sai do Deixa, então pergunta antes.
+  static Future<void> _noMapa(BuildContext context, Lembrete l) async {
+    final sim = await confirma(
+      context,
+      topo: const IconeVivo(Duotone.local, tamanho: 56),
+      titulo: 'Abrir no mapa?',
+      texto: 'O app de mapas do seu celular abre com a rota até ${l.local}.',
+      sim: 'Abrir mapa',
+      perigo: false,
+    );
+    if (sim) await Nativo.abreRota(l.local, l.lat, l.lon);
   }
 
   static String _comQuem(ItemAgenda i) {

@@ -870,8 +870,11 @@ void main() {
           await anda(t);
           await t.tap(find.text('Sair'));
           await anda(t);
-          expect(find.text('Deseja sair?'), findsOneWidget);
-          expect(find.textContaining('Você vai perder tudo.'), findsOneWidget);
+          expect(find.text('Sair do Deixa?'), findsOneWidget);
+          expect(
+            find.textContaining('vão ser apagados deste celular'),
+            findsOneWidget,
+          );
           semErro(t);
           await t.tap(find.text(botao).last);
           await anda(t);

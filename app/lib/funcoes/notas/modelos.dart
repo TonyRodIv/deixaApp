@@ -147,100 +147,98 @@ class _Modelos extends StatelessWidget {
       borda: BorderSide(color: c.borderSubtle),
       child: child,
     );
-    return PainelBaixo(
-      rola: true,
-
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            const CabecalhoPainel('Nova nota'),
-            const SizedBox(height: 16),
-            Toque(
-              aoTocar: nova,
-              rotulo: 'Em branco, página limpa pra escrever',
-              child: quadro(
-                child: Row(
-                  children: [
-                    const IconeDuotone(Duotone.nota),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Em branco',
-                            style: Textos.itemTitulo.copyWith(
-                              color: c.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            'Página limpa pra escrever',
-                            style: Textos.apoioTexto.copyWith(
-                              color: c.textSecondary,
-                              height: 1.3,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Secao(
-              'Começar com um modelo',
-              child: Column(
-                spacing: 12,
+    return PainelBaixo.lista(
+      topo: const Padding(
+        padding: EdgeInsets.only(bottom: 16),
+        child: CabecalhoPainel('Nova nota'),
+      ),
+      child: Column(
+        children: [
+          Toque(
+            aoTocar: nova,
+            rotulo: 'Em branco, página limpa pra escrever',
+            child: quadro(
+              child: Row(
                 children: [
-                  for (var i = 0; i < modelos.length; i += 2)
-                    Row(
-                      spacing: 12,
+                  const IconeDuotone(Duotone.nota),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final m in modelos.skip(i).take(2))
-                          Expanded(
-                            child: Toque(
-                              aoTocar: () => nova(m),
-                              rotulo: '${m.nome}, ${m.apoio}',
-                              child: quadro(
-                                altura:
-                                    62 +
-                                    MediaQuery.textScalerOf(context).scale(50),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    IconeDuotone(m.icone),
-                                    const Spacer(),
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        m.nome,
-                                        style: Textos.itemTitulo.copyWith(
-                                          color: c.textPrimary,
-                                        ),
-                                      ),
-                                    ),
-                                    Text(
-                                      m.apoio,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Textos.apoioTexto.copyWith(
-                                        color: c.textSecondary,
-                                        height: 1.3,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                        Text(
+                          'Em branco',
+                          style: Textos.itemTitulo.copyWith(
+                            color: c.textPrimary,
                           ),
+                        ),
+                        Text(
+                          'Página limpa pra escrever',
+                          style: Textos.apoioTexto.copyWith(
+                            color: c.textSecondary,
+                            height: 1.3,
+                          ),
+                        ),
                       ],
                     ),
+                  ),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 16),
+          Secao(
+            'Começar com um modelo',
+            child: Column(
+              spacing: 12,
+              children: [
+                for (var i = 0; i < modelos.length; i += 2)
+                  Row(
+                    spacing: 12,
+                    children: [
+                      for (final m in modelos.skip(i).take(2))
+                        Expanded(
+                          child: Toque(
+                            aoTocar: () => nova(m),
+                            rotulo: '${m.nome}, ${m.apoio}',
+                            child: quadro(
+                              altura:
+                                  62 +
+                                  MediaQuery.textScalerOf(context).scale(50),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  IconeDuotone(m.icone),
+                                  const Spacer(),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      m.nome,
+                                      style: Textos.itemTitulo.copyWith(
+                                        color: c.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    m.apoio,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Textos.apoioTexto.copyWith(
+                                      color: c.textSecondary,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -82,6 +82,7 @@ flutter build apk --build-name=$(dart run tool/versao.dart)
 
 - O app consulta a última publicação de `TonyRodIv/deixaApp` ao abrir, no máximo a cada 6 horas. No Wi-Fi já baixa. Instalar é sempre com o toque da pessoa.
 - Antes de instalar, o resumo SHA-256 do arquivo é comparado com o que o GitHub informa, e o Android confere a assinatura.
+- Cada publicação leva dois arquivos iguais: `deixa-<versão>.apk` e `deixa.apk`. O botão Baixar do site usa `releases/latest/download/deixa.apk`, que o GitHub leva sempre à última versão estável. Publicar sem o `deixa.apk` quebra o botão.
 - Beta sobe como prévia e não chega em quem usa a estável.
 - A chave definitiva mora fora do projeto, na pasta que `app/android/key.properties` indica. **Perdeu a chave, ninguém mais atualiza.** Nem a pasta nem o `key.properties` sobem pro GitHub.
 - A pasta também guarda a chave de debug antiga e a linhagem, que prova pro Android que uma sucede a outra. Todo APK sai com a linhagem, então quem tem a 2.0.0 atualiza sem desinstalar. Num celular com Android 8 ou anterior vale a chave antiga.

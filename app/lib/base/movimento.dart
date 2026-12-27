@@ -103,7 +103,11 @@ abstract final class Movimento {
   /// Vale pro que é só enfeite: ícone vivo, chegada do dia, repetição.
   static bool reduzido(BuildContext c) => economia || parado(c);
 
-  static Duration tempo(BuildContext c, Duration d) => parado(c)
+  /// No quadro em que o tema troca, nada anima sozinho: a tela inteira muda
+  /// junta, no fade de `TrocaDeTema`.
+  static bool trocandoTema = false;
+
+  static Duration tempo(BuildContext c, Duration d) => parado(c) || trocandoTema
       ? Duration.zero
       : economia
       ? d * .7

@@ -1,8 +1,8 @@
 # Google Drive no Deixa — integração e cadastro
 
 > Para quem for continuar (Claude/Antigravity): a integração já está montada
-> no código. Falta só o cadastro no Google Cloud (passos abaixo, feitos pelo
-> Antony) e ligar a sincronização em si (quem sobe/baixa e quando).
+> no código, e a sincronização funciona desde a 2.1.1. Os passos do cadastro no
+> Google Cloud ficam aqui como registro.
 > Não trocar o escopo. Não apagar este arquivo.
 
 ## O que já está no código
@@ -79,40 +79,28 @@ Usar **só** `https://www.googleapis.com/auth/drive.appdata`.
 8. Testar com uma conta Google qualquer, fora da lista de testadores:
    tem que entrar sem tela de "app não verificado".
 
-## O que falta no app (próximos passos)
+## Sincronização (2.1.1)
 
-1. Sincronização em si: decidir quem sobe/baixa e quando, e o que fazer
-   quando a mesma nota muda em dois aparelhos (a interface `Nuvem` já
-   entrega `mudouEm` para comparar). Ainda não existe quem mande/busque
-   sozinho — de propósito, até essa decisão.
-2. iOS: cliente OAuth iOS + URL scheme no `Info.plist` quando for lançar
-   para iPhone.
+O motor fica em `app/lib/dados/sincroniza.dart` e o teste, com dois aparelhos
+simulados, em `app/test/sincroniza_test.dart`.
 
-## Sincronização: fica pra 2.1.1
-
-Decidido pelo Tony em 26/12/2026:
-
-- A mesma nota mudou em dois aparelhos: ficam guardadas as duas versões, até
-  ele escolher.
-- Ao abrir a nota, ela avisa que há um conflito, mostra o que mudou de uma
-  versão pra outra e sugere ficar com a mais nova. Ele escolhe qual fica.
-- No Perfil, um cartão avisa que há conflito pra resolver, e ele acende o
-  pontinho da foto do Perfil (`temNovidadeProvider`).
-
-Proposta, ainda sem o sim dele:
-
-- Quando: baixa ao abrir o app e sobe alguns segundos depois de editar. Na
-  economia de bateria, só ao abrir, ao sair e em Sincronizar agora. É o que já
-  está em `docs/design.md`.
-- Lembrete mudado nos dois: vale o mais novo. Concluídos: junta os dois.
+- Quando: ao abrir, 8 segundos depois de editar, ao sair e em Sincronizar
+  agora. Na economia de bateria, não envia a cada edição nem manda fotos.
+- A tabela `Sincronias` guarda, por arquivo, como ele estava na última vez.
+  É assim que se sabe quem mudou e o que foi apagado.
+- A mesma nota mudou nos dois aparelhos: ficam as duas versões até a pessoa
+  escolher, no painel Qual versão fica? (`versoes.dart`). Se só mudou a aparência
+  da nota, vale a mais nova.
+- Lembrete e categoria: vale o mais novo. Concluídos: junta os dois.
 - Apagada em um e editada no outro: fica a editada.
-- Guardar, por arquivo, como ele estava na última sincronização. É assim que se
-  sabe quem mudou e o que foi apagado.
-- Um arquivo de marca na pasta do Drive. Se ele sumiu ou é outro, a pasta foi
-  limpa: juntar tudo de novo, nunca apagar o que está no celular.
-- Com a nota aberta, não trocar o texto por baixo: a tela gravaria por cima.
-- Importar substituindo passa a apagar no Drive também. A pergunta precisa
-  dizer isso.
+- `marca.json` identifica a pasta. Se sumiu ou é outra, o app junta tudo de
+  novo e nunca apaga o que está no celular.
+- Com a nota aberta, o texto não é trocado por baixo.
+- Importar substituindo também muda o Drive, e a pergunta avisa.
+- Foto e nome da conta vêm do `about` do Drive, sem escopo novo.
+
+Falta: cliente OAuth do iOS e URL scheme no `Info.plist`, quando houver versão
+para iPhone.
 
 ## Aviso do Play Protect (instalar/atualizar APK fora da Play)
 

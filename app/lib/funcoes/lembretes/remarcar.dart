@@ -97,10 +97,9 @@ class _RemarcarState extends ConsumerState<_Remarcar> {
           ),
         ),
     ];
-    return PainelBaixo(
-      rola: true,
-
-      child: SingleChildScrollView(
+    return PainelBaixo.lista(
+      topo: Padding(
+        padding: const EdgeInsets.only(bottom: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -118,52 +117,54 @@ class _RemarcarState extends ConsumerState<_Remarcar> {
                 fontSize: 15,
               ),
             ),
-            const SizedBox(height: 16),
-            if (!_escolhendo)
-              GrupoLinhas([
-                for (final (nome, d) in opcoes)
-                  (f) => LinhaAjuste(
-                    forma: f,
-                    icone: LucideIcons.clock,
-                    titulo: nome,
-                    valor: entreDias(agora, d) == 0
-                        ? horaDe(d)
-                        : '${diaCurto(d)}, ${horaDe(d)}',
-                    seta: false,
-                    aoTocar: () => _vai(d),
-                  ),
-                (f) => LinhaAjuste(
-                  forma: f,
-                  icone: LucideIcons.calendar,
-                  titulo: 'Escolher dia e hora',
-                  aoTocar: () => setState(() {
-                    _escolhendo = true;
-                    if (passou) _r.dia = agora;
-                  }),
-                ),
-              ])
-            else ...[
-              ConteudoCampo(
-                campo: Campo.dia,
-                r: _r,
-                aoMudar: ({bool fecha = false}) => setState(() {}),
-              ),
-              const SizedBox(height: 12),
-              ConteudoCampo(
-                campo: Campo.hora,
-                r: _r,
-                aoMudar: ({bool fecha = false}) => setState(() {}),
-              ),
-              const SizedBox(height: 16),
-              BotaoLargo(
-                '${passou ? 'Remarcar' : 'Adiar'} pra ${diaFalado(_r.dia, agora)}, ${horaTexto(_r.hora)}',
-                aoTocar: _r.quando.isAfter(agora)
-                    ? () => _vai(_r.quando)
-                    : null,
-              ),
-            ],
           ],
         ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!_escolhendo)
+            GrupoLinhas([
+              for (final (nome, d) in opcoes)
+                (f) => LinhaAjuste(
+                  forma: f,
+                  icone: LucideIcons.clock,
+                  titulo: nome,
+                  valor: entreDias(agora, d) == 0
+                      ? horaDe(d)
+                      : '${diaCurto(d)}, ${horaDe(d)}',
+                  seta: false,
+                  aoTocar: () => _vai(d),
+                ),
+              (f) => LinhaAjuste(
+                forma: f,
+                icone: LucideIcons.calendar,
+                titulo: 'Escolher dia e hora',
+                aoTocar: () => setState(() {
+                  _escolhendo = true;
+                  if (passou) _r.dia = agora;
+                }),
+              ),
+            ])
+          else ...[
+            ConteudoCampo(
+              campo: Campo.dia,
+              r: _r,
+              aoMudar: ({bool fecha = false}) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            ConteudoCampo(
+              campo: Campo.hora,
+              r: _r,
+              aoMudar: ({bool fecha = false}) => setState(() {}),
+            ),
+            const SizedBox(height: 16),
+            BotaoLargo(
+              '${passou ? 'Remarcar' : 'Adiar'} pra ${diaFalado(_r.dia, agora)}, ${horaTexto(_r.hora)}',
+              aoTocar: _r.quando.isAfter(agora) ? () => _vai(_r.quando) : null,
+            ),
+          ],
+        ],
       ),
     );
   }

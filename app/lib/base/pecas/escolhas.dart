@@ -115,7 +115,12 @@ class _EscolheDiaState extends State<EscolheDia> {
     final escolhido = widget.dia != null && soDia(widget.dia!) == d;
     final passou = d.isBefore(hoje);
     return Toque(
-      aoTocar: passou ? null : () => widget.aoEscolher(d),
+      aoTocar: passou
+          ? null
+          : () {
+              if (!escolhido) Vibra.selecao();
+              widget.aoEscolher(d);
+            },
       escolhido: escolhido,
       rotulo: diaEMes(d),
       child: FormaViva(
@@ -379,6 +384,7 @@ class _PassoState extends State<_Passo> {
   Timer? _anda;
 
   void _um() {
+    Vibra.selecao();
     (widget.zero ?? widget.aoAndar)();
   }
 

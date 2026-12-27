@@ -57,7 +57,7 @@ Seção `269:6459`.
 | Início · Lembrete com local | `360:9457` | `383:15011` |
 | Início · Reunião chegando | `360:9652` | `383:15198` |
 | Início · Lembrete atrasado | `360:9847` | `383:15385` |
-| Início · Sem internet | `360:10040` | `383:15571` |
+| Início · Sem sincronizar | `360:10040` | `383:15571` |
 | Início · Retomar nota | `360:10239` | `383:15763` |
 
 ### 3 · Agenda e calendário
@@ -109,6 +109,7 @@ Seção `269:6469`.
 | Lembrete tocando · Completo | `333:7405` | `333:7526` |
 | Lembrete tocando · Simples | `337:7340` | `334:7413` |
 | Evento do celular | `526:15121` | `526:15666` |
+| Feriado com curiosidade | `550:37029` | `550:37274` |
 
 ### 7 · Lista de notas
 
@@ -166,12 +167,13 @@ Seção `269:6504`.
 | Perfil · Resumo do dia | `258:4878` | `258:7209` |
 | Perfil · Categorias | `258:5208` | `258:7523` |
 | Perfil · Sincronização | `258:5780` | `258:7889` |
+| Perfil · Qual versão fica? | `550:37516` | `550:37729` |
 | Perfil · Importar notas | `260:5318` | `260:5572` |
 | Perfil · Exportar notas | `258:6131` | `258:8224` |
 | Perfil · Sair da conta | `258:6779` | `258:8840` |
 | Perfil · Sobre | `258:6457` | `258:8534` |
 | Perfil · Novidades | `452:10048` | `452:10263` |
-| Perfil · Depois de atualizar (cartão) | `456:10278` | `456:10456` |
+| Perfil · Avisos em carrossel | `456:10278` | `456:10456` |
 | Cortar · Perfil | `464:11701` | `464:12315` |
 
 ### 11 · Widgets
@@ -363,7 +365,7 @@ Seção `170:422`.
 - Cabeçalho/Caso/Tarefa atrasada: `233:4035`
 - Cabeçalho/Caso/Acontecendo agora: `233:4070`
 - Cabeçalho/Caso/Retomar nota: `233:4104`
-- Cabeçalho/Caso/Sem internet: `233:4138`
+- Cabeçalho/Caso/Sem sincronizar: `233:4138`
 - Cabeçalho/Data/Dark: `220:750`
 - Cabeçalho/Data/Light: `220:927`
 

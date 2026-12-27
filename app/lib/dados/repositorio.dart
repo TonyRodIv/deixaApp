@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -17,7 +18,7 @@ import 'banco.dart';
 import 'bloco.dart';
 import 'exemplo.dart';
 
-export 'banco.dart' show Categoria, Lembrete, Nota, Feito;
+export 'banco.dart' show Categoria, Lembrete, Nota, Feito, Sincronia;
 
 /// O que está guardado no celular.
 final bancoRealProvider = Provider<Banco>((ref) {
@@ -184,6 +185,34 @@ class Escolhas {
   bool get ferramentasNaDireita => _m['ferramentas'] == 'direita';
   bool get conviteVisto => _m['conviteVisto'] == 'sim';
 
+  String? vistoDaCuriosidade(String chave) => _m[chave];
+
+  // Conta do Google. As chaves estão em nuvem.dart.
+  String get contaNome => _m['googleNome'] ?? '';
+  String get contaFoto => _m['googleFoto'] ?? '';
+  bool get sincSozinho => (_m['sincSozinho'] ?? 'sim') == 'sim';
+  bool get sincSoWifi => _m['sincWifi'] == 'sim';
+  bool get sincFotos => (_m['sincFotos'] ?? 'sim') == 'sim';
+
+  /// A última sincronização que deu certo.
+  DateTime? get sincronizou => _data('sincronizou');
+
+  /// De quando contar as 12 horas pro aviso do Início.
+  DateTime? get avisoSinc => _data('avisoSinc');
+
+  /// O lembrete do local em que a pessoa chegou, e a que horas foi.
+  (String, DateTime)? get chegou {
+    final p = (_m['chegou'] ?? '').split('|');
+    return p.length < 2
+        ? null
+        : (p[0], DateTime.fromMillisecondsSinceEpoch(int.parse(p[1])));
+  }
+
+  DateTime? _data(String chave) => switch (int.tryParse(_m[chave] ?? '')) {
+    null => null,
+    final n => DateTime.fromMillisecondsSinceEpoch(n),
+  };
+
   /// Última versão em que a pessoa viu ou dispensou as Novidades.
   String get novidades => _m['novidades'] ?? '';
 }
@@ -320,6 +349,18 @@ abstract final class Fotos {
   }
 
   static File arquivo(String nome) => File(p.join(_pasta, nome));
+  static bool tem(String nome) => arquivo(nome).existsSync();
+
+  @visibleForTesting
+  static set pasta(String v) => _pasta = v;
+
+  /// Com o nome que já veio. Grava do lado e troca, pra não sobrar metade.
+  static Future<void> guardaComo(String nome, List<int> bytes) async {
+    if (p.basename(nome) != nome) return;
+    final meio = arquivo('$nome.tmp');
+    await meio.writeAsBytes(bytes, flush: true);
+    await meio.rename(arquivo(nome).path);
+  }
 
   static Future<String> guardaBytes(
     List<int> bytes, [
@@ -530,6 +571,8 @@ class Repositorio {
           await conclui(x, q);
         case 'desfazer':
           await desfaz(x, q);
+        case 'chegou':
+          await ajusta({'chegou': '${chaveFeito(x.id, q)}|${e['em']}'});
         case 'adiar':
           final novo = await remarca(
             x,

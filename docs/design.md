@@ -69,21 +69,31 @@ A contagem é a mesma do Início: apenas os lembretes pendentes de hoje.
 
 ## Prioridade do cabeçalho do Início
 
-Proposta. Quando mais de um caso se aplica, é exibido apenas o primeiro da lista:
+Quando mais de um caso se aplica, é exibido apenas o primeiro da lista:
 
-1. Reunião começando em até 15 min
-2. Chegada em um local com lembrete
-3. Prazo ou ação pendente hoje
-4. Resumo do dia
+1. Reunião começando em até 15 min ou em andamento
+2. Chegada em um local com lembrete, nas últimas 2 horas
+3. Próximo lembrete com local, a até 2 horas
+4. Mais de 12 horas sem sincronizar
+5. Lembrete atrasado
+6. Dois ou mais lembretes na próxima hora
+7. Outro compromisso em andamento
+8. E-mail para enviar em até 2 horas
+9. Resumo do dia
 
 Tocar na contagem do cabeçalho expande a agenda já filtrada: Próxima hora, Pra hoje ou Atrasados. As opções aparecem embaixo da busca, e Tudo desfaz o filtro. Recolher a agenda, trocar de dia ou sair da tela também desfaz.
 
 ## Barra inferior e topo das listas
 
 - A área da barra não rola nem expande o painel. Somente os botões dela respondem ao toque.
+- As demais listas usam o mesmo tratamento, em `RolagemSuave`: o conteúdo some aos poucos nas duas pontas, com blur progressivo por trás. O efeito só aparece na ponta em que ainda há conteúdo. Vale para painéis altos, painéis com lista, escolha de ícone, modelos, busca, primeiro uso e a coluna do Perfil no tablet.
+- O cabeçalho faz parte do efeito, da alça ao título. O conteúdo passa por trás dele, e o título não tem fundo próprio. Isso vale para todos os painéis, por `ListaComTopo`, e para os cabeçalhos do Início, do Calendário, do Perfil e da nota aberta.
+- Fade e blur têm a mesma medida em todas as telas: crescem juntos em 44 (`FaixaSuave.subida`), dos quais 28 ficam fora do cabeçalho ou do rodapé. Em uma faixa maior, seguem iguais dali até a borda, com a cor em 95% e o blur em 20.
+- O fade nunca aparece sem blur, exceto na economia de bateria e em celulares sem suporte. Nesses casos, a cor chega a 100%.
+- Não usam o efeito: listas horizontais, menus suspensos, campos de texto e telas de foto.
 - Atrás da barra inferior há um único blur progressivo: forte na base e zero no topo. Começa 12 acima dos botões. O fundo acompanha, de 90% a 0.
 - Na economia de bateria não há blur, e o fundo vai de 100% a 0.
-- Na agenda, nas notas e no calendário, a lista passa por trás do cabeçalho e desaparece antes de chegar ao topo da busca. O esfumado desce 40 além do cabeçalho e só aparece depois que a pessoa rola.
+- Na agenda, nas notas e no calendário, a lista passa por trás do cabeçalho e desaparece antes de chegar ao topo da busca. O esfumado desce 28 além do cabeçalho e só aparece depois que a pessoa rola.
 
 ## Lembrete em tela cheia
 
@@ -240,7 +250,7 @@ São 78 duotone, em `docs/icones/`. No app, a escolha do ícone é organizada em
 - A capa é imagem, sem degradê. Tem 300 de altura, e o painel arredondado se sobrepõe a ela. Status bar clara nos dois temas.
 - Foto no texto: raio 24, legenda em 14 e vão de 4 entre fotos. No lembrete, a foto fica entre os dados e o local. Na lista, a foto tem margem; a capa ocupa toda a largura.
 - Elementos sobre foto (botão, pílula e pin) usam o efeito de vidro: neutral/950 a 40% + estilo Vidro/Sobre foto, com desfoque 40.
-- A nota é salva automaticamente, sem botão. No topo, Nota/Sincronia exibe um ícone e um texto curto: Sincronizado, Sincronizando ou Só neste aparelho. O nome da categoria não aparece ali.
+- A nota é salva automaticamente, sem botão. No topo, Nota/Sincronia exibe um ícone e um texto curto: No seu Drive, Falta enviar ou Só neste aparelho. O nome da categoria não aparece ali.
 - No rodapé, Botão/Me lembrar (150×56) vincula um lembrete à nota. Os estados estão logo abaixo.
 
 ### Ícone e categoria na nota nova
@@ -317,7 +327,7 @@ O texto reconhecido aparece como sugestão no botão, com o dia em azul e a hora
 - Consultar e editar são telas separadas. No calendário, os dias passados ficam esmaecidos.
 - Excluir usa as cores de feedback/danger e é sempre a última opção. O painel alto fica sobre preto (bg/atras), com a tela anterior 12 acima, reduzida a 90%, com sua cor ou foto.
 - O lembrete aberto mostra os dados em duas colunas, sempre lado a lado, com o valor em cima e o nome embaixo. A ordem segue a importância: Horário e Data, tipo de alerta e aviso antes, anotação, local, Repetição e Categoria.
-- O texto de um dado ocupa uma única linha, sem quebra. Quando não cabe, desliza na horizontal a 22 por segundo, até três vezes, com pausa de 1,6 s em cada ponta. Com Reduzir movimento ligado, termina em reticências.
+- O texto de um dado ocupa uma única linha, sem quebra. Quando não cabe, desliza na horizontal, sempre para o mesmo lado, e recomeça sem salto. Com Reduzir movimento ligado, termina em reticências.
 - Datas nos dados são abreviadas: "Sáb, 26 dez". Quando o ano é diferente do atual, usam o formato "04/01/2027".
 - Quando o local é um aplicativo, como Discord ou Google Meet, ele não é tratado como endereço: usa o ícone do aplicativo instalado ou o duotone de computador, aparece por último e não tem Ver rota. O cabeçalho do Início segue a mesma regra e não exibe botão.
 - A anotação é um texto livre do próprio lembrete. Tem seção própria, sem cortes, e os endereços de internet abrem com um toque.
@@ -345,17 +355,26 @@ O texto reconhecido aparece como sugestão no botão, com o dia em azul e a hora
 - Um ponto de 9 no canto da foto da barra avisa que há versão nova para ver ou instalar: preto no claro, branco no noturno. Some ao abrir ou dispensar as Novidades.
 - A Aparência começa no claro. Escuro e Sistema são escolha da pessoa, no Perfil.
 - O Perfil termina com a seção Sobre (uma linha, Sobre o Deixa, com o número da versão) e um botão largo: Sair ou, com o exemplo ligado, Sair do exemplo. Dentro dela ficam Verificar atualizações e Novidades desta versão.
-- Sair abre o painel Deseja sair?, com a foto de perfil e os botões Sair e Continuar aqui. Sem conta, sair remove notas, lembretes, fotos e ajustes e reinicia o primeiro uso, por isso o texto informa a quantidade que será perdida e orienta a exportar uma cópia antes.
+- Sair abre o painel Sair do Deixa?, com a foto de perfil e os botões Sair e Continuar aqui. Sair remove notas, lembretes, fotos e ajustes do celular e reinicia o primeiro uso. O texto informa a quantidade. Quando tudo já está no Drive, avisa que o conteúdo continua lá. Caso contrário, orienta a sincronizar ou exportar uma cópia antes.
 - Dados de exemplo fica escondido em Sobre e aparece após quatro toques no número da versão. Preenche o app com notas e lembretes fictícios mantidos apenas na memória. Avisos e widgets continuam com os dados reais, e o modo continua após fechar o app, até a pessoa tocar em Sair do exemplo, no fim do Perfil. Abrir um aviso ou widget só pausa o modo, porque os dois usam os dados reais, e ele volta na próxima abertura.
 - Datas repetidas aparecem uma única vez. O mesmo aniversário em calendários diferentes também, com o nome mais bem escrito e a inicial maiúscula. No mesmo calendário, dois nomes são tratados como duas pessoas. Com os feriados do app ativos, os do celular são ocultados.
 - O título diz "Agenda de sexta" nos dias próximos. Nos demais, exibe apenas a data: "30 de janeiro de 26".
 
 ### Ainda falta definir
 
-- Conflito: a mesma nota editada em dois aparelhos.
 - Compartilhar nota e lembrete com outras pessoas.
 - Pessoas convidadas: como aceitar e recusar um lembrete.
 - Pasta, filtro ou categoria: hoje os três nomes aparecem.
+
+### Sincronização
+
+- O topo da tela mostra a foto, o nome e o e-mail da conta Google. A foto e o nome aparecem também no Perfil, quando a pessoa não escolheu outros.
+- Em seguida vêm o estado do Google Drive, o espaço em uso e os ajustes: Sincronizar sozinho, Só no Wi-Fi e Incluir fotos.
+- As ações são Trocar de conta, Desconectar do Drive, Exportar, Apagar do Drive e Apagar do Drive e do celular. Só as duas últimas usam feedback/danger, porque desconectar não apaga nada.
+- Sincronizar agora é um botão largo, sempre visível.
+- O envio ocorre 8 segundos após a última alteração, ao abrir o app e ao sair dele.
+- Quando a mesma nota muda em dois aparelhos, as duas versões são guardadas até a escolha. A nota, o Perfil e a tela Sincronização avisam. O painel Qual versão fica? mostra o que mudou e sugere a mais recente.
+- Em lembretes e categorias, vale a alteração mais recente. Os concluídos dos dois aparelhos são somados. Um item excluído em um aparelho e editado no outro é mantido.
 
 ### Casos do cabeçalho
 
@@ -378,11 +397,25 @@ A frase varia conforme a situação. O fundo é noir nos dois temas.
 - 09 · Lembrete atrasado · novo
 - 10 · Acontecendo agora · novo
 - 11 · Retomar nota · novo
-- 12 · Sem internet · novo
+- 12 · Sem sincronizar · novo
+
+O caso 12 aparece somente após 12 horas sem sincronizar, quando o app não consegue fazer isso sozinho. Exibe há quanto tempo foi a última vez e confirma que tudo está salvo no celular. O botão é Tentar de novo ou, quando o acesso ao Drive foi perdido, Entrar de novo. Depois de uma tentativa sem sucesso, o caso só volta a aparecer 12 horas mais tarde.
 
 ## Padrões de fundo
 
 São três padrões: estrelas, geométrico e pontos. Aparecem no fundo preto do cabeçalho em Primeiro uso, Início, Calendário, Perfil e widgets, um por vez. Agenda, Notas e nota aberta em tela cheia não usam padrão.
+
+O de estrelas tem 468 de altura e desaparece aos poucos, até 430.
+
+## Avisos do Perfil
+
+- Aparecem acima das opções, um por vez. Quando há mais de um, o próximo fica visível na borda, e a pessoa passa com o dedo. Não há troca automática.
+- A ordem é: nota com duas versões, atualização disponível e novidades da versão.
+
+## Curiosidade do feriado
+
+- O painel do feriado mostra um cartão Você sabia?, com um fato conferido sobre a data.
+- O fato muda uma vez por dia e somente depois de visto. Se a pessoa não abrir o painel, encontra o mesmo na próxima vez.
 
 ## Telas grandes
 
@@ -467,15 +500,16 @@ A tabela descreve cada animação. Os valores de mola indicam rigidez / amorteci
 | Abrir o menu da nota | Cresce a partir do botão e retorna a ele. | 380, ratio 0,8 | Sem |
 | Abrir nota | O card se expande até ocupar a tela. No protótipo ela entra pela direita, porque o Figma não faz essa troca bem. | 300 / 29 | Sem |
 | Passos do primeiro uso | Ao tocar em Começar, o painel branco sobe, e o progresso, o voltar e o título aparecem no topo com fade. A partir do passo 2, a tela avança lateralmente. | 220 / 30 no primeiro, 260 / 32 nos outros | Sem |
+| Trocar o tema | A tela anterior desaparece sobre a nova em um único fade. Todos os elementos mudam juntos. | Fade de 0,3 s | Sem |
 | Sincronizar | O ícone da nuvem é trocado com fade, sem rotação contínua. | Fade de 0,2 s | Sem |
 | Apertar um botão | É reduzido a 97% durante o toque e volta ao tamanho original ao soltar. | 0,1 s | Sem |
 
-A vibração é leve e ocorre apenas quando há uma alteração: concluir, excluir, ativar uma chave, marcar um item, fixar e iniciar um arraste. Abrir painel, trocar de aba e tocar em botões não vibram.
+A vibração é leve e ocorre apenas quando há uma alteração: criar, concluir, excluir, escolher uma opção, ativar uma chave, marcar um item, fixar, iniciar um arraste e terminar uma sincronização pedida. Abrir painel, trocar de aba e tocar em botões não vibram.
 
 Há dois tipos de painel, com comportamentos distintos:
 
 - **Parte da tela:** Início, notas, Perfil e Calendário. Rolar ou arrastar para cima leva o painel ao topo, e o fundo preto assume a cor dele.
-- **Por cima da tela:** todo painel que abre e fecha, como Novidades, Lembrete e Categorias. Mantém o tamanho em que abriu. A rolagem move somente a lista, e arrastar para baixo fecha o painel. A única exceção é Criar lembrete, que reúne a etapa rápida e a completa no mesmo painel.
+- **Por cima da tela:** todo painel que abre e fecha, como Novidades, Lembrete e Categorias. Arrastar para baixo fecha o painel. O painel alto mantém o tamanho em que abriu. O painel com lista abre com 72% da altura e cresce até o topo quando a lista rola. Criar lembrete reúne a etapa rápida e a completa no mesmo painel.
 
 No Perfil, o painel sobe com a rolagem até o topo da tela, e o fundo preto assume a cor dele. Quando a foto e o nome saem da tela, o título Configurações aparece fixo no alto. Se o gesto terminar no meio, o painel vai para a posição mais próxima. Se todo o conteúdo couber na tela cheia, a lista não rola.
 
@@ -500,7 +534,7 @@ A direção indica a posição da tela na navegação. A tela sai sempre pelo me
 | Interromper | Toda animação pode ser interrompida por um toque. Nenhuma bloqueia a tela. |
 | O que animar | Apenas posição, escala e opacidade. Altura, sombra e desfoque não são animados quadro a quadro. Durante a troca de tela, o desfoque é desativado e a tela de trás é exibida como imagem. |
 | Painéis sem oscilação | Ultrapassar a posição final deixaria um espaço vazio na base da tela. |
-| Tela em repouso | Não há animação em repetição. O padrão de fundo é uma imagem fixa. |
+| Tela em repouso | Não há animação em repetição, exceto o texto que não cabe na linha. O padrão de fundo é uma imagem fixa. |
 | Reduzir movimento | Com o ajuste do celular ligado, os movimentos são substituídos por um fade de 0,2 s. |
 | Quadros atrasados | Quando um quadro demora mais de 34 ms, a animação avança só 17 ms, por até três quadros seguidos. Trabalho pesado em segundo plano espera a animação terminar. |
 | Abrir | Exibe imediatamente o conteúdo salvo no celular. A sincronização ocorre em seguida, sem tela de espera. |

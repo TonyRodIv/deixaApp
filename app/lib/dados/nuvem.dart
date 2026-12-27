@@ -7,14 +7,12 @@ import 'banco.dart';
 import 'drive.dart';
 import 'repositorio.dart' show repoProvider;
 
-/// Um arquivo lá na nuvem. [mudouEm] é o que diz quem é mais novo.
-typedef ArquivoNaNuvem = ({String nome, DateTime mudouEm});
+/// Um arquivo lá na nuvem. A [marca] muda quando o conteúdo muda.
+typedef ArquivoNaNuvem = ({String nome, DateTime mudouEm, String marca});
 
 /// O encaixe do Google Drive. O app conversa só com isto: quando o Drive
 /// entrar, vira uma classe nova aqui e nenhuma tela muda.
-///
-/// Falta decidir o que fazer quando a mesma nota muda em dois aparelhos. Por
-/// isso ainda não existe quem mande e quem busque sozinho.
+/// Quem manda e busca é o `Sincronizador`.
 abstract interface class Nuvem {
   bool get conectada;
   Future<List<ArquivoNaNuvem>> lista();
@@ -53,8 +51,10 @@ final nuvemProvider = Provider<Nuvem>((ref) {
   return n;
 });
 
-/// Nos ajustes, o e-mail da conta conectada. Só ele: o acesso fica com o Google.
-const contaGuardada = 'google';
+/// Nos ajustes, o e-mail da conta conectada. O acesso fica com o Google. Nome
+/// e foto são só pra mostrar.
+const contaGuardada = 'google', contaNome = 'googleNome';
+const contaFoto = 'googleFoto';
 
 /// Na abertura: lembra da conta, sem tela e sem internet.
 Future<void> voltaConta(ProviderContainer c) async {
@@ -77,15 +77,49 @@ abstract final class Pacote {
   static String daFoto(String nome) => 'fotos/$nome';
 
   static Uint8List nota(Nota n) => _fecha(n.toJson());
-  static Uint8List lembrete(Lembrete l) => _fecha(l.toJson());
+
+  /// As vezes concluídas vão junto, em ordem.
+  static Uint8List lembrete(Lembrete l, [List<Feito> feitos = const []]) =>
+      _fecha(
+        l.toJson(),
+        feitos: [
+          for (final f in [
+            ...feitos,
+          ]..sort((a, b) => a.quando.compareTo(b.quando)))
+            [f.quando.millisecondsSinceEpoch, if (f.pulado) 1],
+        ],
+      );
+  static Uint8List categorias(List<Categoria> l) => _fecha({
+    'categorias': [for (final c in l) c.toJson()],
+  });
 
   static Nota abreNota(Uint8List b) => Nota.fromJson(_abre(b));
   static Lembrete abreLembrete(Uint8List b) =>
       Lembrete.fromJson({...lembreteDeAntes, ..._abre(b)});
 
+  static List<Categoria> abreCategorias(Uint8List b) => [
+    for (final c in _abre(b)['categorias'] as List)
+      Categoria.fromJson(c as Map<String, dynamic>),
+  ];
+
+  static List<Feito> abreFeitos(Uint8List b) {
+    final m = jsonDecode(utf8.decode(b)) as Map<String, dynamic>;
+    final id = (m['dados'] as Map<String, dynamic>)['id'] as String;
+    return [
+      for (final f in m['feitos'] as List? ?? const [])
+        Feito(
+          lembreteId: id,
+          quando: DateTime.fromMillisecondsSinceEpoch((f as List)[0] as int),
+          pulado: f.length > 1,
+        ),
+    ];
+  }
+
   static const _versao = 1;
-  static Uint8List _fecha(Map<String, dynamic> m) =>
-      utf8.encode(jsonEncode({'versao': _versao, 'dados': m}));
+  static Uint8List _fecha(Map<String, dynamic> m, {List<Object>? feitos}) =>
+      utf8.encode(
+        jsonEncode({'versao': _versao, 'dados': m, 'feitos': ?feitos}),
+      );
 
   static Map<String, dynamic> _abre(Uint8List b) {
     final m = jsonDecode(utf8.decode(b)) as Map<String, dynamic>;

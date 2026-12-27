@@ -102,12 +102,31 @@ class Ajustes extends Table {
   Set<Column> get primaryKey => {chave};
 }
 
-@DriftDatabase(tables: [Categorias, Lembretes, Feitos, Notas, Ajustes])
+/// Como cada arquivo do Drive estava na última sincronização. Ver
+/// `Sincronizador`.
+@DataClassName('Sincronia')
+class Sincronias extends Table {
+  TextColumn get nome => text()();
+
+  /// Marca do conteúdo neste celular e no Drive.
+  TextColumn get daqui => text()();
+  TextColumn get dela => text()();
+
+  /// A versão do outro aparelho, até a pessoa escolher qual fica.
+  TextColumn get conflito => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {nome};
+}
+
+@DriftDatabase(
+  tables: [Categorias, Lembretes, Feitos, Notas, Ajustes, Sincronias],
+)
 class Banco extends _$Banco {
   Banco([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'deixa'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -123,20 +142,22 @@ class Banco extends _$Banco {
         await m.addColumn(lembretes, lembretes.anotacao);
         await m.addColumn(lembretes, lembretes.modoAviso);
       }
+      if (de < 5) await m.createTable(sincronias);
     },
   );
 
   /// As categorias de quem está começando.
+  static const iniciais = [
+    ('pessoal', 'Pessoal'),
+    ('projetos', 'Projetos'),
+    ('ideias', 'Ideias'),
+    ('agenda', 'Agenda'),
+    ('feedback', 'Feedback'),
+    ('leitura', 'Leitura'),
+    ('referencias', 'Referências'),
+  ];
+
   Future<void> _semeia() async {
-    const iniciais = [
-      ('pessoal', 'Pessoal'),
-      ('projetos', 'Projetos'),
-      ('ideias', 'Ideias'),
-      ('agenda', 'Agenda'),
-      ('feedback', 'Feedback'),
-      ('leitura', 'Leitura'),
-      ('referencias', 'Referências'),
-    ];
     await batch((b) {
       for (final (i, (id, nome)) in iniciais.indexed) {
         b.insert(

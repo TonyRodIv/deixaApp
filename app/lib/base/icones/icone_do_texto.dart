@@ -295,6 +295,7 @@ const pistasDeIcone = <String, List<String>>{
     'videochamada',
     'retornar a ligacao',
   ],
+  'email': ['e-?mail'],
   'feedback': [
     'mandar mensagem',
     'responder',
@@ -304,8 +305,6 @@ const pistasDeIcone = <String, List<String>>{
     'feedback',
     'retorno',
     'avisar',
-    'email',
-    'e-mail',
     'falar com',
     'conversar',
     'perguntar',
@@ -459,7 +458,6 @@ const pistasDeIcone = <String, List<String>>{
     'certidao',
   ],
   'sono': ['dormir', 'acordar', 'cochilo', 'descansar', 'despertar'],
-  'email': ['e-?mail', 'responder o email'],
   'agua': ['beber agua', 'tomar agua', r'agua$', 'hidratar'],
   'projetos': [
     'projeto',

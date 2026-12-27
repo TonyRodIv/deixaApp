@@ -6,8 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../base/frase/datas.dart';
 import '../../base/pecas/campo.dart';
 import '../../base/pecas/noir.dart';
-import '../../base/pecas/tela_noir.dart';
 import '../../base/pecas/transicoes.dart';
+import '../../base/pecas/rolagem_suave.dart';
 import '../../base/tema/tema.dart';
 import '../../dados/repositorio.dart';
 import '../agenda/linha.dart';
@@ -57,7 +57,6 @@ class _PainelDoInicioState extends ConsumerState<PainelDoInicio> {
             PinnedHeaderSliver(
               child: SomeAtras(
                 cor: c.surfaceCard,
-                altura: SomeAtras.busca,
                 child: Column(
                   children: [
                     Padding(
@@ -158,7 +157,6 @@ class _PainelDoDiaState extends ConsumerState<PainelDoDia> {
             PinnedHeaderSliver(
               child: SomeAtras(
                 cor: context.cores.surfaceCard,
-                altura: 8,
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(m, 24, m, 8),
                   child: TituloDoDia(dia, sentido: _sentido),
@@ -181,13 +179,16 @@ class PainelDoPerfil extends StatelessWidget {
   const PainelDoPerfil({super.key});
 
   @override
-  Widget build(BuildContext context) => const CustomScrollView(
-    slivers: [
-      SliverPadding(
-        padding: EdgeInsets.only(top: 22),
-        sliver: AjustesDoPerfil(16),
-      ),
-    ],
+  Widget build(BuildContext context) => RolagemSuave(
+    ateABorda: true,
+    lista: (_, _) => const CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.only(top: 22),
+          sliver: AjustesDoPerfil(16),
+        ),
+      ],
+    ),
   );
 }
 

@@ -237,7 +237,7 @@ class Tela(
         cv.save()
         cv.clipPath(canto(RectF(0f, 0f, w, h), 28f, 28f, 28f, 28f))
         val k = max(1f, (w + 8) / 448)
-        imagem(b, RectF(-4f, -2f, -4 + 448 * k, -2 + 312 * k))
+        imagem(b, RectF(-4f, -2f, -4 + 448 * k, -2 + 448f * b.height / b.width * k))
         cv.restore()
     }
 

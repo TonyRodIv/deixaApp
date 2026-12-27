@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../base/icones/categorias_icone.dart';
@@ -5,6 +6,8 @@ import '../../base/icones/icone_do_texto.dart';
 import '../../base/icones/icone_vivo.dart';
 import '../../base/icones/icone_duotone.dart';
 import '../../base/icones/nomes.dart';
+import '../../base/movimento.dart';
+import '../../base/pecas/botoes.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/linhas.dart';
 import '../../base/pecas/painel.dart';
@@ -52,53 +55,274 @@ class BotaoDoIcone extends StatelessWidget {
 
 /// Nulo se desistiu, vazio pra voltar ao automático.
 Future<String?> _escolhe(BuildContext context, String atual, String titulo) =>
-    abre(context, Chegada.painelBaixo, (context) {
-      final c = context.cores;
-      final sugerido = iconePeloTexto(titulo);
-      return PainelBaixo(
-        rola: true,
+    abre(
+      context,
+      Chegada.painelBaixo,
+      (_) => _EscolheIcone(atual: atual, titulo: titulo),
+    );
 
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Ícone',
-              style: Textos.tituloPainel.copyWith(color: c.textPrimary),
-            ),
-            const SizedBox(height: 14),
-            LinhaDoPadrao(
-              icone: sugerido,
-              titulo: 'Automático',
-              apoio: 'Segue o que você escreveu',
-              ativo: atual.isEmpty,
-              aoTocar: () => Navigator.pop(context, ''),
-            ),
-            const SizedBox(height: 12),
-            Flexible(
-              child: GradeDeIcones(
-                atual: atual,
-                aoEscolher: (i) => Navigator.pop(context, i.name),
-              ),
-            ),
-          ],
+class _EscolheIcone extends StatefulWidget {
+  const _EscolheIcone({required this.atual, required this.titulo});
+  final String atual, titulo;
+
+  @override
+  State<_EscolheIcone> createState() => _EscolheIconeState();
+}
+
+class _EscolheIconeState extends State<_EscolheIcone> {
+  final _icones = RolaIcones();
+
+  @override
+  void dispose() {
+    _icones.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PainelBaixo.lista(
+    controle: _icones.rolagem,
+    topo: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Ícone',
+          style: Textos.tituloPainel.copyWith(color: context.cores.textPrimary),
         ),
-      );
-    });
+        const SizedBox(height: 10),
+        FiltrosDeIcones(_icones),
+        const SizedBox(height: 4),
+      ],
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: 8),
+        LinhaDoPadrao(
+          icone: iconePeloTexto(widget.titulo),
+          titulo: 'Automático',
+          apoio: 'Segue o que você escreveu',
+          ativo: widget.atual.isEmpty,
+          aoTocar: () => Navigator.pop(context, ''),
+        ),
+        GradeDeIcones(
+          _icones,
+          atual: widget.atual,
+          aoEscolher: (i) => Navigator.pop(context, i.name),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Liga os filtros, presos no topo do painel, à grade que rola embaixo. Tocar
+/// leva até a parte, e a acesa acompanha a rolagem.
+class RolaIcones extends ChangeNotifier {
+  RolaIcones() {
+    rolagem.addListener(_acompanha);
+  }
+
+  final rolagem = ScrollController();
+  final titulos = {for (final g in CategoriaDeIcone.values) g: GlobalKey()};
+  CategoriaDeIcone acesa = CategoriaDeIcone.values.first;
+
+  /// Indo pra categoria tocada: as do caminho não acendem.
+  bool _indo = false;
+
+  @override
+  void dispose() {
+    rolagem.dispose();
+    super.dispose();
+  }
+
+  /// Onde a rolagem para pra [g] ficar logo abaixo do topo. Todas estão
+  /// montadas, porque a grade inteira é uma coluna só.
+  double? _onde(CategoriaDeIcone g) {
+    final caixa = titulos[g]!.currentContext?.findRenderObject();
+    if (caixa == null) return null;
+    final v = RenderAbstractViewport.maybeOf(caixa);
+    return v?.getOffsetToReveal(caixa, 0).offset;
+  }
+
+  void _acompanha() {
+    if (_indo) return;
+    final p = rolagem.position;
+    var g = CategoriaDeIcone.values.first;
+    if (p.extentAfter < 1) {
+      g = CategoriaDeIcone.values.last;
+    } else {
+      for (final x in CategoriaDeIcone.values) {
+        if ((_onde(x) ?? double.infinity) <= p.pixels + 40) g = x;
+      }
+    }
+    _acende(g);
+  }
+
+  void _acende(CategoriaDeIcone g) {
+    if (g == acesa) return;
+    acesa = g;
+    notifyListeners();
+  }
+
+  Future<void> vai(BuildContext context, CategoriaDeIcone g) async {
+    Vibra.selecao();
+    _acende(g);
+    final para = _onde(g);
+    if (para == null) return;
+    final alvo = para.clamp(0.0, rolagem.position.maxScrollExtent);
+    if (Movimento.parado(context)) return rolagem.jumpTo(alvo);
+    _indo = true;
+    await rolagem.animateTo(
+      alvo,
+      duration: Tempos.tela,
+      curve: Curves.easeOutCubic,
+    );
+    _indo = false;
+  }
+}
+
+/// As categorias, numa linha que rola de lado.
+class FiltrosDeIcones extends StatefulWidget {
+  const FiltrosDeIcones(this.icones, {super.key});
+  final RolaIcones icones;
+
+  @override
+  State<FiltrosDeIcones> createState() => _FiltrosDeIconesState();
+}
+
+class _FiltrosDeIconesState extends State<FiltrosDeIcones> {
+  final _etiquetas = {for (final g in CategoriaDeIcone.values) g: GlobalKey()};
+
+  @override
+  void initState() {
+    super.initState();
+    widget.icones.addListener(_mudou);
+  }
+
+  @override
+  void dispose() {
+    widget.icones.removeListener(_mudou);
+    super.dispose();
+  }
+
+  void _mudou() {
+    setState(() {});
+    final c = _etiquetas[widget.icones.acesa]!.currentContext;
+    // Só de lado: a grade não pode andar junto.
+    final linha = c == null ? null : Scrollable.maybeOf(c)?.position;
+    linha?.ensureVisible(
+      c!.findRenderObject()!,
+      alignment: .5,
+      duration: Movimento.tempo(context, Tempos.troca),
+      curve: Curvas.entra,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => _linhaDeFiltros([
+    for (final g in CategoriaDeIcone.values)
+      Etiqueta(
+        g.curto,
+        key: _etiquetas[g],
+        ativo: widget.icones.acesa == g,
+        aoTocar: () => widget.icones.vai(context, g),
+      ),
+  ]);
+}
+
+Widget _linhaDeFiltros(List<Widget> filhos) => SizedBox(
+  height: 48,
+  child: SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    clipBehavior: Clip.none,
+    child: Row(spacing: 6, children: filhos),
+  ),
+);
 
 /// Todos os ícones, separados por assunto.
 class GradeDeIcones extends StatelessWidget {
-  const GradeDeIcones({
+  const GradeDeIcones(
+    this.icones, {
     super.key,
     required this.atual,
     required this.aoEscolher,
-    this.solta = true,
+  });
+  final RolaIcones icones;
+  final String atual;
+  final ValueChanged<Duotone> aoEscolher;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final g in CategoriaDeIcone.values)
+        _Parte(g, atual, aoEscolher, chave: icones.titulos[g]),
+    ],
+  );
+}
+
+/// Dentro de uma tela que já rola: a categoria acesa mostra só os dela.
+class GradeFixaDeIcones extends StatefulWidget {
+  const GradeFixaDeIcones({
+    super.key,
+    required this.atual,
+    required this.aoEscolher,
   });
   final String atual;
   final ValueChanged<Duotone> aoEscolher;
 
-  /// Falso dentro de uma tela que já rola.
-  final bool solta;
+  @override
+  State<GradeFixaDeIcones> createState() => _GradeFixaDeIconesState();
+}
+
+class _GradeFixaDeIconesState extends State<GradeFixaDeIcones> {
+  /// Nula é tudo.
+  CategoriaDeIcone? _acesa;
+
+  void _vai(CategoriaDeIcone? g) {
+    Vibra.selecao();
+    setState(() => _acesa = g);
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _linhaDeFiltros([
+        Etiqueta('Todos', ativo: _acesa == null, aoTocar: () => _vai(null)),
+        for (final g in CategoriaDeIcone.values)
+          Etiqueta(g.curto, ativo: _acesa == g, aoTocar: () => _vai(g)),
+      ]),
+      AnimatedSize(
+        duration: Movimento.tempo(context, Tempos.troca),
+        curve: Curvas.entra,
+        alignment: Alignment.topCenter,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, g)
+                in (_acesa == null ? CategoriaDeIcone.values : [_acesa!])
+                    .indexed)
+              _Parte(g, widget.atual, widget.aoEscolher, cima: i == 0 ? 8 : 20),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+class _Parte extends StatelessWidget {
+  const _Parte(
+    this.g,
+    this.atual,
+    this.aoEscolher, {
+    this.chave,
+    this.cima = 20,
+  });
+  final CategoriaDeIcone g;
+  final String atual;
+  final ValueChanged<Duotone> aoEscolher;
+  final Key? chave;
+  final double cima;
 
   static const _grade = SliverGridDelegateWithMaxCrossAxisExtent(
     maxCrossAxisExtent: 62,
@@ -108,34 +332,30 @@ class GradeDeIcones extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => CustomScrollView(
-    shrinkWrap: true,
-    physics: solta ? null : const NeverScrollableScrollPhysics(),
-    slivers: [
-      for (final g in CategoriaDeIcone.values) ...[
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.only(
-              top: g == CategoriaDeIcone.values.first ? 4 : 20,
-              bottom: 8,
-            ),
-            child: Semantics(
-              header: true,
-              child: Text(
-                g.nome,
-                style: Textos.apoioTexto.copyWith(
-                  color: context.cores.textSecondary,
-                ),
-              ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        key: chave,
+        padding: EdgeInsets.only(top: cima, bottom: 8),
+        child: Semantics(
+          header: true,
+          child: Text(
+            g.nome,
+            style: Textos.apoioTexto.copyWith(
+              color: context.cores.textSecondary,
             ),
           ),
         ),
-        SliverGrid.builder(
-          gridDelegate: _grade,
-          itemCount: g.icones.length,
-          itemBuilder: (context, n) => _icone(context, g.icones[n]),
-        ),
-      ],
+      ),
+      GridView.builder(
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: _grade,
+        itemCount: g.icones.length,
+        itemBuilder: (context, n) => _icone(context, g.icones[n]),
+      ),
     ],
   );
 

@@ -14,6 +14,10 @@ class Desfoque extends StatefulWidget {
   final Color cor;
 
   static ui.FragmentProgram? _programa;
+  static bool get tem => _programa != null;
+
+  /// Nulo onde o shader não roda.
+  static ui.FragmentShader? shader() => _programa?.fragmentShader();
 
   /// Antes do primeiro quadro, pra barra não trocar de fundo com o app aberto.
   static Future<void> prepara() async {
@@ -31,7 +35,7 @@ class Desfoque extends StatefulWidget {
 
 class _DesfoqueState extends State<Desfoque> {
   static const _forca = 20.0;
-  late final _shader = Desfoque._programa?.fragmentShader();
+  late final _shader = Desfoque.shader();
 
   @override
   void dispose() {
@@ -63,7 +67,9 @@ class _DesfoqueState extends State<Desfoque> {
           // 0 e 1 são o tamanho da tela, que o Flutter preenche.
           s
             ..setFloat(2, _forca * dpr)
-            ..setFloat(3, l.maxHeight * dpr);
+            ..setFloat(3, l.maxHeight * dpr)
+            ..setFloat(4, -1)
+            ..setFloat(5, 0);
           return ClipRect(
             child: BackdropFilter(
               filter: ui.ImageFilter.shader(s),

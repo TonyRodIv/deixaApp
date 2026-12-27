@@ -1,10 +1,11 @@
 #include <flutter/runtime_effect.glsl>
 
-// Blur progressivo de uma passada só: forte embaixo, zero em cima.
-// O mesmo do Maré, sem o lado de cima.
+// Blur progressivo de uma passada só: forte num lado da faixa, zero no outro.
 uniform vec2 u_tela;
-uniform float u_raio;  // na borda de baixo, em pixels físicos
+uniform float u_raio;  // no lado forte, em pixels físicos
 uniform float u_faixa; // altura da faixa, em pixels físicos
+uniform float u_topo;  // onde a faixa começa. Negativo: encosta no fim da tela
+uniform float u_cima;  // 1: o lado forte é o de cima
 uniform sampler2D u_textura;
 
 out vec4 cor;
@@ -19,9 +20,11 @@ void main() {
     uv.y = 1.0 - uv.y;
     #endif
 
-    // 0 no alto da faixa, 1 no fim da tela.
+    // 0 no lado fraco da faixa, 1 no lado forte.
     float faixa = max(min(u_faixa, u_tela.y), 1.0);
-    float t = clamp((p.y - (u_tela.y - faixa)) / faixa, 0.0, 1.0);
+    float topo = u_topo < 0.0 ? u_tela.y - faixa : u_topo;
+    float t = clamp((p.y - topo) / faixa, 0.0, 1.0);
+    if (u_cima > 0.5) t = 1.0 - t;
     float raio = u_raio * pow(t, 1.5);
     vec4 nitido = texture(u_textura, uv);
     if (raio < 0.15) {

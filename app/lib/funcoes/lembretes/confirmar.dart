@@ -114,20 +114,16 @@ class _TelaConfirmarState extends ConsumerState<TelaConfirmar> {
     await abre<void>(
       context,
       Chegada.painelBaixo,
-      (c) => PainelBaixo(
-        rola: true,
-
+      (c) => PainelBaixo.lista(
         child: StatefulBuilder(
-          builder: (c, muda) => SingleChildScrollView(
-            child: ConteudoCampo(
-              campo: campo,
-              r: r,
-              aoMudar: ({bool fecha = false}) {
-                muda(() {});
-                setState(() {});
-                if (fecha) Navigator.pop(c);
-              },
-            ),
+          builder: (c, muda) => ConteudoCampo(
+            campo: campo,
+            r: r,
+            aoMudar: ({bool fecha = false}) {
+              muda(() {});
+              setState(() {});
+              if (fecha) Navigator.pop(c);
+            },
           ),
         ),
       ),

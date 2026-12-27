@@ -8,6 +8,7 @@ import '../cantos/cantos.dart';
 import '../frase/leitor.dart';
 import '../tema/tema.dart';
 import 'menu_texto.dart';
+import 'rolagem_suave.dart';
 import 'toque.dart';
 
 /// Campo liso, sem nada do visual do Material.
@@ -77,7 +78,12 @@ class Entrada extends StatelessWidget {
     keyboardType: tipo,
     contextMenuBuilder: menu ?? MenuDeTexto.comum,
     cursorColor: Paleta.orange500,
-    scrollPadding: EdgeInsets.fromLTRB(20, 20, 20, folga),
+    scrollPadding: EdgeInsets.fromLTRB(
+      20,
+      20,
+      20,
+      folga + RolagemSuave.coberto(context),
+    ),
     cursorWidth: 2,
     cursorRadius: const Radius.circular(1),
     keyboardAppearance: context.cores.surfaceCard.computeLuminance() > .5

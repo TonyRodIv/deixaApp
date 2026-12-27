@@ -22,6 +22,7 @@ import '../../base/pecas/tela_noir.dart';
 import '../../base/pecas/toque.dart';
 import '../../base/pecas/transicoes.dart';
 import '../../base/rota.dart';
+import '../../base/pecas/rolagem_suave.dart';
 import '../../base/tema/tema.dart';
 import '../../dados/repositorio.dart';
 import '../agenda/convite.dart';
@@ -420,12 +421,14 @@ class _TelaPrimeiroUsoState extends ConsumerState<TelaPrimeiroUso>
     final conteudo = AndaPraLado(
       passo: p,
       sentido: _sentido,
-      child: SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: grande
-            ? const EdgeInsets.fromLTRB(0, 40, 0, 16)
-            : const EdgeInsets.fromLTRB(24, 28, 24, 16),
-        child: _conteudo(p),
+      child: RolagemSuave(
+        lista: (_, _) => SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: grande
+              ? const EdgeInsets.fromLTRB(0, 40, 0, 16)
+              : const EdgeInsets.fromLTRB(24, 28, 24, 16),
+          child: _conteudo(p),
+        ),
       ),
     );
     final acoes = Column(
@@ -921,7 +924,7 @@ class _DoisCardsState extends State<_DoisCards>
                     'Pendências e o plano de segunda.',
                     'Hoje · 16:40',
                     Image.asset(
-                      'assets/fotos/gatos.webp',
+                      'assets/fotos/gato.webp',
                       width: 178,
                       height: 58,
                       fit: BoxFit.cover,

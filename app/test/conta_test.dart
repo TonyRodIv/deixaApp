@@ -98,7 +98,11 @@ void main() {
   }
 
   Future<void> toca(WidgetTester t, String texto) async {
-    await t.ensureVisible(find.text(texto).last);
+    // No meio da tela: na borda, o rodapé fica por cima.
+    await Scrollable.ensureVisible(
+      t.element(find.text(texto).last),
+      alignment: .4,
+    );
     await anda(t);
     await t.tap(find.text(texto).last);
     await anda(t);
@@ -106,7 +110,7 @@ void main() {
 
   Future<void> fecha(WidgetTester t) async {
     await t.pumpWidget(const SizedBox());
-    await t.pump(const Duration(seconds: 10));
+    await t.pump(const Duration(minutes: 2));
     await t.runAsync(b.close);
   }
 
@@ -128,9 +132,9 @@ void main() {
     });
   }
 
-  testWidgets('sair do Google deixa as notas', (t) async {
+  testWidgets('desconectar deixa as notas', (t) async {
     await monta(t, abreConta);
-    await toca(t, 'Sair do Google');
+    await toca(t, 'Desconectar do Drive');
     expect(Drive.conectado, isFalse);
     expect(find.text('Continuar com o Google'), findsOneWidget);
     expect(await notas(t), 1);

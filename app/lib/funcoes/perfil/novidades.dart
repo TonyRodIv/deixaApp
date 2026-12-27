@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,7 @@ import '../../base/rota.dart';
 import '../../base/tema/tema.dart';
 import '../../dados/atualiza.dart';
 import '../../dados/repositorio.dart';
+import '../../dados/sincroniza.dart';
 import '../inicio/estado.dart';
 import '../lembretes/criar_rapido.dart';
 import 'conta.dart';
@@ -46,14 +48,61 @@ class Novidade {
 /// quem está instalando. Nulo quando não tem nada que mereça: aí vai uma dica.
 /// Com foto, ela fica em `tool/destaque.webp`.
 const Destaque? destaque = Destaque(
-  'Cada lembrete avisa do seu jeito',
-  'Escolha entre notificação e tela cheia.',
-  'lembrete',
+  'Suas notas no Google Drive',
+  'Trocou de celular? Entre com a mesma conta e tudo volta.',
+  'nuvem',
 );
 
 /// As 3 últimas versões. A primeira é a atual. Um teste cobra os dois. Toda
 /// versão nova entra aqui, com atalho e prévia.
 final novidades = <(String, List<Novidade>)>[
+  (
+    '2.1.1',
+    [
+      Novidade(
+        'Suas notas no Google Drive',
+        'Notas, fotos e lembretes ficam guardados na sua conta e aparecem em '
+            'outro aparelho com o mesmo login. Continua opcional.',
+        previa: (_) => const PreviaDrive(),
+        atalho: 'Abrir Sincronização',
+        icone: LucideIcons.cloud,
+        ir: (c, _) => abreConta(c),
+      ),
+      Novidade(
+        'Você escolhe qual versão fica',
+        'Se a mesma nota mudar em dois aparelhos antes de sincronizar, o app '
+            'guarda as duas e pergunta.',
+        previa: (_) => const PreviaVersoes(),
+      ),
+      Novidade(
+        'Aviso de falta de sincronização',
+        'Depois de 12 horas sem conseguir sincronizar, o Início mostra há '
+            'quanto tempo. Tudo continua salvo no celular.',
+        previa: (_) => const PreviaSemSincronizar(),
+      ),
+      Novidade(
+        'Curiosidades nos feriados',
+        'Abra um feriado no Calendário pra ver uma. No dia seguinte aparece '
+            'outra.',
+        previa: (_) => const PreviaCuriosidade(),
+        atalho: 'Ver o calendário',
+        icone: LucideIcons.calendar,
+        ir: (_, casa) => casa.vai(Aba.calendario),
+      ),
+      Novidade(
+        'Atalhos na escolha de ícone',
+        'Toque em uma categoria e a lista vai até ela. O painel cresce '
+            'quando você rola.',
+        previa: (_) => const PreviaAtalhos(),
+      ),
+      Novidade(
+        'Listas com o fim suave',
+        'O que rola passa desfocado atrás do título e dos botões, em vez de '
+            'ser cortado.',
+        previa: (_) => const PreviaFimSuave(),
+      ),
+    ],
+  ),
   (
     '2.1.0',
     [
@@ -95,8 +144,7 @@ final novidades = <(String, List<Novidade>)>[
       ),
       Novidade(
         'Entrar com o Google',
-        'Conecte sua conta em Sincronização. As notas ainda ficam só no '
-            'celular: a cópia no Drive vem em outra versão.',
+        'Conecte sua conta em Sincronização, com a foto e o nome dela.',
         previa: (_) => const PreviaConta(),
         atalho: 'Abrir Sincronização',
         icone: LucideIcons.cloud,
@@ -206,20 +254,6 @@ final novidades = <(String, List<Novidade>)>[
       ),
     ],
   ),
-  (
-    '2.0.4',
-    [
-      Novidade(
-        'Mapa no lembrete',
-        'Escolha um endereço em Local e as ruas em volta aparecem no '
-            'lembrete. Toque no mapa pra ver a rota.',
-        previa: (_) => const PreviaMapa(),
-        atalho: 'Criar lembrete',
-        icone: LucideIcons.map_pin,
-        ir: (c, _) => abreCriarRapido(c),
-      ),
-    ],
-  ),
 ];
 
 Future<void> abreNovidades(BuildContext context) {
@@ -233,12 +267,19 @@ Future<void> _viu(Repositorio r) => r.ajusta({'novidades': novidades.first.$1});
 final temNovidadeProvider = Provider<bool>((ref) {
   final fase = ref.watch(atualizaProvider.select((a) => a.fase));
   if (fase == Fase.pronta) return true;
+  // Uma nota com duas versões espera a escolha da pessoa.
+  if (ref.watch(conflitosProvider).isNotEmpty) return true;
   return ref.watch(
     ajustesProvider.select((a) {
       final v = a.value;
       return v != null && v.comecou && v.novidades != novidades.first.$1;
     }),
   );
+});
+
+final temConviteNovidadesProvider = Provider<bool>((ref) {
+  final a = ref.watch(ajustesProvider).value;
+  return a != null && a.comecou && a.novidades != novidades.first.$1;
 });
 
 /// Por quanto tempo o convite já ficou à vista, em segundos. Vale até o app
@@ -256,30 +297,14 @@ final _tempoDoConvite = NotifierProvider<_TempoDoConvite, int>(
 );
 
 /// Aparece no Perfil depois de atualizar. Some ao abrir ou ao dispensar.
-class ConviteNovidades extends ConsumerWidget {
-  const ConviteNovidades({super.key});
+class CartaoNovidades extends ConsumerStatefulWidget {
+  const CartaoNovidades({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final a = ref.watch(ajustesProvider).value;
-    return Aparece(
-      se: a != null && a.comecou && a.novidades != novidades.first.$1,
-      child: const Padding(
-        padding: EdgeInsets.only(bottom: 16),
-        child: _Convite(),
-      ),
-    );
-  }
+  ConsumerState<CartaoNovidades> createState() => _ConviteState();
 }
 
-class _Convite extends ConsumerStatefulWidget {
-  const _Convite();
-
-  @override
-  ConsumerState<_Convite> createState() => _ConviteState();
-}
-
-class _ConviteState extends ConsumerState<_Convite> {
+class _ConviteState extends ConsumerState<CartaoNovidades> {
   Timer? _conta;
   late final AppLifecycleListener _vida;
   bool _naFrente = true;
@@ -383,13 +408,14 @@ class _NovidadesState extends ConsumerState<_Novidades> {
   /// Rolando com o dedo, a etiqueta acompanha a versão que está no alto.
   bool _rolou(ScrollUpdateNotification n) {
     if (_indo || n.metrics.axis != Axis.vertical) return false;
-    final lista = n.context?.findRenderObject();
-    if (lista is! RenderBox) return false;
-    final alto = lista.localToGlobal(Offset.zero).dy + 80;
     var q = 0;
     for (final (i, p) in _partes.indexed) {
       final b = p.currentContext?.findRenderObject();
-      if (b is RenderBox && b.localToGlobal(Offset.zero).dy <= alto) q = i;
+      // Conta o topo preso: é onde a parte encosta nele.
+      final onde = b == null
+          ? null
+          : RenderAbstractViewport.maybeOf(b)?.getOffsetToReveal(b, 0).offset;
+      if (onde != null && onde <= n.metrics.pixels + 80) q = i;
     }
     if (n.metrics.extentAfter < 1) q = _partes.length - 1;
     if (q != _qual) setState(() => _qual = q);

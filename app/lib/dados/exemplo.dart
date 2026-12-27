@@ -38,7 +38,7 @@ class Exemplo extends Notifier<Banco?> {
       final f = File(
         p.join((await getTemporaryDirectory()).path, 'exemplo.webp'),
       );
-      final d = await rootBundle.load('assets/fotos/gatos.webp');
+      final d = await rootBundle.load('assets/fotos/gato.webp');
       await f.writeAsBytes(d.buffer.asUint8List());
       return f.path;
     } catch (_) {
@@ -116,7 +116,7 @@ Future<void> enche(
             _c('Trocar a água'),
             _c('Limpar a caixa de areia'),
           ],
-          tema: '',
+          tema: 'verde/pontos',
           icone: '',
           fixa: true,
           capa: !semCapa,

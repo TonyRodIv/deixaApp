@@ -2250,6 +2250,317 @@ class AjustesCompanion extends UpdateCompanion<Ajuste> {
   }
 }
 
+class $SincroniasTable extends Sincronias
+    with TableInfo<$SincroniasTable, Sincronia> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SincroniasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _nomeMeta = const VerificationMeta('nome');
+  @override
+  late final GeneratedColumn<String> nome = GeneratedColumn<String>(
+    'nome',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _daquiMeta = const VerificationMeta('daqui');
+  @override
+  late final GeneratedColumn<String> daqui = GeneratedColumn<String>(
+    'daqui',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _delaMeta = const VerificationMeta('dela');
+  @override
+  late final GeneratedColumn<String> dela = GeneratedColumn<String>(
+    'dela',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _conflitoMeta = const VerificationMeta(
+    'conflito',
+  );
+  @override
+  late final GeneratedColumn<String> conflito = GeneratedColumn<String>(
+    'conflito',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [nome, daqui, dela, conflito];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sincronias';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Sincronia> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('nome')) {
+      context.handle(
+        _nomeMeta,
+        nome.isAcceptableOrUnknown(data['nome']!, _nomeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nomeMeta);
+    }
+    if (data.containsKey('daqui')) {
+      context.handle(
+        _daquiMeta,
+        daqui.isAcceptableOrUnknown(data['daqui']!, _daquiMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_daquiMeta);
+    }
+    if (data.containsKey('dela')) {
+      context.handle(
+        _delaMeta,
+        dela.isAcceptableOrUnknown(data['dela']!, _delaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_delaMeta);
+    }
+    if (data.containsKey('conflito')) {
+      context.handle(
+        _conflitoMeta,
+        conflito.isAcceptableOrUnknown(data['conflito']!, _conflitoMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {nome};
+  @override
+  Sincronia map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Sincronia(
+      nome: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nome'],
+      )!,
+      daqui: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}daqui'],
+      )!,
+      dela: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dela'],
+      )!,
+      conflito: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflito'],
+      )!,
+    );
+  }
+
+  @override
+  $SincroniasTable createAlias(String alias) {
+    return $SincroniasTable(attachedDatabase, alias);
+  }
+}
+
+class Sincronia extends DataClass implements Insertable<Sincronia> {
+  final String nome;
+
+  /// Marca do conteúdo neste celular e no Drive.
+  final String daqui;
+  final String dela;
+
+  /// A versão do outro aparelho, até a pessoa escolher qual fica.
+  final String conflito;
+  const Sincronia({
+    required this.nome,
+    required this.daqui,
+    required this.dela,
+    required this.conflito,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['nome'] = Variable<String>(nome);
+    map['daqui'] = Variable<String>(daqui);
+    map['dela'] = Variable<String>(dela);
+    map['conflito'] = Variable<String>(conflito);
+    return map;
+  }
+
+  SincroniasCompanion toCompanion(bool nullToAbsent) {
+    return SincroniasCompanion(
+      nome: Value(nome),
+      daqui: Value(daqui),
+      dela: Value(dela),
+      conflito: Value(conflito),
+    );
+  }
+
+  factory Sincronia.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Sincronia(
+      nome: serializer.fromJson<String>(json['nome']),
+      daqui: serializer.fromJson<String>(json['daqui']),
+      dela: serializer.fromJson<String>(json['dela']),
+      conflito: serializer.fromJson<String>(json['conflito']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'nome': serializer.toJson<String>(nome),
+      'daqui': serializer.toJson<String>(daqui),
+      'dela': serializer.toJson<String>(dela),
+      'conflito': serializer.toJson<String>(conflito),
+    };
+  }
+
+  Sincronia copyWith({
+    String? nome,
+    String? daqui,
+    String? dela,
+    String? conflito,
+  }) => Sincronia(
+    nome: nome ?? this.nome,
+    daqui: daqui ?? this.daqui,
+    dela: dela ?? this.dela,
+    conflito: conflito ?? this.conflito,
+  );
+  Sincronia copyWithCompanion(SincroniasCompanion data) {
+    return Sincronia(
+      nome: data.nome.present ? data.nome.value : this.nome,
+      daqui: data.daqui.present ? data.daqui.value : this.daqui,
+      dela: data.dela.present ? data.dela.value : this.dela,
+      conflito: data.conflito.present ? data.conflito.value : this.conflito,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Sincronia(')
+          ..write('nome: $nome, ')
+          ..write('daqui: $daqui, ')
+          ..write('dela: $dela, ')
+          ..write('conflito: $conflito')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(nome, daqui, dela, conflito);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Sincronia &&
+          other.nome == this.nome &&
+          other.daqui == this.daqui &&
+          other.dela == this.dela &&
+          other.conflito == this.conflito);
+}
+
+class SincroniasCompanion extends UpdateCompanion<Sincronia> {
+  final Value<String> nome;
+  final Value<String> daqui;
+  final Value<String> dela;
+  final Value<String> conflito;
+  final Value<int> rowid;
+  const SincroniasCompanion({
+    this.nome = const Value.absent(),
+    this.daqui = const Value.absent(),
+    this.dela = const Value.absent(),
+    this.conflito = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SincroniasCompanion.insert({
+    required String nome,
+    required String daqui,
+    required String dela,
+    this.conflito = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : nome = Value(nome),
+       daqui = Value(daqui),
+       dela = Value(dela);
+  static Insertable<Sincronia> custom({
+    Expression<String>? nome,
+    Expression<String>? daqui,
+    Expression<String>? dela,
+    Expression<String>? conflito,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (nome != null) 'nome': nome,
+      if (daqui != null) 'daqui': daqui,
+      if (dela != null) 'dela': dela,
+      if (conflito != null) 'conflito': conflito,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SincroniasCompanion copyWith({
+    Value<String>? nome,
+    Value<String>? daqui,
+    Value<String>? dela,
+    Value<String>? conflito,
+    Value<int>? rowid,
+  }) {
+    return SincroniasCompanion(
+      nome: nome ?? this.nome,
+      daqui: daqui ?? this.daqui,
+      dela: dela ?? this.dela,
+      conflito: conflito ?? this.conflito,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (nome.present) {
+      map['nome'] = Variable<String>(nome.value);
+    }
+    if (daqui.present) {
+      map['daqui'] = Variable<String>(daqui.value);
+    }
+    if (dela.present) {
+      map['dela'] = Variable<String>(dela.value);
+    }
+    if (conflito.present) {
+      map['conflito'] = Variable<String>(conflito.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SincroniasCompanion(')
+          ..write('nome: $nome, ')
+          ..write('daqui: $daqui, ')
+          ..write('dela: $dela, ')
+          ..write('conflito: $conflito, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$Banco extends GeneratedDatabase {
   _$Banco(QueryExecutor e) : super(e);
   $BancoManager get managers => $BancoManager(this);
@@ -2258,6 +2569,7 @@ abstract class _$Banco extends GeneratedDatabase {
   late final $FeitosTable feitos = $FeitosTable(this);
   late final $NotasTable notas = $NotasTable(this);
   late final $AjustesTable ajustes = $AjustesTable(this);
+  late final $SincroniasTable sincronias = $SincroniasTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2268,6 +2580,7 @@ abstract class _$Banco extends GeneratedDatabase {
     feitos,
     notas,
     ajustes,
+    sincronias,
   ];
 }
 
@@ -3423,6 +3736,181 @@ typedef $$AjustesTableProcessedTableManager =
       Ajuste,
       PrefetchHooks Function()
     >;
+typedef $$SincroniasTableCreateCompanionBuilder =
+    SincroniasCompanion Function({
+      required String nome,
+      required String daqui,
+      required String dela,
+      Value<String> conflito,
+      Value<int> rowid,
+    });
+typedef $$SincroniasTableUpdateCompanionBuilder =
+    SincroniasCompanion Function({
+      Value<String> nome,
+      Value<String> daqui,
+      Value<String> dela,
+      Value<String> conflito,
+      Value<int> rowid,
+    });
+
+class $$SincroniasTableFilterComposer
+    extends Composer<_$Banco, $SincroniasTable> {
+  $$SincroniasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get nome => $composableBuilder(
+    column: $table.nome,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get daqui => $composableBuilder(
+    column: $table.daqui,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dela => $composableBuilder(
+    column: $table.dela,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflito => $composableBuilder(
+    column: $table.conflito,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SincroniasTableOrderingComposer
+    extends Composer<_$Banco, $SincroniasTable> {
+  $$SincroniasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get nome => $composableBuilder(
+    column: $table.nome,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get daqui => $composableBuilder(
+    column: $table.daqui,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dela => $composableBuilder(
+    column: $table.dela,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflito => $composableBuilder(
+    column: $table.conflito,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SincroniasTableAnnotationComposer
+    extends Composer<_$Banco, $SincroniasTable> {
+  $$SincroniasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get nome =>
+      $composableBuilder(column: $table.nome, builder: (column) => column);
+
+  GeneratedColumn<String> get daqui =>
+      $composableBuilder(column: $table.daqui, builder: (column) => column);
+
+  GeneratedColumn<String> get dela =>
+      $composableBuilder(column: $table.dela, builder: (column) => column);
+
+  GeneratedColumn<String> get conflito =>
+      $composableBuilder(column: $table.conflito, builder: (column) => column);
+}
+
+class $$SincroniasTableTableManager
+    extends
+        RootTableManager<
+          _$Banco,
+          $SincroniasTable,
+          Sincronia,
+          $$SincroniasTableFilterComposer,
+          $$SincroniasTableOrderingComposer,
+          $$SincroniasTableAnnotationComposer,
+          $$SincroniasTableCreateCompanionBuilder,
+          $$SincroniasTableUpdateCompanionBuilder,
+          (Sincronia, BaseReferences<_$Banco, $SincroniasTable, Sincronia>),
+          Sincronia,
+          PrefetchHooks Function()
+        > {
+  $$SincroniasTableTableManager(_$Banco db, $SincroniasTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SincroniasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SincroniasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SincroniasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> nome = const Value.absent(),
+                Value<String> daqui = const Value.absent(),
+                Value<String> dela = const Value.absent(),
+                Value<String> conflito = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SincroniasCompanion(
+                nome: nome,
+                daqui: daqui,
+                dela: dela,
+                conflito: conflito,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String nome,
+                required String daqui,
+                required String dela,
+                Value<String> conflito = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SincroniasCompanion.insert(
+                nome: nome,
+                daqui: daqui,
+                dela: dela,
+                conflito: conflito,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SincroniasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Banco,
+      $SincroniasTable,
+      Sincronia,
+      $$SincroniasTableFilterComposer,
+      $$SincroniasTableOrderingComposer,
+      $$SincroniasTableAnnotationComposer,
+      $$SincroniasTableCreateCompanionBuilder,
+      $$SincroniasTableUpdateCompanionBuilder,
+      (Sincronia, BaseReferences<_$Banco, $SincroniasTable, Sincronia>),
+      Sincronia,
+      PrefetchHooks Function()
+    >;
 
 class $BancoManager {
   final _$Banco _db;
@@ -3437,4 +3925,6 @@ class $BancoManager {
       $$NotasTableTableManager(_db, _db.notas);
   $$AjustesTableTableManager get ajustes =>
       $$AjustesTableTableManager(_db, _db.ajustes);
+  $$SincroniasTableTableManager get sincronias =>
+      $$SincroniasTableTableManager(_db, _db.sincronias);
 }

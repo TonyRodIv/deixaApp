@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'dart:async';
 
 import 'package:flutter/gestures.dart' show VelocityTracker;
@@ -17,6 +15,7 @@ import '../tema/tema.dart';
 import 'noir.dart';
 import 'painel.dart';
 import 'passagem.dart';
+import 'rolagem_suave.dart';
 
 /// Folha branca (ou escura) com o topo de 42 e a alça.
 class Folha extends StatelessWidget {
@@ -338,7 +337,6 @@ class _TelaNoirQueSobeState extends State<TelaNoirQueSobe> {
                         slivers: [
                           PinnedHeaderSliver(
                             child: SomeAtras(
-                              altura: widget.titulo == null ? 0 : 8,
                               cor: cor,
                               child: Column(
                                 children: [
@@ -387,76 +385,4 @@ class _RenderMede extends RenderProxyBox {
     _antes = size;
     WidgetsBinding.instance.addPostFrameCallback((_) => aoMedir(size));
   }
-}
-
-/// Fundo do cabeçalho preso no alto de uma lista. O que rola por trás dele
-/// some aos poucos, um pouco antes de chegar, e nada aparece acima. Parado no
-/// começo da lista, o esfumado não existe.
-class SomeAtras extends StatelessWidget {
-  const SomeAtras({
-    super.key,
-    required this.cor,
-    required this.altura,
-    required this.child,
-  });
-
-  /// A caixa de busca, no fim do cabeçalho.
-  static const busca = 48.0;
-  final Color cor;
-
-  /// O pedaço do fim do cabeçalho que já deixa ver a lista. Zero é fundo cheio.
-  final double altura;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _Some(cor, altura, Scrollable.maybeOf(context)?.position),
-    child: child,
-  );
-}
-
-class _Some extends CustomPainter {
-  _Some(this.cor, this.altura, this.rolagem) : super(repaint: rolagem);
-  final Color cor;
-  final double altura;
-  final ScrollPosition? rolagem;
-
-  /// Quanto desce além do cabeçalho, e quanto rolar até aparecer por inteiro.
-  static const _sobra = 40.0, _curso = 32.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cheio = max(0.0, size.height - altura);
-    canvas.drawRect(
-      Rect.fromLTRB(0, 0, size.width, cheio),
-      Paint()..color = cor,
-    );
-    if (altura <= 0) return;
-    final r = rolagem;
-    final quanto = r == null || !r.hasPixels
-        ? 0.0
-        : (r.pixels / _curso).clamp(0.0, 1.0);
-    if (quanto == 0) return;
-    final fim = Rect.fromLTRB(0, cheio, size.width, size.height + _sobra);
-    final borda = altura / fim.height;
-    canvas.drawRect(
-      fim,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            cor,
-            cor.withValues(alpha: .9 * quanto),
-            cor.withValues(alpha: .45 * quanto),
-            cor.withValues(alpha: 0),
-          ],
-          stops: [0, borda, borda + (1 - borda) * .45, 1],
-        ).createShader(fim),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Some o) =>
-      o.cor != cor || o.altura != altura || o.rolagem != rolagem;
 }

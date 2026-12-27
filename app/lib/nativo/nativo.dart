@@ -222,6 +222,9 @@ abstract final class Nativo {
         }
       });
 
+  /// Fora do Android não há como saber, e vale como se fosse.
+  static Future<bool> noWifi() async => await _chama<bool>('wifi') ?? true;
+
   /// "desistiu" ou "falhou". Dando certo, o app já fechou.
   static void Function(String como)? aoInstalar;
 

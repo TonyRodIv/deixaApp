@@ -56,6 +56,9 @@ abstract final class Drive {
   static bool get conectado => _email != null;
   static String? get email => _email;
 
+  /// Nome e endereço da foto, de quem acabou de entrar.
+  static ({String nome, String foto})? _dono;
+
   /// O plugin só aceita ser iniciado uma vez.
   static Future<void> _inicia() async {
     try {
@@ -82,6 +85,7 @@ abstract final class Drive {
       );
       _buscando = null;
       _token = autorizacao.accessToken;
+      _dono = (nome: conta.displayName ?? '', foto: conta.photoUrl ?? '');
       return _email = conta.email;
     } on GoogleSignInException catch (e) {
       // Cadastro errado no Google Cloud também chega como "cancelado". Sem
@@ -101,6 +105,7 @@ abstract final class Drive {
     if (email.isEmpty || email == _email) return;
     _email = email;
     _token = null;
+    _dono = null;
     _buscando = null;
   }
 
@@ -108,6 +113,7 @@ abstract final class Drive {
   static Future<void> sai() async {
     _email = null;
     _token = null;
+    _dono = null;
     _buscando = null;
     try {
       await _inicia();
@@ -174,6 +180,8 @@ abstract final class Drive {
 /// A [Nuvem] de verdade: arquivos na pasta privada do app no Drive.
 /// Os nomes seguem o [Pacote] (`notas/<id>.json` etc.); no Drive eles são
 /// guardados com o nome inteiro, sem pastas.
+typedef EspacoNoDrive = ({int usado, int? total, int deixa});
+
 class DriveNuvem implements Nuvem {
   DriveNuvem({http.Client? cliente, this.pausa = const Duration(seconds: 1)})
     : _http = cliente ?? http.Client();
@@ -186,7 +194,66 @@ class DriveNuvem implements Nuvem {
   /// De quem é esta nuvem. Trocou de conta, ela não vale mais.
   final String? _dono = Drive.email;
 
+  /// Nome e foto da conta. Quem entrou agora já trouxe os dois; de quem voltou
+  /// na abertura, o Drive conta.
+  Future<({String nome, Uint8List? foto})> quem() async {
+    var (:nome, :foto) = Drive._dono ?? (nome: '', foto: '');
+    if (nome.isEmpty) {
+      final r = await _pede(
+        (c) => _http.get(
+          Uri.parse('$_api/about?fields=user(displayName,photoLink)'),
+          headers: c,
+        ),
+      );
+      final u =
+          (jsonDecode(r.body) as Map<String, dynamic>)['user']
+              as Map<String, dynamic>? ??
+          const {};
+      nome = u['displayName'] as String? ?? '';
+      foto = u['photoLink'] as String? ?? '';
+    }
+    Uint8List? bytes;
+    if (foto.startsWith('https://')) {
+      try {
+        // Vem pequena. O fim do endereço diz o tamanho.
+        final r = await _http
+            .get(
+              Uri.parse(foto.replaceFirst(RegExp(r'=s\d+(-c)?$'), '=s256-c')),
+            )
+            .timeout(_prazo);
+        if (r.statusCode == 200) bytes = r.bodyBytes;
+      } catch (e) {
+        debugPrint('Google: sem a foto da conta. $e');
+      }
+    }
+    return (nome: nome, foto: bytes);
+  }
+
+  int? _usado;
+
+  /// Em bytes. Sem [total], o espaço da conta não tem limite.
+  Future<EspacoNoDrive> espaco() async {
+    final r = await _pede(
+      (c) => _http.get(
+        Uri.parse('$_api/about?fields=storageQuota(limit,usage)'),
+        headers: c,
+      ),
+    );
+    final q =
+        (jsonDecode(r.body) as Map<String, dynamic>)['storageQuota']
+            as Map<String, dynamic>;
+    if (_usado == null) await lista();
+    return (
+      usado: int.parse(q['usage'] as String? ?? '0'),
+      total: int.tryParse(q['limit'] as String? ?? ''),
+      deixa: _usado!,
+    );
+  }
+
   final _ids = <String, String>{};
+
+  /// Os mais velhos de nome igual. Saem junto, senão voltariam no lugar dele.
+  final _repetidos = <String, List<String>>{};
   bool _listou = false;
 
   static const _api = 'https://www.googleapis.com/drive/v3';
@@ -241,12 +308,14 @@ class DriveNuvem implements Nuvem {
   /// mesma coisa ao mesmo tempo deixam dois.
   Future<List<({String id, ArquivoNaNuvem arquivo})>> _todos() async {
     final todos = <({String id, ArquivoNaNuvem arquivo})>[];
+    var usado = 0;
     String? pagina;
     do {
       final uri = Uri.parse('$_api/files').replace(
         queryParameters: {
           'spaces': 'appDataFolder',
-          'fields': 'nextPageToken,files(id,name,modifiedTime)',
+          'fields':
+              'nextPageToken,files(id,name,modifiedTime,md5Checksum,size)',
           'pageSize': '1000',
           'pageToken': ?pagina,
         },
@@ -255,16 +324,19 @@ class DriveNuvem implements Nuvem {
       final corpo = jsonDecode(r.body) as Map<String, dynamic>;
       for (final f in corpo['files'] as List<dynamic>) {
         final a = f as Map<String, dynamic>;
+        usado += int.tryParse(a['size'] as String? ?? '') ?? 0;
         todos.add((
           id: a['id'] as String,
           arquivo: (
             nome: a['name'] as String,
             mudouEm: DateTime.parse(a['modifiedTime'] as String),
+            marca: a['md5Checksum'] as String? ?? a['modifiedTime'] as String,
           ),
         ));
       }
       pagina = corpo['nextPageToken'] as String?;
     } while (pagina != null);
+    _usado = usado;
     return todos;
   }
 
@@ -277,6 +349,11 @@ class DriveNuvem implements Nuvem {
     _ids
       ..clear()
       ..addAll({for (final t in porNome.values) t.arquivo.nome: t.id});
+    _repetidos.clear();
+    for (final t in todos) {
+      final n = t.arquivo.nome;
+      if (_ids[n] != t.id) (_repetidos[n] ??= []).add(t.id);
+    }
     _listou = true;
     return [for (final t in porNome.values) t.arquivo];
   }
@@ -352,6 +429,9 @@ class DriveNuvem implements Nuvem {
   Future<void> apaga(String nome) async {
     final id = await _idDe(nome);
     if (id == null) return;
+    for (final velho in _repetidos.remove(nome) ?? const <String>[]) {
+      await _apagaId(velho);
+    }
     await _apagaId(id);
     _ids.remove(nome);
   }
@@ -363,6 +443,12 @@ class DriveNuvem implements Nuvem {
     final todos = await _todos();
     _ids.clear();
     _listou = false;
+    // A marca sai primeiro. Parando no meio, o outro aparelho vê que a pasta
+    // foi limpa e não que apagaram as notas uma a uma.
+    for (final t in todos.where((t) => t.arquivo.nome == 'marca.json')) {
+      await _apagaId(t.id);
+    }
+    todos.removeWhere((t) => t.arquivo.nome == 'marca.json');
     for (var i = 0; i < todos.length; i += 5) {
       await Future.wait([
         for (final t in todos.skip(i).take(5)) _apagaId(t.id),

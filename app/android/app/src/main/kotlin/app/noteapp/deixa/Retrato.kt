@@ -139,7 +139,7 @@ class Retrato private constructor(
             j.put("notas", JSONArray(listOf(
                 nota("n1", "Briefing do site", "Páginas, prazos e quem aprova.", "projetos", hora(0, 14, 20)),
                 nota("n2", "Revisão semanal", "Pendências e o plano de segunda.", "referencias", hora(0, 11, 40)),
-                nota("n3", "Tarde na praia", "", "pessoal", hora(-1, 17)).put("foto", "asset:gatos").put("fotos", 6),
+                nota("n3", "Gatinhos da vizinha", "", "pessoal", hora(-1, 17)).put("foto", "asset:gato"),
             )))
             return Retrato(c, j, hora(0, 12, 30))
         }

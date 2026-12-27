@@ -114,7 +114,7 @@ class _FormaVivaState extends State<FormaViva>
     _corDe = c;
     _pra = alvo;
     _corPra = widget.cor;
-    if (Movimento.parado(context)) {
+    if (Movimento.parado(context) || Movimento.trocandoTema) {
       _a.value = 1;
     } else {
       _a.animateWith(SpringSimulation(Molas.forma, 0, 1, 0, snapToEnd: true));

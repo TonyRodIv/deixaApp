@@ -11,6 +11,7 @@ import com.google.android.gms.location.Geofence
 import com.google.android.gms.location.GeofencingEvent
 import com.google.android.gms.location.GeofencingRequest
 import com.google.android.gms.location.LocationServices
+import org.json.JSONObject
 
 /** Avisa ao chegar no lugar do lembrete ou ao sair dele, só no dia. */
 object Chegadas {
@@ -73,7 +74,17 @@ class Chegou : BroadcastReceiver() {
             val item = r.acha(id, q) ?: continue
             // A cerca antiga ainda pode disparar logo depois de a pessoa mudar.
             if (Chegadas.quando(item) != if (saiu) "sair" else "chegar") continue
-            if (!item.feito && Dias.mesmo(Dias.de(q), Dias.hoje())) Avisos.toca(c, item, noLocal = if (saiu) "saiu" else "chegou")
+            if (item.feito || !Dias.mesmo(Dias.de(q), Dias.hoje())) continue
+            if (!saiu) {
+                // O cabeçalho do Início mostra onde a pessoa acabou de chegar.
+                Retrato.anota(
+                    c,
+                    JSONObject().put("id", id).put("quando", q).put("acao", "chegou")
+                        .put("em", System.currentTimeMillis()),
+                )
+                MainActivity.avisaPendentes()
+            }
+            Avisos.toca(c, item, noLocal = if (saiu) "saiu" else "chegou")
         }
     }
 }

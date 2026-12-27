@@ -11,11 +11,13 @@ import 'base/movimento.dart';
 import 'base/pecas/painel.dart';
 import 'base/rota.dart';
 import 'base/tema/tema.dart';
+import 'base/tema/troca_de_tema.dart';
 import 'dados/atualiza.dart';
 import 'dados/exemplo.dart';
 import 'dados/nuvem.dart';
 import 'dados/repositorio.dart';
 import 'dados/retrato.dart';
+import 'dados/sincroniza.dart';
 import 'base/pecas/imagem.dart';
 import 'funcoes/casa/abertura.dart';
 import 'funcoes/casa/casa.dart';
@@ -58,9 +60,12 @@ class DeixaApp extends ConsumerWidget {
         'escuro' => ThemeMode.dark,
         _ => ThemeMode.system,
       },
+      // Quem faz a troca é o TrocaDeTema.
+      themeAnimationStyle: AnimationStyle.noAnimation,
       // O Material fica só pelo estilo de texto padrão. Não desenha nada.
-      builder: (_, filho) =>
-          Material(type: MaterialType.transparency, child: filho),
+      builder: (_, filho) => TrocaDeTema(
+        child: Material(type: MaterialType.transparency, child: filho),
+      ),
       onGenerateInitialRoutes: (_) => [raiz()],
       onGenerateRoute: raiz,
     );
@@ -134,12 +139,19 @@ class _RaizState extends ConsumerState<Raiz> {
       // Abre assim mesmo.
     }
     if (mounted) setState(() => _pronto = true);
+    if (mounted) unawaited(ref.read(sincProvider.notifier).sincroniza());
   }
 
   @override
   void initState() {
     super.initState();
-    _vida = AppLifecycleListener(onResume: _voltou);
+    _vida = AppLifecycleListener(
+      onResume: () {
+        _voltou();
+        if (_pronto) ref.read(sincProvider.notifier).sincroniza();
+      },
+      onHide: () => ref.read(sincProvider.notifier).aoSair(),
+    );
     Nativo.ouve(_vai);
     _voltou();
     Nativo.destinoInicial().then((d) {
@@ -267,6 +279,7 @@ class _RaizState extends ConsumerState<Raiz> {
   Widget build(BuildContext context) {
     ref.watch(retratoProvider);
     ref
+      ..listen(sincProvider, (_, _) {})
       ..watch(_toqueProvider)
       ..listen(
         atualizaProvider.select((a) => a.fase == Fase.instalando),

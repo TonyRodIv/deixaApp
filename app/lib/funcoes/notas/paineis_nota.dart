@@ -134,27 +134,25 @@ class _QuandoState extends State<_Quando> {
   Widget build(BuildContext context) {
     final q = _dia.add(Duration(minutes: _hora));
     final passou = q.isBefore(DateTime.now());
-    return PainelBaixo(
-      rola: true,
-
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _titulo(context, 'Quando eu te lembro?'),
-            const SizedBox(height: 14),
-            EscolheDia(dia: _dia, aoEscolher: (d) => setState(() => _dia = d)),
-            const SizedBox(height: 14),
-            EscolheHora(hora: _hora, aoMudar: (h) => setState(() => _hora = h)),
-            const SizedBox(height: 20),
-            BotaoLargo(
-              passou
-                  ? 'Essa hora já passou'
-                  : '${maiuscula(diaFalado(_dia, DateTime.now()))} às ${horaTexto(_hora)}',
-              aoTocar: passou ? null : () => Navigator.pop(context, q),
-            ),
-          ],
-        ),
+    return PainelBaixo.lista(
+      topo: Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: _titulo(context, 'Quando eu te lembro?'),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          EscolheDia(dia: _dia, aoEscolher: (d) => setState(() => _dia = d)),
+          const SizedBox(height: 14),
+          EscolheHora(hora: _hora, aoMudar: (h) => setState(() => _hora = h)),
+          const SizedBox(height: 20),
+          BotaoLargo(
+            passou
+                ? 'Essa hora já passou'
+                : '${maiuscula(diaFalado(_dia, DateTime.now()))} às ${horaTexto(_hora)}',
+            aoTocar: passou ? null : () => Navigator.pop(context, q),
+          ),
+        ],
       ),
     );
   }
@@ -238,36 +236,27 @@ Future<String?> escolheCategoria(
 }) => abre(
   context,
   Chegada.painelBaixo,
-  (context) => PainelBaixo(
-    rola: true,
-
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _titulo(context, titulo),
-        const SizedBox(height: 8),
-        Flexible(
-          child: SingleChildScrollView(
-            child: ListaOpcoes<String>(
-              opcoes: [
-                for (final c in l)
-                  Opcao(
-                    c.id,
-                    c.nome,
-                    duotone:
-                        Duotone.values.asNameMap()[c.icone] ?? Duotone.nota,
-                  ),
-                if (semNenhuma) const Opcao('', 'Sem categoria'),
-              ],
-              atual: atual,
-              aoEscolher: (v) => Navigator.pop(context, v),
-            ),
+  (context) => PainelBaixo.lista(
+    topo: Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: _titulo(context, titulo),
+    ),
+    child: ListaOpcoes<String>(
+      opcoes: [
+        for (final c in l)
+          Opcao(
+            c.id,
+            c.nome,
+            duotone: Duotone.values.asNameMap()[c.icone] ?? Duotone.nota,
           ),
-        ),
-        if (nova != null) ...[
-          const SizedBox(height: 12),
-          BotaoLargo(
+        if (semNenhuma) const Opcao('', 'Sem categoria'),
+      ],
+      atual: atual,
+      aoEscolher: (v) => Navigator.pop(context, v),
+    ),
+    rodape: nova == null
+        ? null
+        : BotaoLargo(
             'Nova categoria',
             tom: TomBotao.secundario,
             aoTocar: () async {
@@ -275,9 +264,6 @@ Future<String?> escolheCategoria(
               if (id != null && context.mounted) Navigator.pop(context, id);
             },
           ),
-        ],
-      ],
-    ),
   ),
 );
 
@@ -287,37 +273,35 @@ enum AcaoDaCapa { troca, ajusta, remove }
 Future<AcaoDaCapa?> opcoesDaCapa(BuildContext context, String capa) =>
     abre(context, Chegada.painelBaixo, (context) {
       void vai(AcaoDaCapa a) => Navigator.pop(context, a);
-      return PainelBaixo(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 8),
-              Foto(capa, largura: 178, altura: 144, raio: Raios.lg),
-              const SizedBox(height: 16),
-              Text(
-                'Capa da nota',
-                textAlign: TextAlign.center,
-                style: Textos.tituloPainel.copyWith(
-                  color: context.cores.textPrimary,
-                  fontSize: 26,
-                ),
+      return PainelBaixo.lista(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            Foto(capa, largura: 178, altura: 144, raio: Raios.lg),
+            const SizedBox(height: 16),
+            Text(
+              'Capa da nota',
+              textAlign: TextAlign.center,
+              style: Textos.tituloPainel.copyWith(
+                color: context.cores.textPrimary,
+                fontSize: 26,
               ),
-              const SizedBox(height: 20),
-              GrupoLinhas([
-                (f) => LinhaDupla(f, [
-                  (LucideIcons.image, 'Trocar', () => vai(AcaoDaCapa.troca)),
-                  (LucideIcons.crop, 'Ajustar', () => vai(AcaoDaCapa.ajusta)),
-                ]),
+            ),
+            const SizedBox(height: 20),
+            GrupoLinhas([
+              (f) => LinhaDupla(f, [
+                (LucideIcons.image, 'Trocar', () => vai(AcaoDaCapa.troca)),
+                (LucideIcons.crop, 'Ajustar', () => vai(AcaoDaCapa.ajusta)),
               ]),
-              const SizedBox(height: 12),
-              BotaoLargo(
-                'Remover capa',
-                tom: TomBotao.perigo,
-                aoTocar: () => vai(AcaoDaCapa.remove),
-              ),
-            ],
-          ),
+            ]),
+            const SizedBox(height: 12),
+            BotaoLargo(
+              'Remover capa',
+              tom: TomBotao.perigo,
+              aoTocar: () => vai(AcaoDaCapa.remove),
+            ),
+          ],
         ),
       );
     });
@@ -348,6 +332,13 @@ class _EscolheVisual extends StatefulWidget {
 
 class _EscolheVisualState extends State<_EscolheVisual> {
   late bool _capa = widget.atual.capa.isNotEmpty;
+  final _icones = RolaIcones();
+
+  @override
+  void dispose() {
+    _icones.dispose();
+    super.dispose();
+  }
 
   void _vai({String icone = '', String capa = ''}) =>
       Navigator.pop(context, (icone: icone, capa: capa));
@@ -366,9 +357,9 @@ class _EscolheVisualState extends State<_EscolheVisual> {
     final c = context.cores;
     final a = widget.atual;
     final padrao = a.icone.isEmpty && a.capa.isEmpty;
-    return PainelBaixo(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    return PainelBaixo.lista(
+      controle: _icones.rolagem,
+      topo: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
@@ -388,66 +379,73 @@ class _EscolheVisualState extends State<_EscolheVisual> {
             ativo: (v) => v == _capa,
             aoEscolher: (v) => setState(() => _capa = v),
           ),
-          const SizedBox(height: 12),
-          Flexible(
-            child: AnimatedSize(
-              duration: Movimento.tempo(context, Tempos.troca),
-              curve: Curvas.entra,
-              alignment: Alignment.topCenter,
-              child: TrocaNoLugar(
-                alinha: Alignment.topCenter,
-                child: _capa
-                    ? Column(
-                        key: const ValueKey(true),
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (a.capa.isNotEmpty) ...[
-                            Foto(a.capa, altura: 150, raio: Raios.lg),
-                            const SizedBox(height: 12),
-                          ],
-                          GrupoLinhas([
-                            (f) => LinhaDupla(f, [
-                              (LucideIcons.image, 'Galeria', () => _foto(true)),
-                              (
-                                LucideIcons.camera,
-                                'Câmera',
-                                () => _foto(false),
-                              ),
-                            ]),
-                            if (a.capa.isNotEmpty)
-                              (f) => LinhaAjuste(
-                                forma: f,
-                                icone: LucideIcons.x,
-                                titulo: 'Remover capa',
-                                aoTocar: _vai,
-                              ),
-                          ]),
-                        ],
-                      )
-                    : Column(
-                        key: const ValueKey(false),
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          LinhaDoPadrao(
-                            icone: widget.daCategoria,
-                            titulo: 'Igual à categoria',
-                            apoio: nomeDoIcone(widget.daCategoria),
-                            ativo: padrao,
-                            aoTocar: _vai,
-                          ),
-                          const SizedBox(height: 12),
-                          Flexible(
-                            child: GradeDeIcones(
-                              atual: a.icone,
-                              aoEscolher: (i) => _vai(icone: i.name),
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
-            ),
+          AnimatedSize(
+            duration: Movimento.tempo(context, Tempos.troca),
+            curve: Curvas.entra,
+            alignment: Alignment.topCenter,
+            // A linha de filtros vai até a borda do painel.
+            clipBehavior: Clip.none,
+            child: _capa
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: FiltrosDeIcones(_icones),
+                  ),
           ),
+          const SizedBox(height: 4),
         ],
+      ),
+      child: AnimatedSize(
+        duration: Movimento.tempo(context, Tempos.troca),
+        curve: Curvas.entra,
+        alignment: Alignment.topCenter,
+        child: TrocaNoLugar(
+          alinha: Alignment.topCenter,
+          child: _capa
+              ? Column(
+                  key: const ValueKey(true),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(height: 8),
+                    if (a.capa.isNotEmpty) ...[
+                      Foto(a.capa, altura: 150, raio: Raios.lg),
+                      const SizedBox(height: 12),
+                    ],
+                    GrupoLinhas([
+                      (f) => LinhaDupla(f, [
+                        (LucideIcons.image, 'Galeria', () => _foto(true)),
+                        (LucideIcons.camera, 'Câmera', () => _foto(false)),
+                      ]),
+                      if (a.capa.isNotEmpty)
+                        (f) => LinhaAjuste(
+                          forma: f,
+                          icone: LucideIcons.x,
+                          titulo: 'Remover capa',
+                          aoTocar: _vai,
+                        ),
+                    ]),
+                  ],
+                )
+              : Column(
+                  key: const ValueKey(false),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(height: 8),
+                    LinhaDoPadrao(
+                      icone: widget.daCategoria,
+                      titulo: 'Igual à categoria',
+                      apoio: nomeDoIcone(widget.daCategoria),
+                      ativo: padrao,
+                      aoTocar: _vai,
+                    ),
+                    GradeDeIcones(
+                      _icones,
+                      atual: a.icone,
+                      aoEscolher: (i) => _vai(icone: i.name),
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }

@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../base/pecas/rolagem_suave.dart';
 import '../../base/cantos/cantos.dart';
 import '../../base/frase/datas.dart';
 import '../../base/janela.dart';
@@ -236,22 +237,18 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
     final teto = tela - RotaDeixa.topoDoPainel(context) - (solto ? 24 : 0);
     final anima = RotaDeixa.de(context)?.animation ?? kAlwaysCompleteAnimation;
     final rapido = _rapido(context);
-    final corpo = NotificationListener<ScrollNotification>(
-      onNotification: _rolou,
-      child: ListView(
-        physics: const ClampingScrollPhysics(),
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.only(top: 16, bottom: 12),
-        children: [
-          CorpoLembrete(r, aberto: _campo, aoMudar: () => setState(() {})),
-        ],
-      ),
+    final campos = CorpoLembrete(
+      r,
+      aberto: _campo,
+      aoMudar: () => setState(() {}),
     );
     return AnimatedBuilder(
       animation: _sobe,
       builder: (context, _) {
         final t = _sobe.value;
         final teclado = max(aberto, _teclado * (1 - t));
+        // Aberto, a lista passa por trás do rodapé e vai até a beira.
+        final fundo = solto ? 24.0 : max(teclado, base) + 16;
         // O que sobra pra frase, com o teclado aberto e a letra grande.
         final escala = MediaQuery.textScalerOf(context).scale(1);
         final sobra =
@@ -294,7 +291,7 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
                     padding: EdgeInsets.only(
                       left: 24,
                       right: 24,
-                      bottom: solto ? 24 : max(teclado, base) + 16,
+                      bottom: fundo * (1 - t),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -399,14 +396,49 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
                                 if (t < .5) _curso = max(160, cabe);
                                 return SizedBox(
                                   height: cabe * t,
-                                  child: ClipRect(
-                                    child: OverflowBox(
-                                      alignment: Alignment.topCenter,
-                                      minHeight: cabe,
-                                      maxHeight: cabe,
-                                      child: Opacity(
-                                        opacity: ((t - .2) / .6).clamp(0, 1),
-                                        child: corpo,
+                                  child: NotificationListener<ScrollNotification>(
+                                    onNotification: _rolou,
+                                    child: RolagemSuave(
+                                      parada: t == 1,
+                                      ateABorda: true,
+                                      lista: (_, coberto) => ClipRect(
+                                        child: OverflowBox(
+                                          alignment: Alignment.topCenter,
+                                          minHeight: cabe,
+                                          maxHeight: cabe,
+                                          child: Opacity(
+                                            opacity: ((t - .2) / .6).clamp(
+                                              0,
+                                              1,
+                                            ),
+                                            child: ListView(
+                                              physics:
+                                                  const ClampingScrollPhysics(),
+                                              keyboardDismissBehavior:
+                                                  ScrollViewKeyboardDismissBehavior
+                                                      .onDrag,
+                                              padding: EdgeInsets.only(
+                                                top: 16,
+                                                bottom: 12 + coberto,
+                                              ),
+                                              children: [campos],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      rodape: _Abre(
+                                        t,
+                                        child: Padding(
+                                          padding: EdgeInsets.only(
+                                            top: 12,
+                                            bottom: fundo,
+                                          ),
+                                          child: RodapeLembrete(
+                                            r,
+                                            'Revisar lembrete',
+                                            aoTocar: _revisaDoAlto,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -414,17 +446,6 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
                               },
                             ),
                           ),
-                        _Abre(
-                          t,
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: RodapeLembrete(
-                              r,
-                              'Revisar lembrete',
-                              aoTocar: _revisaDoAlto,
-                            ),
-                          ),
-                        ),
                       ],
                     ),
                   ),

@@ -216,7 +216,7 @@ class _ImportarState extends ConsumerState<_Importar> {
               Opcao(
                 true,
                 'Substituir',
-                apoio: 'Sai o que está no celular e entra o do arquivo',
+                apoio: 'Apaga o que está no celular e coloca o do arquivo',
                 icone: LucideIcons.replace,
               ),
             ],

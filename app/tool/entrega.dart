@@ -45,8 +45,17 @@ Future<void> main(List<String> args) async {
   await _faz('git', ['push', 'origin', 'HEAD', tag]);
   final nota = File('build/novidades.md')
     ..writeAsStringSync(_novidades(versao));
+  // Nome que nunca muda: é o link do botão Baixar do site.
+  final fixo = await apk.copy('build/deixa.apk');
   await _faz('gh', [
-    'release', 'create', tag, apk.path, ?_foto(), '--verify-tag', '--title',
+    'release',
+    'create',
+    tag,
+    apk.path,
+    fixo.path,
+    ?_foto(),
+    '--verify-tag',
+    '--title',
     'Deixa $versao', '--notes-file', nota.path,
     // Beta não chega em quem usa a estável.
     if (versao.split('.').length > 3) '--prerelease',

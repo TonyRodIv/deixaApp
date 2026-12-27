@@ -247,8 +247,7 @@ class _CategoriaState extends ConsumerState<_Categoria> {
         const SizedBox(height: 16),
         Secao(
           'Ícone',
-          child: GradeDeIcones(
-            solta: false,
+          child: GradeFixaDeIcones(
             atual: _icone,
             aoEscolher: (i) => setState(() => _icone = i.name),
           ),

@@ -16,6 +16,7 @@ import '../../base/pecas/linhas.dart';
 import '../../base/pecas/noir.dart';
 import '../../base/pecas/painel.dart';
 import '../../base/pecas/passagem.dart';
+import '../../base/pecas/rolagem_suave.dart';
 import '../../base/pecas/tela_noir.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/transicoes.dart';
@@ -264,7 +265,6 @@ class TelaInicioState extends ConsumerState<TelaInicio>
                   slivers: [
                     PinnedHeaderSliver(
                       child: SomeAtras(
-                        altura: SomeAtras.busca,
                         cor: c.surfaceCard,
                         child: AnimatedBuilder(
                           animation: _andou,

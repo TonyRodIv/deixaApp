@@ -30,6 +30,7 @@ import '../notas/tela_nota.dart';
 import '../notas/ver_fotos.dart';
 import '../perfil/toque.dart';
 import 'campos.dart';
+import 'curiosidade.dart';
 import 'detalhado.dart';
 import 'mapa.dart';
 import 'rascunho.dart';
@@ -559,7 +560,7 @@ class EventoAberto extends ConsumerWidget {
         LinhaDado(
           icone: Duotone.lembrete,
           titulo: alertas.map(avisoNome).join(', '),
-          apoio: 'Pelo app de calendário',
+          apoio: 'Aviso do app de calendário',
         ),
       if (repete.isNotEmpty)
         LinhaDado(icone: Duotone.repetir, titulo: repete, apoio: 'Repetição'),
@@ -624,13 +625,14 @@ class EventoAberto extends ConsumerWidget {
                   ? 'Você'
                   : e.anfitriao.isEmpty
                   ? criou
-                  : e.anfitriao,
+                  : nomeProprio(e.anfitriao),
               apoio: meu || criou.isEmpty || e.anfitriao.isEmpty
                   ? 'Anfitrião'
                   : 'Anfitrião · $criou',
             ),
           if (temAnfitriao && e.pessoas.isNotEmpty) const SizedBox(height: 16),
-          if (e.pessoas.isNotEmpty) _Pessoas(e.pessoas),
+          if (e.pessoas.isNotEmpty)
+            _Pessoas([for (final p in e.pessoas) nomeProprio(p)]),
         ],
         if (e.descricao.isNotEmpty) ...[
           const SizedBox(height: 20),
@@ -644,16 +646,19 @@ class EventoAberto extends ConsumerWidget {
         ],
         if (conta.isNotEmpty) ...[
           SizedBox(height: detalhes.isEmpty ? 20 : 16),
-          LinhaDado(
-            icone: Duotone.email,
-            titulo: conta,
-            apoio: 'Conta que recebeu o evento',
-          ),
+          LinhaDado(icone: Duotone.email, titulo: conta, apoio: 'Sua conta'),
+        ],
+        if (e.feriado && CardCuriosidade.tem(_feriado(e))) ...[
+          const SizedBox(height: 20),
+          CardCuriosidade(_feriado(e), e.icone ?? Duotone.agenda),
         ],
         const SizedBox(height: 8),
       ],
     );
   }
+
+  /// O id do feriado dentro do id do evento.
+  static String _feriado(EventoCelular e) => e.id.split(':').last;
 
   static String _horario(EventoCelular e) => e.diaInteiro
       ? 'O dia todo'
@@ -744,6 +749,7 @@ class EventoAberto extends ConsumerWidget {
         if (e.local.isNotEmpty) e.local,
         if (e.link.isNotEmpty) e.link,
       ].join('\n'),
+      icone: item.desenho.name,
     );
     await ref.read(repoProvider).salvaNota(n);
     if (context.mounted) await abreNota(context, n.id);
@@ -781,7 +787,7 @@ class _PessoasState extends State<_Pessoas> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                n == 1 ? '1 pessoa' : '$n pessoas',
+                n == 1 ? '1 convidado' : '$n convidados',
                 style: Textos.itemTitulo.copyWith(
                   color: c.textPrimary,
                   height: 1.25,
@@ -812,7 +818,9 @@ class _PessoasState extends State<_Pessoas> {
         ? linha
         : Toque(
             aoTocar: () => setState(() => _todas = !_todas),
-            rotulo: _todas ? 'Mostrar menos pessoas' : 'Ver as $n pessoas',
+            rotulo: _todas
+                ? 'Mostrar menos convidados'
+                : 'Ver os $n convidados',
             encolhe: false,
             child: linha,
           );

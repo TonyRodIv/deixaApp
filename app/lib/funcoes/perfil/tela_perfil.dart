@@ -12,14 +12,16 @@ import '../../base/pecas/tela_noir.dart';
 import '../../base/tema/tema.dart';
 import '../../base/versao.g.dart';
 import '../../dados/exemplo.dart';
+import '../../dados/drive.dart';
+import '../../dados/nuvem.dart';
 import '../../dados/repositorio.dart';
+import '../../dados/sincroniza.dart';
 import '../lembretes/confirmar.dart';
-import 'atualizar.dart';
+import 'cartoes.dart';
 import 'categorias.dart';
 import 'conta.dart';
 import 'editar_perfil.dart';
 import 'calendario.dart';
-import 'novidades.dart';
 import 'resumo.dart';
 import 'sobre.dart';
 import 'toque.dart';
@@ -117,9 +119,15 @@ class TopoPerfil extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final a = ref.watch(ajustesProvider).value ?? const Escolhas({});
     final exemplo = ref.watch(exemploProvider) != null;
+    final google = !exemplo && ref.watch(nuvemProvider).conectada;
     return Row(
       children: [
-        SobreNoir(child: Avatar(a.foto, tamanho: 72)),
+        SobreNoir(
+          child: Avatar(
+            a.foto.isEmpty && google ? a.contaFoto : a.foto,
+            tamanho: 72,
+          ),
+        ),
         const SizedBox(width: 14),
         Expanded(
           child: Column(
@@ -129,7 +137,11 @@ class TopoPerfil extends ConsumerWidget {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  a.nome.isEmpty ? 'Seu perfil' : a.nome,
+                  a.nome.isNotEmpty
+                      ? a.nome
+                      : google && a.contaNome.isNotEmpty
+                      ? a.contaNome
+                      : 'Seu perfil',
                   style: Textos.tituloNota.copyWith(
                     color: Paleta.neutral0,
                     height: 1.2,
@@ -137,7 +149,13 @@ class TopoPerfil extends ConsumerWidget {
                 ),
               ),
               Text(
-                exemplo ? 'Dados de exemplo' : 'Só neste aparelho',
+                exemplo
+                    ? 'Dados de exemplo'
+                    : google
+                    ? Drive.email ?? 'Conta do Google'
+                    : 'Só neste aparelho',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: Textos.apoioTexto.copyWith(color: Paleta.neutral300),
               ),
             ],
@@ -184,8 +202,7 @@ class AjustesDoPerfil extends ConsumerWidget {
       padding: EdgeInsets.fromLTRB(24, 0, 24, base),
       sliver: SliverList.list(
         children: [
-          const ConviteAtualizar(),
-          const ConviteNovidades(),
+          const CartoesDoPerfil(),
           Secao(
             'O app abre em',
             child: GrupoConectado<bool>(
@@ -246,7 +263,15 @@ class AjustesDoPerfil extends ConsumerWidget {
                 forma: f,
                 icone: LucideIcons.refresh_cw,
                 titulo: 'Sincronização',
-                valor: 'Desligada',
+                valor: switch (ref.watch(sincProvider)) {
+                  EstadoSinc(fase: FaseSinc.desligada) =>
+                    exemplo ? 'Pausada' : 'Desligada',
+                  EstadoSinc(fase: FaseSinc.rodando) => 'Sincronizando',
+                  EstadoSinc(fase: FaseSinc.falhou) => 'Não sincronizou',
+                  EstadoSinc(esperaWifi: true) => 'Esperando Wi-Fi',
+                  EstadoSinc(falta: true) => 'Falta enviar',
+                  _ => a.sincronizou == null ? 'Ligada' : 'Tudo certo',
+                },
                 aoTocar: () => abreConta(context),
               ),
               (f) => LinhaAjuste(

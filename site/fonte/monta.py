@@ -11,8 +11,7 @@ def tr(a,b,n=1):
     assert h.count(a)>=1,a[:80]
     h=h.replace(a,b) if n==0 else h.replace(a,b,n)
 # ---- baixar: a versão vem do app, e o arquivo é o da release com essa tag
-VER=re.search(r'^version: *([\d.]+)',open('../../app/pubspec.yaml').read(),re.M)[1]
-APK=f'https://github.com/TonyRodIv/deixaApp/releases/download/v{VER}/deixa-{VER}.apk'
+APK='https://github.com/TonyRodIv/deixaApp/releases/latest/download/deixa.apk'
 BAIXAR=lambda i,c:f'<a class="bt{c}" id="{i}" href="{APK}">Baixar para Android</a>'
 tr('{BAIXAR}',BAIXAR('baixa1',' c'))
 # ---- espaço da barra sempre reservado

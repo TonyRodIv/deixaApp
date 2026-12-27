@@ -348,6 +348,7 @@ class ConteudoCampo extends ConsumerWidget {
         final notas = ref.watch(notasProvider).value ?? const <Nota>[];
         return EscolheNota(
           notas: notas,
+          icone: r.desenho.name,
           atual: r.notaId,
           aoEscolher: (n) {
             r.notaId = n;
@@ -677,7 +678,8 @@ class EscolheAvisoDoLocal extends StatelessWidget {
 }
 
 /// Título e um texto, sem categoria nem formatação.
-Nota notaSimples(String titulo, String texto) => Nota(
+/// [icone] é o do lembrete que deu origem a ela.
+Nota notaSimples(String titulo, String texto, {String icone = ''}) => Nota(
   id: novoId(),
   titulo: titulo.trim(),
   corpo: Bloco.escreve([
@@ -686,7 +688,7 @@ Nota notaSimples(String titulo, String texto) => Nota(
   categoria: '',
   fixada: false,
   capa: '',
-  icone: '',
+  icone: icone,
   tema: '',
   criadaEm: DateTime.now(),
   mudouEm: DateTime.now(),
@@ -697,10 +699,14 @@ class EscolheNota extends ConsumerStatefulWidget {
   const EscolheNota({
     super.key,
     required this.notas,
+    required this.icone,
     required this.atual,
     required this.aoEscolher,
   });
   final List<Nota> notas;
+
+  /// O da nota que nasce daqui.
+  final String icone;
   final String? atual;
   final ValueChanged<String?> aoEscolher;
 
@@ -727,9 +733,10 @@ class _EscolheNotaState extends ConsumerState<EscolheNota> {
   /// Uma nota de verdade: aparece em Notas como qualquer outra.
   Future<void> _salva() async {
     if (!_escreveu) return;
-    final n = notaSimples(_titulo.text, _corpo.text);
+    final n = notaSimples(_titulo.text, _corpo.text, icone: widget.icone);
     await ref.read(repoProvider).salvaNota(n);
     if (!mounted) return;
+    Vibra.sucesso();
     FocusManager.instance.primaryFocus?.unfocus();
     widget.aoEscolher(n.id);
   }

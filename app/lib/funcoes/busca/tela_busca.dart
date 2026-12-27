@@ -16,6 +16,7 @@ import '../../base/pecas/linhas.dart';
 import '../../base/pecas/toque.dart';
 import '../../base/pecas/transicoes.dart';
 import '../../base/rota.dart';
+import '../../base/pecas/rolagem_suave.dart';
 import '../../base/tema/tema.dart';
 import '../../dados/repositorio.dart';
 import '../agenda/linha.dart';
@@ -138,12 +139,12 @@ class _TelaBuscaState extends ConsumerState<TelaBusca> {
               ? SingleChildScrollView(
                   key: const ValueKey('vazio'),
                   padding: EdgeInsets.only(
-                    top: 72,
+                    top: m.viewPadding.top + 138,
                     bottom: m.viewInsets.bottom + 24,
                   ),
                   child: EstadoVazio(
                     icone: Duotone.nota,
-                    titulo: 'Nada com “$q”',
+                    titulo: 'Nada encontrado pra “$q”',
                     texto: 'Tente outra palavra ou crie algo com esse texto.',
                     fim: Wrap(
                       spacing: 8,
@@ -165,11 +166,11 @@ class _TelaBuscaState extends ConsumerState<TelaBusca> {
                     ),
                   ),
                 )
-              : CustomScrollView(
+              : ListaComTopo(
                   key: const ValueKey('lista'),
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  slivers: [
+                  // O campo fica por cima, preso na tela.
+                  topo: SizedBox(height: m.viewPadding.top + 66),
+                  slivers: (_) => [
                     SliverPadding(
                       padding: const EdgeInsets.symmetric(horizontal: 26),
                       sliver: SliverMainAxisGroup(
@@ -240,7 +241,6 @@ class _TelaBuscaState extends ConsumerState<TelaBusca> {
                 ),
               ),
               Positioned.fill(
-                top: fim + 50,
                 child: Opacity(
                   opacity: ((t - .6) / .4).clamp(0.0, 1.0),
                   child: lista,

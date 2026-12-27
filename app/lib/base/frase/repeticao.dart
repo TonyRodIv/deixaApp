@@ -42,8 +42,7 @@ abstract final class Repeticao {
 
   /// Pra quem abre o lembrete e quer a regra inteira.
   static String porExtenso(String regra, DateTime inicio) => switch (regra) {
-    '' => 'Só uma vez',
-    'mes' => 'Todo mês no dia ${inicio.day}',
+    '' => 'Não repete',
     _ => nome(regra, inicio),
   };
 
@@ -98,8 +97,8 @@ abstract final class Repeticao {
             : '$n${ele ? 'º' : 'ª'}';
         return '${ele ? 'Todo' : 'Toda'} $qual ${diasInteiros[d]} do mês';
       }(),
-      'MONTHLY' when p['BYMONTHDAY'] == '-1' => 'Todo mês no último dia',
-      'MONTHLY' => 'Todo mês no dia ${p['BYMONTHDAY'] ?? inicio.day}',
+      'MONTHLY' when p['BYMONTHDAY'] == '-1' => 'Todo último dia do mês',
+      'MONTHLY' => 'Todo dia ${p['BYMONTHDAY'] ?? inicio.day}',
       'YEARLY' when passo > 1 => 'A cada $passo anos',
       'YEARLY' => 'Todo ano',
       _ => '',

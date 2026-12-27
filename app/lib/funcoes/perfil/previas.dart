@@ -9,6 +9,7 @@ import '../../base/pecas/botoes.dart';
 import '../../base/pecas/escolhas.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/linhas.dart';
+import '../../base/pecas/rolagem_suave.dart';
 import '../../base/pecas/toque.dart';
 import '../../base/pecas/transicoes.dart';
 import '../../base/pecas/noir.dart';
@@ -83,33 +84,6 @@ class _Mapa extends StatelessWidget {
       ),
     );
   }
-}
-
-class PreviaMapa extends StatelessWidget {
-  const PreviaMapa({super.key});
-
-  @override
-  Widget build(BuildContext context) => _Palco(
-    child: _Cartao(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const _Mapa(),
-          const SizedBox(height: 12),
-          Text(
-            'Mercado do bairro',
-            style: Textos.itemTitulo.copyWith(color: context.cores.textPrimary),
-          ),
-          Text(
-            'Avisa quando você chegar',
-            style: Textos.apoioTexto.copyWith(
-              color: context.cores.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }
 
 class PreviaAvisoDoLocal extends StatelessWidget {
@@ -562,6 +536,171 @@ class PreviaVersaoNova extends StatelessWidget {
         icone: Duotone.lembrete,
         titulo: 'Deixa 2.1.0 está disponível',
         apoio: 'Toque pra atualizar.',
+      ),
+    ),
+  );
+}
+
+class PreviaDrive extends StatelessWidget {
+  const PreviaDrive({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _Palco(
+    child: _Cartao(
+      child: LinhaDado(
+        icone: Duotone.nuvem,
+        titulo: 'Tudo sincronizado',
+        apoio: 'Hoje às 09:00',
+        grande: true,
+      ),
+    ),
+  );
+}
+
+class PreviaVersoes extends StatelessWidget {
+  const PreviaVersoes({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _Palco(
+    child: _Cartao(
+      child: Column(
+        spacing: 14,
+        children: [
+          LinhaDado(
+            icone: Duotone.nuvem,
+            titulo: 'Do outro aparelho',
+            apoio: 'Hoje às 09:30',
+          ),
+          LinhaDado(
+            icone: Duotone.nota,
+            titulo: 'Deste celular',
+            apoio: 'Hoje às 09:00',
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class PreviaSemSincronizar extends StatelessWidget {
+  const PreviaSemSincronizar({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _Palco(
+    noir: true,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        LinhaFrase([TextoFrase('Sem sincronizar'), PilulaHora('Há 14 h')]),
+        SizedBox(height: 6),
+        LinhaFrase([
+          TextoFrase('Tudo salvo'),
+          PilulaNoir(
+            'No celular',
+            icone: Duotone.feito,
+            fundo: Paleta.green200,
+            frente: Paleta.green900,
+          ),
+        ]),
+      ],
+    ),
+  );
+}
+
+class PreviaCuriosidade extends StatelessWidget {
+  const PreviaCuriosidade({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _Palco(
+    child: _Cartao(
+      child: Column(
+        spacing: 14,
+        children: [
+          LinhaDado(
+            icone: Duotone.natal,
+            titulo: 'Natal',
+            apoio: 'Feriado nacional',
+          ),
+          LinhaDado(
+            icone: Duotone.ideias,
+            titulo: 'Você sabia?',
+            apoio: 'O primeiro presépio é de 1223',
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class PreviaAtalhos extends StatelessWidget {
+  const PreviaAtalhos({super.key});
+
+  @override
+  Widget build(BuildContext context) => _Palco(
+    child: _Cartao(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final g in const [
+                CategoriaDeIcone.casa,
+                CategoriaDeIcone.saude,
+                CategoriaDeIcone.compras,
+              ])
+                Etiqueta(
+                  g.curto,
+                  ativo: g == CategoriaDeIcone.casa,
+                  aoTocar: _nada,
+                ),
+            ],
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final d in CategoriaDeIcone.casa.icones.take(4))
+                QuadroIcone(d),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class PreviaFimSuave extends StatelessWidget {
+  const PreviaFimSuave({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _Palco(
+    child: _Cartao(
+      child: Stack(
+        children: [
+          Column(
+            spacing: 14,
+            children: [
+              LinhaDado(
+                icone: Duotone.planta,
+                titulo: 'Regar as plantas',
+                apoio: 'Hoje às 09:00',
+              ),
+              LinhaDado(
+                icone: Duotone.pet,
+                titulo: 'Vacina dos gatos',
+                apoio: 'Hoje às 15:00',
+              ),
+            ],
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: FaixaSuave.subida,
+            child: FaixaSuave(emCima: false, forca: 1),
+          ),
+        ],
       ),
     ),
   );

@@ -13,6 +13,19 @@ const meses = [
 String maiuscula(String s) =>
     s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
+/// "ana souza" vira "Ana Souza". Quem já tem maiúscula fica como escreveu, e
+/// e-mail não muda.
+String nomeProprio(String s) {
+  final t = s.trim();
+  if (t.contains('@')) return t;
+  if (t != t.toLowerCase()) return maiuscula(t);
+  const ligacao = {'de', 'da', 'do', 'das', 'dos', 'e'};
+  return [
+    for (final (i, p) in t.split(RegExp(r'\s+')).indexed)
+      i > 0 && ligacao.contains(p) ? p : maiuscula(p),
+  ].join(' ');
+}
+
 /// Só o primeiro nome cabe na pílula: "Antony Rodrigues" vira "Antony".
 String primeiroNome(String s) => s.trim().split(RegExp(r'\s+')).first;
 

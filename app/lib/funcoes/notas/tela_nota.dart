@@ -24,6 +24,7 @@ import '../../base/pecas/imagem.dart';
 import '../../base/pecas/linhas.dart';
 import '../../base/pecas/menu_texto.dart';
 import '../../base/pecas/painel.dart';
+import '../../base/pecas/rolagem_suave.dart';
 import '../../base/pecas/toque.dart';
 import '../../base/pecas/transicoes.dart';
 import '../../base/pecas/vidro.dart';
@@ -31,6 +32,8 @@ import '../../base/rota.dart';
 import '../../base/tema/tema.dart';
 import '../../dados/bloco.dart';
 import '../../dados/repositorio.dart';
+import '../../dados/sincroniza.dart';
+import 'versoes.dart';
 import '../../nativo/nativo.dart';
 import '../agenda/linha.dart';
 import '../inicio/estado.dart';
@@ -144,6 +147,7 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     super.initState();
     _repo = ref.read(repoProvider);
     _vida = AppLifecycleListener(onHide: _salva);
+    NotasAbertas.ids.add(_id);
     _focoTitulo.addListener(_focou);
     if (widget.id == null) {
       final m = widget.modelo;
@@ -198,6 +202,39 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     _tema = n.folha;
     _monta(n.blocos);
     setState(() => _pronta = true);
+    unawaited(_confereVersoes());
+  }
+
+  /// Mudou aqui e em outro aparelho: a pessoa escolhe qual fica.
+  Future<void> _confereVersoes() async {
+    await Future<void>.delayed(Tempos.troca);
+    if (!mounted || ref.read(conflitosProvider)[_id] == null) return;
+    final trocou = await abreVersoes(context, _id);
+    if (!trocou || !mounted) return;
+    final n = await _repo.nota(_id);
+    if (n == null || !mounted) return;
+    _espera?.cancel();
+    _mudou = false;
+    final velhas = [..._linhas];
+    setState(() {
+      _linhas.clear();
+      _atual = _foto = null;
+      _achado = null;
+      _guardada = n;
+      _titulo.text = n.titulo;
+      _categoria = n.categoria;
+      _capa = n.capa;
+      _icone = n.icone;
+      _fixada = n.fixada;
+      _tema = n.folha;
+      _monta(n.blocos);
+      _mudou = false;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final l in velhas) {
+        l.dispose();
+      }
+    });
   }
 
   void _monta(List<Bloco> l) {
@@ -218,7 +255,8 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
   void dispose() {
     _espera?.cancel();
     _confere?.cancel();
-    _salva(saindo: true);
+    // Só depois de gravar a sincronização pode trocar o texto.
+    _salva(saindo: true).whenComplete(() => NotasAbertas.fecha(_id));
     _vida.dispose();
     _rolagem.dispose();
     _titulo.dispose();
@@ -1119,6 +1157,8 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
   Widget _topo(Cores c, bool sobre, bool cheia, bool rolou) {
     final fundo = sobre ? Paleta.neutral950.withValues(alpha: 0) : null;
     final cheia = ref.watch(notaCheiaProvider);
+    final noGoogle = ref.watch(sincProvider).fase != FaseSinc.desligada;
+    final guardada = noGoogle && ref.watch(notaNoDriveProvider(_id));
     Widget botao(
       IconData i,
       String nome,
@@ -1149,22 +1189,14 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
         // igual ao da barra de baixo.
         Positioned.fill(
           child: IgnorePointer(
-            child: AnimatedOpacity(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: cheia && rolou ? 1 : 0),
               duration: Movimento.tempo(context, Tempos.reconhecer),
-              opacity: cheia && rolou ? 1 : 0,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      c.surfaceCard,
-                      c.surfaceCard,
-                      c.surfaceCard.withValues(alpha: 0),
-                    ],
-                    stops: const [0, .5, 1],
-                  ),
-                ),
+              builder: (_, v, _) => FaixaSuave(
+                emCima: true,
+                forca: v,
+                fim: .95,
+                cor: c.surfaceCard,
               ),
             ),
           ),
@@ -1186,14 +1218,22 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        LucideIcons.cloud_off,
+                        !noGoogle
+                            ? LucideIcons.cloud_off
+                            : guardada
+                            ? LucideIcons.cloud_check
+                            : LucideIcons.cloud_upload,
                         size: 15,
                         color: c.textSecondary,
                       ),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          'Só neste aparelho',
+                          !noGoogle
+                              ? 'Só neste aparelho'
+                              : guardada
+                              ? 'No seu Drive'
+                              : 'Falta enviar',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Textos.apoioTexto.copyWith(
@@ -1457,15 +1497,9 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     children: [
       // O fade fica todo acima da barra: atrás dela é liso.
       IgnorePointer(
-        child: Container(
+        child: SizedBox(
           height: 36,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [c.surfaceCard.withValues(alpha: 0), c.surfaceCard],
-            ),
-          ),
+          child: FaixaSuave(emCima: false, forca: 1, cor: c.surfaceCard),
         ),
       ),
       Container(

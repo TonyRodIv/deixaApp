@@ -12,6 +12,7 @@ import '../movimento.dart';
 import '../rota.dart';
 import '../tema/tema.dart';
 import 'botoes.dart';
+import 'rolagem_suave.dart';
 
 /// Alça de 60×5 no topo do painel.
 class Alca extends StatelessWidget {
@@ -102,9 +103,9 @@ class PainelAlto extends StatelessWidget {
               color: c.surfaceCard,
               shape: Cantos.painel,
             ),
-            child: Column(
-              children: [
-                Padding(
+            child: ListaComTopo(
+              topo: _PuxaPeloTopo(
+                child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 14, 24, 16),
                   child: Column(
                     children: [
@@ -114,31 +115,29 @@ class PainelAlto extends StatelessWidget {
                     ],
                   ),
                 ),
-                Expanded(
-                  child: ListView(
-                    physics: const ClampingScrollPhysics(),
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsets.fromLTRB(
-                      24,
-                      0,
-                      24,
-                      24 + (rodape == null ? base + teclado : 0),
-                    ),
-                    children: filhos,
+              ),
+              slivers: (coberto) => [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    24,
+                    0,
+                    24,
+                    24 + (rodape == null ? base + teclado : coberto),
                   ),
+                  sliver: SliverList.list(children: filhos),
                 ),
-                if (rodape != null)
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      24,
-                      12,
-                      24,
-                      (teclado > 0 ? teclado : base) + 16,
-                    ),
-                    child: rodape,
-                  ),
               ],
+              rodape: rodape == null
+                  ? null
+                  : Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        24,
+                        12,
+                        24,
+                        (teclado > 0 ? teclado : base) + 16,
+                      ),
+                      child: rodape,
+                    ),
             ),
           ),
         ),
@@ -160,37 +159,35 @@ class PainelAlto extends StatelessWidget {
         child: w,
       ),
     );
-    final corpo = Column(
-      children: [
-        Padding(
+    final corpo = LayoutBuilder(
+      builder: (_, l) => ListaComTopo(
+        topo: Padding(
           padding: EdgeInsets.fromLTRB(24, 24 + borda.top, 24, 16),
           child: meio(topo ?? CabecalhoPainel(titulo ?? '', fim: fimDoTitulo)),
         ),
-        Expanded(
-          child: LayoutBuilder(
-            builder: (_, l) => ListView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.fromLTRB(
-                max(24, (l.maxWidth - 688) / 2),
-                0,
-                max(24, (l.maxWidth - 688) / 2),
-                24 + (rodape == null ? max(teclado, borda.bottom) : 0),
-              ),
-              children: filhos,
-            ),
-          ),
-        ),
-        if (rodape != null)
-          Padding(
+        slivers: (coberto) => [
+          SliverPadding(
             padding: EdgeInsets.fromLTRB(
-              24,
-              12,
-              24,
-              24 + max(teclado, borda.bottom),
+              max(24, (l.maxWidth - 688) / 2),
+              0,
+              max(24, (l.maxWidth - 688) / 2),
+              24 + (rodape == null ? max(teclado, borda.bottom) : coberto),
             ),
-            child: meio(rodape!),
+            sliver: SliverList.list(children: filhos),
           ),
-      ],
+        ],
+        rodape: rodape == null
+            ? null
+            : Padding(
+                padding: EdgeInsets.fromLTRB(
+                  24,
+                  12,
+                  24,
+                  24 + max(teclado, borda.bottom),
+                ),
+                child: meio(rodape!),
+              ),
+      ),
     );
     return aoLado
         ? ColoredBox(color: c.surfaceCard, child: corpo)
@@ -335,18 +332,47 @@ class Veu extends StatelessWidget {
 }
 
 /// Painel da altura do conteúdo, com a tela escurecida atrás.
-class PainelBaixo extends StatelessWidget {
-  const PainelBaixo({
+class PainelBaixo extends StatefulWidget {
+  const PainelBaixo({super.key, required this.child, this.escurece = .45})
+    : rola = false,
+      topo = null,
+      rodape = null,
+      controle = null;
+
+  /// O conteúdo tem rolagem. O [topo] fica preso, dentro do fade.
+  const PainelBaixo.lista({
     super.key,
     required this.child,
+    this.topo,
+    this.rodape,
+    this.controle,
     this.escurece = .45,
-    this.rola = false,
-  });
+  }) : rola = true;
 
-  /// O conteúdo tem rolagem: o painel para em 72% da tela e a lista rola nele.
+  final Widget? topo, rodape;
+  final ScrollController? controle;
+
+  /// Abre com até 72% da tela e, ao rolar, cresce até o alto.
   final bool rola;
   final Widget child;
   final double escurece;
+
+  @override
+  State<PainelBaixo> createState() => _PainelBaixoState();
+}
+
+class _PainelBaixoState extends State<PainelBaixo> {
+  bool _cresceu = false;
+
+  bool _rolou(ScrollUpdateNotification n) {
+    if (!_cresceu &&
+        widget.rola &&
+        n.metrics.axis == Axis.vertical &&
+        n.metrics.pixels > 4) {
+      setState(() => _cresceu = true);
+    }
+    return false;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -356,17 +382,19 @@ class PainelBaixo extends StatelessWidget {
     final altura = MediaQuery.sizeOf(context).height;
     final base = MediaQuery.viewPaddingOf(context).bottom;
     final teclado = MediaQuery.viewInsetsOf(context).bottom;
-    if (ehTablet(context)) {
+    final fundo = (teclado > 0 ? teclado : base) + 16;
+    final tablet = ehTablet(context);
+    if (tablet) {
       return QuadroNoMeio(
-        escurece: escurece,
-        padding: const EdgeInsets.all(24),
-        child: child,
+        escurece: widget.escurece,
+        padding: widget.rola ? EdgeInsets.zero : const EdgeInsets.all(24),
+        child: widget.rola ? _lista(24, tablet: true) : widget.child,
       );
     }
     return Stack(
       alignment: Alignment.bottomCenter,
       children: [
-        Veu(escurece),
+        Veu(widget.escurece),
         SlideTransition(
           position: anima.drive(
             Tween(begin: const Offset(0, 1), end: Offset.zero),
@@ -374,10 +402,12 @@ class PainelBaixo extends StatelessWidget {
           child: SobraEmbaixo(
             child: PuxaPainel(
               fator: 1.8,
-              child: Container(
+              child: AnimatedContainer(
+                duration: Movimento.tempo(context, Tempos.tela),
+                curve: Curves.easeOutCubic,
                 width: double.infinity,
                 constraints: BoxConstraints(
-                  maxHeight: !rola || teclado > 0
+                  maxHeight: !widget.rola || _cresceu || teclado > 0
                       ? altura - RotaDeixa.topoDoPainel(context)
                       : altura * .72,
                 ),
@@ -385,20 +415,23 @@ class PainelBaixo extends StatelessWidget {
                   color: c.surfaceCard,
                   shape: Cantos.painel,
                 ),
-                padding: EdgeInsets.only(
-                  left: 24,
-                  right: 24,
-                  top: 14,
-                  bottom: (teclado > 0 ? teclado : base) + 16,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Alca(),
-                    const SizedBox(height: 14),
-                    Flexible(child: child),
-                  ],
-                ),
+                clipBehavior: widget.rola ? Clip.antiAlias : Clip.none,
+                padding: widget.rola
+                    ? EdgeInsets.zero
+                    : EdgeInsets.fromLTRB(24, 14, 24, fundo),
+                child: widget.rola
+                    ? NotificationListener<ScrollUpdateNotification>(
+                        onNotification: _rolou,
+                        child: _lista(fundo),
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Alca(),
+                          const SizedBox(height: 14),
+                          Flexible(child: widget.child),
+                        ],
+                      ),
               ),
             ),
           ),
@@ -406,6 +439,44 @@ class PainelBaixo extends StatelessWidget {
       ],
     );
   }
+
+  Widget _lista(double fundo, {bool tablet = false}) => ListaComTopo(
+    controle: widget.controle,
+    encolhe: true,
+    topo: _PuxaPeloTopo(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(24, tablet ? 24 : 14, 24, 0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!tablet) ...[
+              const Center(child: Alca()),
+              const SizedBox(height: 14),
+            ],
+            ?widget.topo,
+          ],
+        ),
+      ),
+    ),
+    slivers: (coberto) => [
+      SliverPadding(
+        padding: EdgeInsets.fromLTRB(
+          24,
+          0,
+          24,
+          widget.rodape == null ? fundo : coberto,
+        ),
+        sliver: SliverToBoxAdapter(child: widget.child),
+      ),
+    ],
+    rodape: widget.rodape == null
+        ? null
+        : Padding(
+            padding: EdgeInsets.fromLTRB(24, 12, 24, fundo),
+            child: widget.rodape,
+          ),
+  );
 }
 
 /// Deu certo: o que aconteceu e um botão só. Fechar de outro jeito também
@@ -577,4 +648,23 @@ class _PuxaPainelState extends State<PuxaPainel> {
       child: widget.child,
     ),
   );
+}
+
+/// O topo fica dentro da lista, mas arrastar por ele mexe no painel, mesmo com
+/// a lista já rolada.
+class _PuxaPeloTopo extends StatelessWidget {
+  const _PuxaPeloTopo({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.findAncestorStateOfType<_PuxaPainelState>();
+    if (p == null) return child;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onVerticalDragUpdate: (d) => p._anda(d.primaryDelta!),
+      onVerticalDragEnd: (d) => p._larga(d.primaryVelocity!),
+      child: child,
+    );
+  }
 }

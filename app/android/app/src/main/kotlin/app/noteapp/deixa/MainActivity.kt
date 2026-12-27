@@ -19,6 +19,8 @@ import android.location.Address
 import android.location.Geocoder
 import android.location.Location
 import android.media.RingtoneManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -298,6 +300,16 @@ class MainActivity : FlutterActivity() {
                     Atualiza.instala(this, caminho, sha)
                     true
                 }
+            }
+            "wifi" -> {
+                val rede = getSystemService(ConnectivityManager::class.java)
+                val tem = rede.getNetworkCapabilities(rede.activeNetwork)
+                r.success(
+                    tem != null && (
+                        tem.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                            tem.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+                        ),
+                )
             }
             "economia" -> r.success(getSystemService(PowerManager::class.java).isPowerSaveMode)
             else -> r.notImplemented()

@@ -221,7 +221,7 @@ class _PainelDoWidgetState extends ConsumerState<PainelDoWidget> {
 
   Widget _vazio(String q) {
     final (titulo, texto) = q.isNotEmpty
-        ? ('Nada com “$q”', 'Tente outra palavra.')
+        ? ('Nada encontrado pra “$q”', 'Tente outra palavra.')
         : _lembrete
         ? ('Nenhum lembrete', 'Os que você criar no app aparecem aqui.')
         : ('Nenhuma nota ainda', 'As que você criar no app aparecem aqui.');

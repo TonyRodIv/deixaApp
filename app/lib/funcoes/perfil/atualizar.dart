@@ -6,7 +6,6 @@ import '../../base/icones/icone_duotone.dart';
 import '../../base/icones/icone_vivo.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/linhas.dart';
-import '../../base/pecas/transicoes.dart';
 import '../../dados/atualiza.dart';
 
 /// A linha do Sobre: procura, baixa e instala, uma coisa de cada vez.
@@ -61,27 +60,26 @@ class LinhaAtualizar extends ConsumerWidget {
   }
 }
 
+final podeAtualizarProvider = Provider<bool>((ref) {
+  final f = ref.watch(atualizaProvider).fase;
+  return f == Fase.pronta || f == Fase.instalando;
+});
+
 /// No alto do Perfil, só quando a versão nova já está baixada.
-class ConviteAtualizar extends ConsumerWidget {
-  const ConviteAtualizar({super.key});
+class CartaoAtualizar extends ConsumerWidget {
+  const CartaoAtualizar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final a = ref.watch(atualizaProvider);
     final instala = a.fase == Fase.instalando;
-    return Aparece(
-      se: a.fase == Fase.pronta || instala,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 16),
-        child: Bloquinho(
-          icone: const IconeVivo(Duotone.presente, tamanho: 36),
-          titulo: instala
-              ? 'Instalando a versão ${a.qual?.versao}'
-              : 'Atualizar pra ${a.qual?.versao}',
-          apoio: a.erro ?? 'O app fecha pra instalar. Depois é só abrir.',
-          aoTocar: instala ? null : ref.read(atualizaProvider.notifier).instala,
-        ),
-      ),
+    return Bloquinho(
+      icone: const IconeVivo(Duotone.presente, tamanho: 36),
+      titulo: instala
+          ? 'Instalando a versão ${a.qual?.versao}'
+          : 'Atualizar pra ${a.qual?.versao}',
+      apoio: a.erro ?? 'O app fecha pra instalar. Depois é só abrir.',
+      aoTocar: instala ? null : ref.read(atualizaProvider.notifier).instala,
     );
   }
 }
