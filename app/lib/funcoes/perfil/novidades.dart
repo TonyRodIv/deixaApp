@@ -57,6 +57,26 @@ const Destaque? destaque = Destaque(
 /// versão nova entra aqui, com atalho e prévia.
 final novidades = <(String, List<Novidade>)>[
   (
+    '2.1.3',
+    [
+      Novidade(
+        'Título que acompanha a rolagem',
+        'Ao rolar um lembrete ou compromisso aberto, o título grande diminui '
+            'até virar uma linha só no topo.',
+        previa: (_) => const PreviaFimSuave(),
+      ),
+      Novidade(
+        'Blur e transição mais suaves',
+        'O esfumado no alto das listas não vaza mais acima da alça, e abrir '
+            'as opções completas ao criar lembrete ficou mais fluido.',
+        previa: (_) => const PreviaAnimacao(),
+        atalho: 'Criar lembrete',
+        icone: LucideIcons.alarm_clock,
+        ir: (c, _) => abreCriarRapido(c),
+      ),
+    ],
+  ),
+  (
     '2.1.2',
     [
       Novidade(
@@ -120,90 +140,6 @@ final novidades = <(String, List<Novidade>)>[
         'O que rola passa desfocado atrás do título e dos botões, em vez de '
             'ser cortado.',
         previa: (_) => const PreviaFimSuave(),
-      ),
-    ],
-  ),
-  (
-    '2.1.0',
-    [
-      Novidade(
-        'Notificação ou tela cheia',
-        'Agora você escolhe em cada lembrete como ele avisa. O que está no '
-            'Perfil vale pros novos.',
-        previa: (_) => const PreviaModo(),
-        atalho: 'Criar lembrete',
-        icone: LucideIcons.alarm_clock,
-        ir: (c, _) => abreCriarRapido(c),
-      ),
-      Novidade(
-        'Anotação no lembrete',
-        'Guarde telefone, link ou detalhe junto do lembrete. O link abre no '
-            'toque.',
-        previa: (_) => const PreviaAnotacao(),
-        atalho: 'Criar lembrete',
-        icone: LucideIcons.text_align_start,
-        ir: (c, _) => abreCriarRapido(c),
-      ),
-      Novidade(
-        'Local atual e escolha no mapa',
-        'Use onde você está ou arraste o mapa até o ponto certo. A busca '
-            'mostra primeiro os lugares perto de você.',
-        previa: (_) => const PreviaEscolheLocal(),
-        atalho: 'Criar lembrete',
-        icone: LucideIcons.map_pin,
-        ir: (c, _) => abreCriarRapido(c),
-      ),
-      Novidade(
-        'Compromissos com todos os dados',
-        'O evento do calendário do celular mostra início, término, anfitrião, '
-            'pessoas e o app da reunião, como Discord ou Google Meet.',
-        previa: (_) => const PreviaEvento(),
-        atalho: 'Ver o calendário',
-        icone: LucideIcons.calendar,
-        ir: (_, casa) => casa.vai(Aba.calendario),
-      ),
-      Novidade(
-        'Entrar com o Google',
-        'Conecte sua conta em Sincronização, com a foto e o nome dela.',
-        previa: (_) => const PreviaConta(),
-        atalho: 'Abrir Sincronização',
-        icone: LucideIcons.cloud,
-        ir: (c, _) => abreConta(c),
-      ),
-      Novidade(
-        'Nota criada dentro do lembrete',
-        'Em Nota, toque em Criar nota simples. Ela já fica conectada e '
-            'aparece em Notas.',
-        previa: (_) => const PreviaNotaSimples(),
-      ),
-      Novidade(
-        'Ícones por categoria',
-        'Os ícones estão separados por assunto, e chegou o de alarme.',
-        previa: (_) => const PreviaIcones(),
-      ),
-      Novidade(
-        'Abrir e fechar sem travar',
-        'As animações não pulam mais o começo quando você acabou de abrir o '
-            'app.',
-        previa: (_) => const PreviaAnimacao(),
-      ),
-      Novidade(
-        'Aviso de versão nova',
-        'Quando sair uma atualização, você recebe uma notificação, mesmo com '
-            'o app fechado.',
-        previa: (_) => const PreviaVersaoNova(),
-      ),
-      Novidade(
-        'Tela cheia mais confiável',
-        'O lembrete em tela cheia não atrasa mais com o celular parado e não '
-            'some quando a tela apaga.',
-        previa: (_) => const PreviaTocando(),
-      ),
-      Novidade(
-        'Topo igual nos dois temas',
-        'O topo do Início, do Calendário e do Perfil é quase preto também no '
-            'tema claro.',
-        previa: (_) => const PreviaTopo(claro: true),
       ),
     ],
   ),
