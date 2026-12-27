@@ -173,6 +173,8 @@ Consulta, criação e edição de lembretes.
 
 ### Regras <- Lembretes
 
+### Curiosidade do feriado <- Curiosidade do feriado
+
 ## Lembrete em tela cheia <- Lembrete em tela cheia
 
 ## Mapa do local <- Mapa do local
@@ -207,7 +209,11 @@ Nota aberta, barras e blocos do editor.
 
 ### Aviso de versão nova <- Cartão de novidades no Perfil
 
+### Avisos do Perfil <- Avisos do Perfil
+
 ### Atualização <- Atualização
+
+### Sincronização <- Sincronização
 
 ## Editor de texto <- Editor de texto
 
