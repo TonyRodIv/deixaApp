@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacidade do Deixa</title><meta name="description" content="Onde seus dados ficam no Deixa, app de notas e lembretes: no seu aparelho e, se você conectar, na pasta privada do seu Google Drive."><meta name="theme-color" content="#f2f2f0"><link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap">
+<style>
+:root{--fundo:#f2f2f0;--tx:#111111;--ap:#636360;--cartao:#ffffff;--topo:68px;--m:max(20px,calc((100vw - 1320px)/2))}
+@media(prefers-color-scheme:dark){:root{--fundo:#17171a;--tx:#ffffff;--ap:#aeaeb2;--cartao:#242428}}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Google Sans Flex",system-ui,sans-serif;font-weight:500;font-size:17px;line-height:1.5;background:var(--fundo);color:var(--tx);-webkit-font-smoothing:antialiased;overflow-x:clip}
+#nav{position:fixed;z-index:20;inset:0 0 auto;height:var(--topo);padding:0 var(--m);display:flex;align-items:center;justify-content:space-between;background:var(--fundo)}
+.lg{display:flex;align-items:center;gap:6px;min-height:44px;color:var(--tx);text-decoration:none}
+.lg svg:first-child{width:38px;height:38px}
+.lg svg:last-child{height:28px;width:auto}
+main{max-width:860px;margin:0 auto;padding:calc(var(--topo) + 56px) 20px 96px}
+h1{font-size:clamp(44px,5.4vw,76px);line-height:1.02;letter-spacing:-.02em}
+.ab-p{margin-top:16px;font-size:20px;color:var(--ap);max-width:34em}
+main>p{margin-top:16px;font-size:20px;color:var(--ap);max-width:34em}
+.ct{background:var(--cartao);border-radius:32px;padding:32px;margin-top:16px;display:grid;gap:18px}
+.ct:first-of-type{margin-top:40px}
+h3{font-size:26px;letter-spacing:-.015em}
+.ct p{font-size:18px;color:var(--ap);max-width:36em}
+.ct a{color:var(--tx)}
+.ac{display:flex;align-items:center;gap:8px}
+.vol{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:22px;font-size:16px;font-weight:600;color:var(--tx);text-decoration:none;background:color-mix(in srgb,currentColor 12%,transparent)}
+.vol svg{width:18px;height:18px}
+.lua{width:44px;height:44px;border:0;border-radius:22px;display:grid;place-items:center;background:color-mix(in srgb,currentColor 12%,transparent);color:var(--tx);cursor:pointer}
+.lua svg{grid-area:1/1;width:20px;height:20px}
+.so{display:none}
+@media(max-width:640px){.vol{font-size:0;gap:0;width:44px;padding:0;justify-content:center}}
+</style></head><body>
+<nav id="nav" aria-label="Topo"><a class="lg" href="index.html" aria-label="Deixa, ir para a página inicial"><svg viewBox="0 0 256 256" aria-hidden="true"><path  fill="#3395ff" d="M119.511 14.2032C128.682 11.9165 138.386 13.3672 146.488 18.2354C151.544 21.2735 155.719 25.4871 158.698 30.4551L115.423 25.9073C89.5938 23.1925 66.4548 41.93 63.74 67.7588L51.5291 183.939C50.8432 190.465 51.5279 196.819 53.3494 202.716C50.3203 198.827 48.1022 194.313 46.8865 189.438L18.6248 76.0879C16.3381 66.9165 17.7889 57.2125 22.657 49.1104C27.5252 41.0083 35.4124 35.1716 44.5838 32.8848Z"/><path  fill="#ff9500" d="M75.06 68.95C76.05 59.55 80.73 50.93 88.08 44.98C95.42 39.03 104.83 36.24 114.23 37.23L191.03 45.3C200.43 46.29 209.05 50.97 215 58.32C220.95 65.66 223.74 75.07 222.75 84.47L210.54 200.65C209.55 210.05 204.87 218.68 197.52 224.62C190.18 230.57 180.77 233.36 171.37 232.37L94.57 224.3C85.17 223.31 76.55 218.63 70.6 211.28C64.65 203.94 61.86 194.53 62.85 185.13Z"/><clipPath id="ca"><path d="M75.06 68.95C76.05 59.55 80.73 50.93 88.08 44.98C95.42 39.03 104.83 36.24 114.23 37.23L191.03 45.3C200.43 46.29 209.05 50.97 215 58.32C220.95 65.66 223.74 75.07 222.75 84.47L210.54 200.65C209.55 210.05 204.87 218.68 197.52 224.62C190.18 230.57 180.77 233.36 171.37 232.37L94.57 224.3C85.17 223.31 76.55 218.63 70.6 211.28C64.65 203.94 61.86 194.53 62.85 185.13Z"/></clipPath><path clip-path="url(#ca)" fill="#e88800" d="M220.783 103.179L210.538 200.652C209.55 210.052 204.868 218.675 197.522 224.624C190.176 230.572 180.768 233.359 171.368 232.371L78.8174 222.644C144.367 214.602 198.77 170.547 220.783 103.179Z"/><g stroke-linecap="round" fill="none"><path stroke="#6b3f00" stroke-width="19.7" d="M113.7 89.9L180.6 97"/><path stroke="#8c5200" stroke-width="16.8" d="M107.8 131.6L177.7 139M103.8 170L138.2 173.6"/></g></svg> <svg viewBox="0 0 5208 1600" fill="currentColor" aria-hidden="true"><g transform="translate(0 1560) scale(1 -1)"><path transform="translate(0 0)" d="M534 -35Q326 -35 191 114Q56 263 56 512Q56 756 195 909Q334 1062 548 1062Q647 1062 731 1021Q814 980 855 914H862V1432Q862 1432 862 1432Q862 1432 862 1432H1170Q1170 1432 1170 1432Q1170 1432 1170 1432V0Q1170 0 1170 0Q1170 0 1170 0H872Q872 0 872 0Q872 0 872 0V166L902 126H864Q820 53 731 9Q642 -35 534 -35ZM614 225Q723 225 796 306Q868 388 868 514Q868 641 795 721Q722 801 614 801Q506 801 433 721Q360 641 360 514Q360 388 432 306Q506 225 614 225Z"/><path transform="translate(1268 0)" d="M600 -35Q351 -35 204 117Q58 269 58 510Q58 750 208 905Q359 1060 607 1060Q825 1060 972 914Q1118 769 1118 524Q1118 496 1116 474Q1114 452 1108 416Q1108 416 1108 416Q1108 416 1108 416L203 415V644H820Q807 723 752 772Q697 821 606 821Q498 821 430 743Q363 665 363 525Q363 369 439 280Q515 192 645 192Q731 192 800 229Q868 266 924 336Q924 336 924 336Q924 336 924 336L1089 183Q1089 183 1089 183Q1089 183 1089 183Q997 77 884 21Q770 -35 600 -35Z"/><path transform="translate(2421 0)" d="M128 0Q128 0 128 0Q128 0 128 0V1028Q128 1028 128 1028Q128 1028 128 1028H441Q441 1028 441 1028Q441 1028 441 1028V0Q441 0 441 0Q441 0 441 0Z"/><rect x="2470" y="1195" width="471" height="330" rx="165" fill="#ff9500"/><path transform="translate(2967 0)" d="M739 0Q739 0 739 0Q739 0 739 0L446 460H414L12 1028Q12 1028 12 1028Q12 1028 12 1028H356Q356 1028 356 1028Q356 1028 356 1028L650 574H680L1090 0Q1090 0 1090 0Q1090 0 1090 0ZM0 0Q0 0 0 0Q0 0 0 0L421 592H476L760 1028Q760 1028 760 1028Q760 1028 760 1028H1086Q1086 1028 1086 1028Q1086 1028 1086 1028L672 455H620L320 0Q320 0 320 0Q320 0 320 0Z"/><path transform="translate(4038 0)" d="M408 -35Q247 -35 152 52Q56 138 56 284Q56 455 176 548Q295 640 488 640Q573 640 644 629Q714 618 766 601V654Q766 745 708 793Q649 841 547 841Q448 841 368 805Q289 769 221 706Q221 706 221 706Q221 706 221 706L89 874Q89 874 89 874Q89 874 89 874Q208 971 328 1016Q449 1060 595 1060Q826 1060 954 956Q1081 853 1081 652V0Q1081 0 1081 0Q1081 0 1081 0H766Q766 0 766 0Q766 0 766 0V222L827 152H760Q723 76 630 20Q538 -35 408 -35ZM537 192Q643 192 704 257Q766 322 766 419V425Q732 447 678 458Q625 470 566 470Q476 470 417 432Q358 395 358 327Q358 261 407 226Q456 192 537 192Z"/></g></svg></a><span class="ac"><a class="vol" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>Voltar ao site</a><button class="lua" id="lua" aria-label="Usar modo noturno"><svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg><svg class="so" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></svg></button></span></nav>
+<main id="conteudo">
+
+<main>
+  <h1>Privacidade</h1><p class="ab-p">Última atualização: 27 de dezembro de 2026</p>
+
+  <p>O Deixa é um app de notas e lembretes. Ele funciona sem conta e sem internet, e suas notas são suas. Esta página explica, sem juridiquês, onde seus dados ficam e o que o app faz com eles.</p>
+
+  
+<section class="ct"><h3>Suas notas e lembretes</h3>
+  <p>Tudo o que você escreve fica guardado no seu aparelho. O Deixa não tem servidor próprio e não recebe, lê nem guarda o conteúdo das suas notas e lembretes.</p>
+  <p>Você pode exportar tudo quando quiser, em PDF, Markdown ou texto, e apagar o que quiser direto no app. Desinstalar o app apaga os dados guardados no aparelho.</p>
+
+  </section>
+<section class="ct"><h3>Google Drive (opcional)</h3>
+  <p>Se você conectar sua conta do Google, o Deixa guarda uma cópia dos seus dados numa pasta privada do aplicativo no seu Google Drive (a <em>appDataFolder</em>), para você recuperar tudo ao trocar de aparelho. O acesso é só a essa pasta: o app não vê, não lê e não altera seus outros arquivos, fotos ou documentos do Drive.</p>
+  <p>Os dados da sua conta Google são usados somente para essa sincronização. Eles não são vendidos, não são usados para publicidade e não são compartilhados com terceiros. Ninguém lê o conteúdo sincronizado. Você pode desconectar o Drive a qualquer momento nas configurações do app ou revogar o acesso na sua conta Google; ao desconectar, a cópia guardada na pasta privada pode ser apagada pelo próprio app.</p>
+
+  </section>
+<section class="ct"><h3>Calendário</h3>
+  <p>Se você permitir, o Deixa lê os compromissos do calendário do aparelho só para mostrá-los junto dos seus lembretes. Ele não cria, não altera e não apaga nada no seu calendário, e esses compromissos não saem do aparelho.</p>
+
+  </section>
+<section class="ct"><h3>Localização</h3>
+  <p>Se você puser um lugar num lembrete, o aparelho usa a localização para avisar quando você chegar lá. Essa verificação acontece no próprio aparelho; sua localização não é enviada nem guardada pelo Deixa.</p>
+
+  </section>
+<section class="ct"><h3>Notificações</h3>
+  <p>Os avisos dos lembretes são gerados pelo próprio aparelho, com ou sem conexão.</p>
+
+  </section>
+<section class="ct"><h3>Este site</h3>
+  <p>Este site é hospedado na Vercel, que registra dados técnicos de acesso (como endereço IP e navegador) para entregar as páginas e manter o serviço seguro, conforme a política de privacidade da Vercel.</p>
+
+  </section>
+<section class="ct"><h3>Seus direitos</h3>
+  <p>Pela Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você pode pedir informações sobre o tratamento dos seus dados, corrigir ou apagar dados. Como suas notas ficam no seu aparelho e, se você conectar, no seu Drive, a maior parte disso você faz direto no app. Para qualquer dúvida sobre privacidade, escreva para <a href="mailto:tonyrod.dev@gmail.com">tonyrod.dev@gmail.com</a>.</p>
+
+  </section>
+<section class="ct"><h3>Mudanças nesta página</h3>
+  <p>Se o Deixa passar a tratar dados de um jeito diferente, esta página é atualizada antes, com a nova data no topo.</p>
+</main>
+</section>
+
+</main></body></html>
