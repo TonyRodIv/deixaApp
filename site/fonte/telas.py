@@ -164,16 +164,19 @@ def pilulas(n,P,k):
         if k in('atraso','e_atraso'):  # um lembrete só fala o nome dele, e a hora é que fica vermelha
             if i=='aviso':i='carro';s[0]='Levar o carro';t['b'][2]=LEVAR;n['f']=['1c1c1e'];s[3]='ffffff'
             elif i=='hora':n['f']=['ffa5a0'];s[3]='6b1914'
+        if k in('offline','e_offline') and i=='internet':  # só aparece depois de 12 horas sem sincronizar
+            i='hora';s[0]='Há 14 h';t['b'][2]=90;n['b'][0]=SEM_SINC+8;n['f']=['ffce8a'];s[3]='6b3f00'
         if nm in('Local','Pessoa'):l=22;x=13
         else:
             e=s[1]/28;l=32*e;x=8*e;t['b'][0]=round(46*e,2);n['b'][2]=round(t['b'][2]+58*e,2)
         hs[0]=tinta(i,s[3],n['f'][0]=='1c1c1e',l,P,[round(x,2),round((alto-l)/2,2),round(l,2),round(l,2)]);feitas[i]=feitas.get(i,0)+1
         return
     if k in('atraso','e_atraso') and n['t']=='TE' and n['s'][0][0]=='Levar o carro na oficina':n['s'][0][0]='Levar o carro'
+    if k in('offline','e_offline') and n['t']=='TE' and n['s'][0][0]=='Você está':n['s'][0][0]='Sem sincronizar';n['b'][2]=SEM_SINC
     for c in hs:pilulas(c,P,k)
     # a linha e a frase crescem se a pílula nova for mais larga
     if nm in('Linha','Frase'):n['b'][2]=max(n['b'][2],*(c['b'][0]+c['b'][2] for c in hs))
-LEVAR=168
+LEVAR=168;SEM_SINC=235
 # barra de baixo: fora do Início, o botão da esquerda é a casinha, neutro. No topo da nota, só ícone e "Sincronizado"
 CASA=re.findall(r'<path d="([^"]+)"',open('icones/home.svg').read())
 def dentro(n,nome):
@@ -190,6 +193,23 @@ for k in('capa','e_capa','foto','e_foto'):
         if 'foto' in k:s['b'][0]=(440-s['b'][2])/2
     for p in dentro(Tl[k][0],'Pílula · Sincronia'):p['b'][2]=38+SINC;p['b'][0]=(440-p['b'][2])/2
 for k,(v,P) in Tl.items():pilulas(v,P,k)
+# as frases do topo, iguais às do app: [texto novo, largura]
+FRASE={'livre':{'Próximo só':('O próximo é',179)},'local':{'Próximo no':('Próximo em',177)},'feito':{'Hoje foram':('Você concluiu',205),'7 feitos':('7 hoje',75),'Planejar amanhã':('Ver amanhã',115)},'atraso':{'Passou':('Faltou',92)}}
+def frases(n,T):
+    hs=n.get('h',[])
+    for c in hs:frases(c,T)
+    if len(hs)==2 and hs[1]['t']=='TE' and hs[1]['s'][0][0] in T:
+        t=hs[1];v,l=T[t['s'][0][0]];n['b'][2]+=l-t['b'][2];t['s'][0][0]=v;t['b'][2]=l
+    if n.get('n')=='Linha' and hs[0]['t']=='TE' and hs[0]['s'][0][0] in T:
+        t=hs[0];v,l=T[t['s'][0][0]];t['s'][0][0]=v;t['b'][2]=l;hs[1]['b'][0]=l+8
+    if n.get('n') in('Linha','Frase'):n['b'][2]=max(n['b'][2],*(c['b'][0]+c['b'][2] for c in hs))
+for k,T in FRASE.items():frases(Tl[k][0],T);frases(Tl['e_'+k][0],T)
+# as estrelas do topo descem mais, com o mesmo fade no fim: o desenho é o do app
+ESTRELAS,=re.findall(r'<path[^>]* d="([^"]+)"',open('../../app/assets/padroes/estrelas.svg').read());desceu=0
+for k,(v,P) in Tl.items():
+    for n in v.get('h',[]):
+        if n['t']=='VE' and n['b'][2:]==[448,312]:n['b'][3]=468;P[n['p'][0]]='!'+ESTRELAS;n['f'][0][3]=[0,.3319,.695,-.2947,0,.6474];desceu+=1
+print('estrelas',desceu)
 print('pílulas',sorted(feitas.items()))
 def grupo(n):
     for c in n.get('h',[]):

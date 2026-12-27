@@ -12,8 +12,9 @@ m3:[['c4',0,0],['a1',0,200],['a3',0,300],['b3',200,200],['c1',0,400],['b2',0,600
 // a barra de status é branca nas telas escuras e em cima da foto do gato, nos dois temas
 const clr=['ffffff','141414'],APP={notas:[[0,142,210,272,452,634,956],clr,0],mercado:[[0,122,222,386,514,606,840,956],['ebf9ee','152a1a'],0],padaria:[[0,122,222,318,458,550,840,956],['f7eefc','271829'],0],
 gatinhos:[[0,336,380,422,464,492,520,548,840,956],['ebf9ee','152a1a'],0],lembrete:[[0,70],['000000','000000'],[70,clr,[70,178,282,386,506,610,840,956]]],
-mes:[[0,124,198,246,294,342,407],['050505','050505'],[407,clr,[407,476,529,582,636,689,742,795,846,956]]],natal:[[0,124,198,246,294,342,407],['050505','050505'],[407,clr,[407,476,529,582,636,689,846,956]]]};
-for(const n in APP)for(const e of[0,1]){const[fx,f,p]=APP[n],src=`img/app-${n}${e?'-escuro':''}.webp`,corta=(q,y0)=>q.slice(1).map((y,i)=>[novo({w:440,h:y-q[i],p:[src,q[i]],n:'Faixa'}),0,q[i]-y0]),k=corta(fx,0);if(p)k.push([novo({w:440,h:956-p[0],f:'#'+p[1][e],r:[42,42,0,0],c:1,n:'Folha',k:corta(p[2],p[0])}),0,p[0]]);TL.R[(e?'e_':'')+n]=[novo({w:440,h:956,f:'#'+f[e],foto:src,k:[...k,[e||p||n==='gatinhos'?SE:S,0,0],[e?HE:H,0,0]]}),0,0]}
+mes:[[0,124,198,246,294,342,407],['050505','050505'],[407,clr,[407,476,529,582,636,689,742,795,846,956]]],natal:[[0,124,198,246,294,342,407],['050505','050505'],[407,clr,[407,476,529,582,636,689,846,956]]],
+feriado:[[0,70],['000000','000000'],[70,clr,[70,170,240,496,840,956]]],sinc:[[0,70],['000000','000000'],[70,clr,[70,158,240,346,462,692,840,956]]]};
+for(const n in APP)for(const e of[0,1]){const[fx,f,p]=APP[n],src=`img/app-${n==='sinc'?'sincronizacao':n}${e?'-escuro':''}.webp`,corta=(q,y0)=>q.slice(1).map((y,i)=>[novo({w:440,h:y-q[i],p:[src,q[i]],n:'Faixa'}),0,q[i]-y0]),k=corta(fx,0);if(p)k.push([novo({w:440,h:956-p[0],f:'#'+p[1][e],r:[42,42,0,0],c:1,n:'Folha',k:corta(p[2],p[0])}),0,p[0]]);TL.R[(e?'e_':'')+n]=[novo({w:440,h:956,f:'#'+f[e],foto:src,k:[...k,[e||p||n==='gatinhos'?SE:S,0,0],[e?HE:H,0,0]]}),0,0]}
 // o app mostra a hora do compromisso, não a de sair
 for(const o of TL.N)if(o.s)for(const q of o.s){if(q[0]==='Saia às')q[0]='É às';else if(q[0]==='13:40')q[0]='14:00'}
 for(const o of TL.N)if(o.k?.some(c=>TL.N[c[0]].s?.[0][0]==='É às'))for(const c of o.k)if(!TL.N[c[0]].s)c[1]-=43;
@@ -44,7 +45,7 @@ const vai=(e,k,d,a=0,z=EA)=>e.animate(k,{duration:d,delay:a,easing:z,fill:'backw
 class Cel{constructor(h,calmo){this.h=h;this.calmo=calmo;this.a=null;this.n=0;this.nome='';CELS.push(this);const c=this.c=document.createElement('div');c.className='cel';h.prepend(c);new ResizeObserver(()=>this.mede()).observe(h);this.mede()}
 mede(){this.c.style.transform=`scale(${this.h.clientWidth/440})`}
 limpa(){this.n++;this.c.replaceChildren();this.a=null;this.nome=''}
-async vai(nome,dir=1){if(nome===this.nome)return;const n=++this.n;this.nome=nome;const im=chega(nome);if(im){await im;if(n!==this.n)return}const[id]=raiz(nome),B=faz(id,0,0),A=this.a;this.a=B;const cor=TL.N[id].f||'#fff';B.style.background='none';B.style.overflow='hidden';
+async vai(nome,dir=1){if(nome==='natal'&&parado())nome='feriado';if(nome===this.nome)return;const n=++this.n;this.nome=nome;const im=chega(nome);if(im){await im;if(n!==this.n)return}const[id]=raiz(nome),B=faz(id,0,0),A=this.a;this.a=B;const cor=TL.N[id].f||'#fff';B.style.background='none';B.style.overflow='hidden';
 if(parado()||!this.h.offsetWidth){this.c.style.background=cor;this.c.replaceChildren(B);return}
 const b=pecas(B),a=A?pecas(A):{U:[],P:[]};for(const e of[...this.c.children])if(e!==A)e.remove();
 // o que existe nas duas telas fica ou desliza; o resto sai e entra
@@ -83,8 +84,12 @@ async urgente(c){await esp(c,1000);const p=c.acha(/2 urgentes/)[0];if(p)sacode(p
 async local(c){await esp(c,900);const p=c.acha(/Escrit/)[0];if(p)pula(p)},
 async reuniao(c){const e=c.acha(/^15 min$/,1)[0];if(!e)return;const s=e.querySelector('span');s.textContent='17 min';for(const v of['16 min','15 min']){await esp(c,1100);s.textContent=v;vai(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],320)}},
 
-async offline(c){await esp(c,850);const a=c.acha(/wifi-off/)[0];if(a)a.animate([{opacity:1},{opacity:.2},{opacity:1},{opacity:.2},{opacity:1}],{duration:900});await esp(c,900);const b=c.acha(/No celular/)[0];if(b)pula(b,1.08)},
-async sinc(c){const b=c.acha(/^Barra$/)[0]?.lastElementChild;if(b){b.style.transformOrigin='0 50%';vai(b,[{transform:'scaleX(0)'},{transform:'none'}],1100,500)}},
+async offline(c){await esp(c,900);const h=c.acha(/^Há 14 h$/,1)[0]?.parentNode,r=c.acha(/^Botão · Tentar/)[0]?.firstElementChild;if(h)pula(h,1.08);await esp(c,1100);if(r)r.animate([{transform:'none'},{transform:'rotate(360deg)'}],{duration:900,easing:SUA})},
+// o dedo toca no Natal da lista e o painel do feriado sobe
+async natal(c){await Promise.all([chega('feriado'),esp(c,1100)]);if(!c.ok())return;const d=document.createElement('div');d.style.cssText='position:absolute;left:216px;top:474px;width:56px;height:56px;border-radius:50%;background:rgba(120,120,128,.5);box-shadow:0 0 0 2px rgba(255,255,255,.7);z-index:3';c.r.append(d);
+d.animate([{opacity:0,transform:'translateY(90px) scale(1.25)'},{opacity:1,transform:'none',offset:.6},{opacity:1,transform:'scale(.78)',offset:.8},{opacity:0,transform:'scale(1.15)'}],{duration:1000,easing:SUA,fill:'both'});await esp(c,820);
+const B=faz(raiz('feriado')[0],0,0),f=[...B.children].find(e=>e._o.n==='Folha');B.style.background='none';B.style.overflow='hidden';const v=document.createElement('div');v.style.cssText='position:absolute;inset:0;background:#000';B.prepend(v);c.r.append(B);for(const e of B.children)if(e!==f&&!e._o?.t)vai(e,[{opacity:0},{opacity:1}],480);
+vai(f,[{transform:'translateY(886px)'},{transform:'none'}],720);await esp(c,1000);v.remove();c.cel.c.style.background='#000';c.cel.c.replaceChildren(B);c.cel.a=B},
 async calendario(c){await esp(c,500);const d=[...c.r.querySelectorAll('div')].filter(e=>e._o&&e._o.w<=6&&e._o.h<=6&&e._y<420);d.forEach((e,i)=>vai(e,[{transform:'scale(0)'},{transform:'none'}],420,i*45,EP))},
 async m1(c){await roda3(c)},async m2(c){await roda3(c)},async m3(c){await roda3(c)},
 async importar(c){await esp(c,3000);c.cel.vai('exportar',1)},async exportar(c){await esp(c,3400);c.cel.vai('importar',-1)}};

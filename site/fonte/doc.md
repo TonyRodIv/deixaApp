@@ -126,18 +126,18 @@ Comportamento de cada componente. Os de lembrete e de nota têm seção própria
 ## Casos do cabeçalho <- Casos do cabeçalho
 
 @casos
-01 | Dom | 20 | manha | Bom dia, @eu | Seu dia está [verde feito Livre] | Próximo só [neutra agenda Segunda] | calendar Ver a semana
-02 | Sáb | 19 | noite | Boa noite, @eu | Hoje foram [verde feito 7 feitos] | O próximo é [azul agenda Amanhã] | calendar Planejar amanhã
-03 | Seg | 21 | manha | Bom dia, @eu | Você tem [vermelha aviso 2 urgentes] | Comece às [laranja hora 08:30] | play Focar agora
-04 | Sex | 18 | noite | Boa noite, @eu | Falta só [neutra planta Plantas] | Ele é às [laranja hora 21:00] | arrow-right Ver lembrete
-05 | Qui | 17 | tarde | Boa tarde, @eu | Próximo no [agua local Escritório] | Saia às [laranja hora 13:40] | navigation Ver rota
-06 | Qua | 16 | tarde | Boa tarde, @eu | Chegou no [agua local Mercado] | Pra comprar [neutra checklist 3 itens] | list Abrir lista
-07 | Ter | 15 | tarde | Boa tarde, @eu | Reunião com [neutra reuniao Ana + 2] | Começa em [laranja hora 15 min] | video Entrar agora
-08 | Sex | 18 | tarde | Boa tarde, @eu | Falta enviar [azul email E-mail] | Prazo até [laranja hora 18:00] | mail Abrir e-mail
-09 | Seg | 21 | manha | Bom dia, @eu | Passou [neutra carro Levar o carro] | Era às [vermelha hora 10:00] | refresh-cw Remarcar
-10 | Qua | 16 | tarde | Boa tarde, @eu | Agora é [roxa reuniao Reunião] | Termina às [laranja hora 15:00] | file Abrir notas
+01 | Dom | 20 | manha | Bom dia, @eu | Seu dia está [verde feito Livre] | O próximo é [neutra agenda Segunda] | calendar Ver a semana
+02 | Sáb | 19 | noite | Boa noite, @eu | Você concluiu [verde feito 7 hoje] | O próximo é [azul agenda Amanhã] | calendar Ver amanhã
+03 | Seg | 21 | manha | Bom dia, @eu | Daqui a pouco [vermelha aviso 3 lembretes] | O próximo é às [laranja hora 08:30] | play Ver lembrete
+04 | Sex | 18 | noite | Boa noite, @eu | Falta só [neutra planta Plantas] | É às [laranja hora 21:00] | arrow-right Ver lembrete
+05 | Qui | 17 | tarde | Boa tarde, @eu | Próximo em [agua local Escritório] | É às [laranja hora 13:40] | navigation Ver rota
+06 | Qua | 16 | tarde | Boa tarde, @eu | Chegou em [agua local Mercado] | Pra fazer [neutra compras Comprar pão] | file Abrir nota
+07 | Ter | 15 | tarde | Boa tarde, @eu | Reunião [neutra reuniao com Ana e mais 1] | Começa em [laranja hora 15 min] | video Entrar agora
+08 | Sex | 18 | tarde | Boa tarde, @eu | Falta [neutra email Enviar e-mail] | Prazo até [laranja hora 18:00] | mail Abrir e-mail
+09 | Seg | 21 | manha | Bom dia, @eu | Faltou [neutra carro Levar o carro] | Era às [vermelha hora 10:00] | calendar Remarcar
+10 | Qua | 16 | tarde | Boa tarde, @eu | Agora é [neutra reuniao Reunião] | Termina às [laranja hora 15:00] | calendar Ver compromisso
 11 | Dom | 20 | noite | Boa noite, @eu | Parou em [neutra presente Presentes] | Mexeu nela [neutra hora Ontem] | arrow-right Continuar nota
-12 | Qui | 17 | manha | Bom dia, @eu | Você está [neutra internet Offline] | Tudo salvo [verde feito No celular] | refresh-cw Tentar de novo
+12 | Qui | 17 | manha | Bom dia, @eu | Sem sincronizar [laranja hora Há 14 h] | Tudo salvo [verde feito No celular] | refresh-cw Tentar de novo
 
 ### Ordem de prioridade <- Prioridade do cabeçalho do Início
 

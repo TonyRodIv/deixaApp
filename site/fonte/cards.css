@@ -19,5 +19,6 @@
 @media(min-width:900px) and (max-width:1019px){.g{zoom:.83}}
 @media(min-width:900px) and (max-width:959px){.g{zoom:.78}}
 @media(min-width:900px) and (max-width:1260px){.duo .tx{width:30%}.k.duo .ap{width:188px;right:278px}.k.duo .ap2{right:74px}}
+@media(min-width:900px) and (max-width:1260px){.k.cal .tx{width:37%}}
 /* tablet em pé: dois por linha, cada um como no celular */
 @media(min-width:700px) and (max-width:899px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}.k,.k.gr,.k.duo,.k.ros,.k.rox,.k.cre,#ktopo{height:auto;min-height:520px}#kd.alto{height:auto;min-height:600px}}
