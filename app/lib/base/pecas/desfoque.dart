@@ -60,7 +60,7 @@ class Desfoque extends StatefulWidget {
 }
 
 class _DesfoqueState extends State<Desfoque> {
-  static const _forca = 20.0;
+  static const _forca = 16.0;
   late final _shader = Desfoque.shader();
 
   @override
@@ -88,7 +88,7 @@ class _DesfoqueState extends State<Desfoque> {
         builder: (_, l) {
           // 0 e 1 são o tamanho da tela, que o Flutter preenche.
           s
-            ..setFloat(2, _forca * dpr)
+            ..setFloat(2, (_forca * dpr).clamp(0.0, 48.0))
             ..setFloat(3, l.maxHeight * dpr)
             ..setFloat(4, 0)
             ..setFloat(5, -1);

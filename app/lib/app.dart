@@ -139,7 +139,14 @@ class _RaizState extends ConsumerState<Raiz> {
       // Abre assim mesmo.
     }
     if (mounted) setState(() => _pronto = true);
-    if (mounted) unawaited(ref.read(sincProvider.notifier).sincroniza());
+    if (mounted) {
+      // Deixa a animação de abertura terminar antes de puxar a sincronização.
+      unawaited(
+        Future.delayed(Tempos.tela, () {
+          if (mounted) ref.read(sincProvider.notifier).sincroniza();
+        }),
+      );
+    }
   }
 
   @override

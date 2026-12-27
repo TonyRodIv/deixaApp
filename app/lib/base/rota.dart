@@ -51,7 +51,6 @@ class RotaDeixa<T> extends PageRoute<T> {
 
   /// Passa um pouco do ponto e volta. Em tela grande a chegada é outra.
   bool _balanca = false;
-  final _retrato = GlobalKey();
 
   /// Com pouca bateria o painel sobe reto e rápido, a tela de trás não encolhe,
   /// e as outras telas só aparecem num fade.
@@ -305,12 +304,12 @@ class RotaDeixa<T> extends PageRoute<T> {
     final topo = topoDoPainel(context);
     return AnimatedBuilder(
       animation: b,
-      child: _Retrato(key: _retrato, anima: b, child: child),
+      child: child,
       builder: (context, child) {
         if (b.isDismissed || _proxima == null || telaGrande(context)) {
           return child!;
         }
-        final t = b.value;
+        final t = b.value.clamp(0.0, 1.0);
         switch (_proxima!) {
           case Chegada.painelAlto:
             return _encolhe(context, t, topo, child!);
@@ -367,8 +366,8 @@ class RotaDeixa<T> extends PageRoute<T> {
                   child: child,
                 )
               : ClipRRect(
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(Cantos.raioPainel * t),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(Cantos.raioPainel),
                   ),
                   child: DecoratedBox(
                     position: DecorationPosition.foreground,
@@ -405,51 +404,6 @@ class SobraEmbaixo extends StatelessWidget {
       ),
     ],
   );
-}
-
-/// A tela de trás vira uma imagem só enquanto a da frente anda. Ela não muda
-/// nesse tempo, então não precisa ser desenhada de novo a cada quadro.
-class _Retrato extends StatefulWidget {
-  const _Retrato({super.key, required this.anima, required this.child});
-  final Animation<double> anima;
-  final Widget child;
-
-  @override
-  State<_Retrato> createState() => _RetratoState();
-}
-
-class _RetratoState extends State<_Retrato> {
-  final _controle = SnapshotController();
-
-  void _mudou([AnimationStatus? _]) =>
-      _controle.allowSnapshotting = widget.anima.isAnimating;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.anima.addStatusListener(_mudou);
-    _mudou();
-  }
-
-  @override
-  void didUpdateWidget(_Retrato antes) {
-    super.didUpdateWidget(antes);
-    if (antes.anima == widget.anima) return;
-    antes.anima.removeStatusListener(_mudou);
-    widget.anima.addStatusListener(_mudou);
-    _mudou();
-  }
-
-  @override
-  void dispose() {
-    widget.anima.removeStatusListener(_mudou);
-    _controle.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      SnapshotWidget(controller: _controle, child: widget.child);
 }
 
 /// Lugar do widget na tela, pra transição sair dele.

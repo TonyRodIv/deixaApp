@@ -57,7 +57,6 @@ class _PainelDoInicioState extends ConsumerState<PainelDoInicio> {
             PinnedHeaderSliver(
               child: SomeAtras(
                 cor: c.surfaceCard,
-                sobra: FaixaSuave.subida,
                 child: Column(
                   children: [
                     Padding(

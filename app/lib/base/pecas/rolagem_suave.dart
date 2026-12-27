@@ -349,7 +349,7 @@ class FaixaSuave extends StatelessWidget {
   final bool emCima;
 
   /// Do nada até a força toda, e quanto disso fica fora do cabeçalho ou rodapé.
-  static const subida = 72.0, sobra = 40.0;
+  static const subida = 56.0, sobra = 36.0;
 
   /// Sem blur pra esconder o que passa, a cor chega ao cheio um pouco antes.
   static const _adianta = 1.25;
@@ -392,11 +392,13 @@ class FaixaSuave extends StatelessWidget {
             ),
             child: const SizedBox.expand(),
           );
-          return _Desfocado(
-            emCima: emCima,
-            forca: forca,
-            assentado: assentado,
-            child: fade,
+          return RepaintBoundary(
+            child: _Desfocado(
+              emCima: emCima,
+              forca: forca,
+              assentado: assentado,
+              child: fade,
+            ),
           );
         },
       ),
@@ -450,11 +452,12 @@ class _DesfocadoState extends State<_Desfocado> {
             : fim(widget.assentado) *
                   fim(rota?.animation?.value ?? 1) *
                   fim(1 - (rota?.secondaryAnimation?.value ?? 0));
+        final dpr = MediaQuery.devicePixelRatioOf(context);
         return _Blur(
           shader: s,
-          raio: quanto * widget.forca * 20,
+          raio: (quanto * widget.forca * 16).clamp(0.0, 48.0 / dpr),
           emCima: widget.emCima,
-          dpr: MediaQuery.devicePixelRatioOf(context),
+          dpr: dpr,
           child: filho,
         );
       },
@@ -504,7 +507,7 @@ class _RenderBlur extends RenderProxyBox {
   void paint(PaintingContext context, Offset offset) {
     if (!_liga) return super.paint(context, offset);
     context.pushClipRect(true, offset, Offset.zero & size, (c, o) {
-      c.pushLayer(_CamadaDoBlur(this), super.paint, o);
+      c.pushLayer(BackdropFilterLayer(filter: _filtro()), super.paint, o);
     });
   }
 
@@ -517,32 +520,10 @@ class _RenderBlur extends RenderProxyBox {
     final topo = emCima ? p1.dy - faixa : p0.dy;
     // 0 e 1 são o tamanho da tela, que o Flutter preenche.
     shader
-      ..setFloat(2, raio * dpr)
+      ..setFloat(2, (raio * dpr).clamp(0.0, 48.0))
       ..setFloat(3, faixa * dpr)
       ..setFloat(4, topo * dpr)
       ..setFloat(5, emCima ? 1 : 0);
     return ui.ImageFilter.shader(shader);
-  }
-}
-
-/// A lista guarda o desenho dela, e quem a move de lugar, como a troca de
-/// página, não a redesenha. O blur ficaria na altura antiga e sumiria. Por isso
-/// ele descobre onde está a cada quadro, sem redesenhar a lista.
-class _CamadaDoBlur extends ContainerLayer {
-  _CamadaDoBlur(this.dono);
-  final _RenderBlur dono;
-
-  @override
-  bool get alwaysNeedsAddToScene => true;
-
-  @override
-  void addToScene(ui.SceneBuilder builder) {
-    if (!dono.attached) return addChildrenToScene(builder);
-    engineLayer = builder.pushBackdropFilter(
-      dono._filtro(),
-      oldLayer: engineLayer as ui.BackdropFilterEngineLayer?,
-    );
-    addChildrenToScene(builder);
-    builder.pop();
   }
 }

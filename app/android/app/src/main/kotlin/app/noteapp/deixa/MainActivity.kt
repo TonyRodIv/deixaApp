@@ -125,7 +125,10 @@ class MainActivity : FlutterActivity() {
     private val embalo by lazy { Embalo(this) }
 
     override fun dispatchTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_UP) embalo.vai()
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP -> embalo.vai()
+            MotionEvent.ACTION_MOVE -> embalo.vai(forca = false)
+        }
         return super.dispatchTouchEvent(e)
     }
 
@@ -410,6 +413,8 @@ class MainActivity : FlutterActivity() {
     override fun onResume() {
         super.onResume()
         naFrente = true
+        embalo.prepara()
+        embalo.vai()
         naVolta?.let { naVolta = null; it() }
     }
 

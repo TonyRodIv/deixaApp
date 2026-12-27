@@ -266,7 +266,6 @@ class TelaInicioState extends ConsumerState<TelaInicio>
                     PinnedHeaderSliver(
                       child: SomeAtras(
                         cor: c.surfaceCard,
-                        sobra: FaixaSuave.subida,
                         child: AnimatedBuilder(
                           animation: _andou,
                           builder: (_, _) => _cabeca(e, _t, agora),

@@ -57,6 +57,26 @@ const Destaque? destaque = Destaque(
 /// versão nova entra aqui, com atalho e prévia.
 final novidades = <(String, List<Novidade>)>[
   (
+    '2.1.4',
+    [
+      Novidade(
+        'Animações e blur mais leves',
+        'O desfoque das listas não redesenha a cada quadro, a faixa ficou '
+            'mais curta e as trocas de tela abrem sem travar.',
+        previa: (_) => const PreviaAnimacao(),
+        atalho: 'Criar lembrete',
+        icone: LucideIcons.alarm_clock,
+        ir: (c, _) => abreCriarRapido(c),
+      ),
+      Novidade(
+        'Menos engasgos ao abrir',
+        'A primeira abertura e a volta depois da tela parada respondem mais '
+            'rápido no Android.',
+        previa: (_) => const PreviaFimSuave(),
+      ),
+    ],
+  ),
+  (
     '2.1.3',
     [
       Novidade(
@@ -92,53 +112,6 @@ final novidades = <(String, List<Novidade>)>[
         'Correção de bugs',
         'O desfoque não some mais ao trocar de página, e o botão do '
             'compromisso diz o que abre: reunião, formulário ou link.',
-        previa: (_) => const PreviaFimSuave(),
-      ),
-    ],
-  ),
-  (
-    '2.1.1',
-    [
-      Novidade(
-        'Suas notas no Google Drive',
-        'Notas, fotos e lembretes ficam guardados na sua conta e aparecem em '
-            'outro aparelho com o mesmo login. Continua opcional.',
-        previa: (_) => const PreviaDrive(),
-        atalho: 'Abrir Sincronização',
-        icone: LucideIcons.cloud,
-        ir: (c, _) => abreConta(c),
-      ),
-      Novidade(
-        'Você escolhe qual versão fica',
-        'Se a mesma nota mudar em dois aparelhos antes de sincronizar, o app '
-            'guarda as duas e pergunta.',
-        previa: (_) => const PreviaVersoes(),
-      ),
-      Novidade(
-        'Aviso de falta de sincronização',
-        'Depois de 12 horas sem conseguir sincronizar, o Início mostra há '
-            'quanto tempo. Tudo continua salvo no celular.',
-        previa: (_) => const PreviaSemSincronizar(),
-      ),
-      Novidade(
-        'Curiosidades nos feriados',
-        'Abra um feriado no Calendário pra ver uma. No dia seguinte aparece '
-            'outra.',
-        previa: (_) => const PreviaCuriosidade(),
-        atalho: 'Ver o calendário',
-        icone: LucideIcons.calendar,
-        ir: (_, casa) => casa.vai(Aba.calendario),
-      ),
-      Novidade(
-        'Atalhos na escolha de ícone',
-        'Toque em uma categoria e a lista vai até ela. O painel cresce '
-            'quando você rola.',
-        previa: (_) => const PreviaAtalhos(),
-      ),
-      Novidade(
-        'Listas com o fim suave',
-        'O que rola passa desfocado atrás do título e dos botões, em vez de '
-            'ser cortado.',
         previa: (_) => const PreviaFimSuave(),
       ),
     ],

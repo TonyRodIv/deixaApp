@@ -23,15 +23,28 @@ class Embalo(private val tela: Activity) : Choreographer.FrameCallback {
     private var rodando = false
     private var alvo = 0L
 
-    fun vai() {
+    private var ultimo = 0L
+
+    fun prepara() {
+        if (Build.VERSION.SDK_INT < 31 || tentou) return
+        tentou = true
+        Thread {
+            sessao = runCatching { cria() }.getOrNull()
+        }.start()
+    }
+
+    fun vai(forca: Boolean = true) {
         if (Build.VERSION.SDK_INT < 31) return
         if (tela.getSystemService(PowerManager::class.java).isPowerSaveMode) return
+        val agora = SystemClock.uptimeMillis()
+        if (!forca && agora - ultimo < 250L) return
+        ultimo = agora
         if (!tentou) {
-            tentou = true
-            sessao = runCatching { cria() }.getOrNull()
+            prepara()
+            return
         }
         if (sessao == null) return
-        ate = SystemClock.uptimeMillis() + DURA
+        ate = agora + DURA
         quadros = 0
         if (rodando) return
         rodando = true

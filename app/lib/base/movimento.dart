@@ -78,8 +78,8 @@ abstract final class Curvas {
   /// Quem chega ou muda de tamanho.
   static const entra = CurvaDeMola(.8);
 
-  /// O mesmo, na volta: o pedaço que fecha também freia como mola.
-  static const fecha = FlippedCurve(entra);
+  /// O mesmo, na volta: fecha firme sem passar abaixo de zero.
+  static const fecha = Curves.easeInOutCubic;
 
   /// Quem some no lugar, só com fade.
   static const sai = Curves.easeInCubic;

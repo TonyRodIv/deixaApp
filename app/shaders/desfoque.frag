@@ -10,7 +10,7 @@ uniform sampler2D u_textura;
 
 out vec4 cor;
 
-const int AMOSTRAS = 32;
+const int AMOSTRAS = 24;
 const float ANGULO = 2.39996323;
 
 void main() {
@@ -43,7 +43,7 @@ void main() {
         float f = float(i) / float(AMOSTRAS);
         float a = float(i) * ANGULO + giro;
         vec2 d = vec2(cos(a), sin(a)) * sqrt(f) * raio / u_tela;
-        float w = exp(-f * 2.4);
+        float w = exp(-f * 2.5);
         soma += texture(u_textura, clamp(uv + d, vec2(0.001), vec2(0.999))) * w;
         peso += w;
     }
