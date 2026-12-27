@@ -18,6 +18,7 @@ import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/imagem.dart';
 import '../../base/pecas/linhas.dart';
 import '../../base/pecas/painel.dart';
+import '../../base/pecas/topo_que_encolhe.dart';
 import '../../base/pecas/toque.dart';
 import '../../base/rota.dart';
 import '../../base/tema/tema.dart';
@@ -88,6 +89,7 @@ class LembreteAberto extends ConsumerWidget {
     final cheia = resolveCheia(l.modoAviso, ajustes.telaCheia);
 
     return PainelAlto(
+      topoEncolhe: true,
       topo: _Topo(
         item.feito
             ? 'Concluído'
@@ -454,11 +456,9 @@ class _Topo extends StatelessWidget {
                       : null,
                 ),
               ),
-              Text(
+              TituloQueEncolhe(
                 titulo,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: Textos.destaquePilula.copyWith(color: c.textPrimary),
+                resto: 46 - MediaQuery.textScalerOf(context).scale(15) * 1.4,
               ),
             ],
           ),
@@ -580,6 +580,7 @@ class EventoAberto extends ConsumerWidget {
         ),
     ];
     return PainelAlto(
+      topoEncolhe: true,
       topo: _Topo(
         !e.feriado
             ? 'Do calendário do celular'

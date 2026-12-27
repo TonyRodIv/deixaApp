@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../movimento.dart';
 
 /// O fade de toda ponta de tela. Começa e termina devagar, sem degrau, e
-/// chega ao máximo em [subida]: 98% com blur e 100% sem ele.
+/// chega a 100% em [subida] para nada vazar por cima do cabeçalho.
 class Esfumado extends LinearGradient {
   Esfumado({
     required Color cor,
@@ -18,10 +18,8 @@ class Esfumado extends LinearGradient {
          end: emCima ? Alignment.topCenter : Alignment.bottomCenter,
          colors: [
            for (var i = 0; i <= _partes; i++)
-             cor.withValues(
-               alpha: curva(i / _partes) * (comBlur ? .98 : 1) * forca,
-             ),
-           cor.withValues(alpha: (comBlur ? .98 : 1) * forca),
+             cor.withValues(alpha: curva(i / _partes) * forca),
+           cor.withValues(alpha: forca),
          ],
          stops: [for (var i = 0; i <= _partes; i++) i / _partes * subida, 1],
        );
@@ -92,8 +90,8 @@ class _DesfoqueState extends State<Desfoque> {
           s
             ..setFloat(2, _forca * dpr)
             ..setFloat(3, l.maxHeight * dpr)
-            ..setFloat(4, -1)
-            ..setFloat(5, 0);
+            ..setFloat(4, 0)
+            ..setFloat(5, -1);
           return ClipRect(
             child: BackdropFilter(
               filter: ui.ImageFilter.shader(s),

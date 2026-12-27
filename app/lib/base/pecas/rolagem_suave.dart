@@ -8,6 +8,7 @@ import '../movimento.dart';
 import '../rota.dart';
 import '../tema/tema.dart';
 import 'desfoque.dart';
+import 'topo_que_encolhe.dart';
 
 /// Lista de painel, com as pontas que somem aos poucos em vez de cortar.
 ///
@@ -59,8 +60,8 @@ class _RolagemSuaveState extends State<RolagemSuave> {
 
   void _mede(ScrollMetrics m) {
     final novo = (
-      (m.extentBefore / _cima).clamp(0.0, 1.0),
-      (m.extentAfter / _baixo).clamp(0.0, 1.0),
+      Esfumado.curva((m.extentBefore / _cima).clamp(0.0, 1.0)),
+      Esfumado.curva((m.extentAfter / _baixo).clamp(0.0, 1.0)),
     );
     if (novo == _pontas.value) return;
     _pontas.value = novo;
@@ -158,6 +159,8 @@ class SomeAtras extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = Scrollable.maybeOf(context)?.position;
+    final fundo = cor ?? context.cores.surfaceCard;
+    final tampa = max(0.0, FaixaSuave.subida - sobra);
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -168,11 +171,18 @@ class SomeAtras extends StatelessWidget {
               animation: r,
               builder: (_, _) => FaixaSuave(
                 emCima: true,
-                cor: cor,
-                forca: r.hasPixels ? (r.pixels / _curso).clamp(0.0, 1.0) : 0,
+                cor: fundo,
+                forca: r.hasPixels
+                    ? Esfumado.curva((r.pixels / _curso).clamp(0.0, 1.0))
+                    : 0,
               ),
             ),
           ),
+        // Nada da lista aparece atrás da alça ou do alto do cabeçalho.
+        Positioned.fill(
+          bottom: tampa,
+          child: IgnorePointer(child: ColoredBox(color: fundo)),
+        ),
         // O que passa por trás do cabeçalho não recebe toque.
         MetaData(behavior: HitTestBehavior.opaque, child: child),
       ],
@@ -189,8 +199,12 @@ class ListaComTopo extends StatelessWidget {
     this.rodape,
     this.controle,
     this.encolhe = false,
+    this.topoEncolhe = false,
   });
   final Widget topo;
+
+  /// O título diminui ao rolar. Ver [TituloQueEncolhe].
+  final bool topoEncolhe;
 
   /// Recebe quanto o rodapé cobre.
   final List<Widget> Function(double coberto) slivers;
@@ -210,7 +224,10 @@ class ListaComTopo extends StatelessWidget {
       physics: const ClampingScrollPhysics(),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
-        PinnedHeaderSliver(child: SomeAtras(child: topo)),
+        if (topoEncolhe)
+          TopoQueEncolhe(child: SomeAtras(child: topo))
+        else
+          PinnedHeaderSliver(child: SomeAtras(child: topo)),
         ...slivers(coberto),
       ],
     ),
@@ -478,7 +495,7 @@ class _RenderBlur extends RenderProxyBox {
   final bool emCima;
   double raio, dpr;
 
-  bool get _liga => raio > .5;
+  bool get _liga => raio > .15;
 
   @override
   bool get alwaysNeedsCompositing => _liga;
@@ -493,14 +510,16 @@ class _RenderBlur extends RenderProxyBox {
 
   /// Onde a faixa está agora.
   ui.ImageFilter _filtro() {
-    final faixa = min(size.height, FaixaSuave.subida);
-    final topo =
-        localToGlobal(Offset.zero).dy + (emCima ? size.height - faixa : 0);
+    final p0 = localToGlobal(Offset.zero);
+    final p1 = localToGlobal(Offset(0, size.height));
+    final escala = size.height > 0 ? (p1.dy - p0.dy) / size.height : 1.0;
+    final faixa = min(size.height, FaixaSuave.subida) * escala;
+    final topo = emCima ? p1.dy - faixa : p0.dy;
     // 0 e 1 são o tamanho da tela, que o Flutter preenche.
     shader
       ..setFloat(2, raio * dpr)
       ..setFloat(3, faixa * dpr)
-      ..setFloat(4, max(0, topo) * dpr)
+      ..setFloat(4, topo * dpr)
       ..setFloat(5, emCima ? 1 : 0);
     return ui.ImageFilter.shader(shader);
   }

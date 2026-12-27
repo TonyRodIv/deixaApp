@@ -326,6 +326,7 @@ O texto reconhecido aparece como sugestão no botão, com o dia em azul e a hora
 
 - Consultar e editar são telas separadas. No calendário, os dias passados ficam esmaecidos.
 - Excluir usa as cores de feedback/danger e é sempre a última opção. O painel alto fica sobre preto (bg/atras), com a tela anterior 12 acima, reduzida a 90%, com sua cor ou foto.
+- No lembrete e no evento abertos, o título começa em Destaque/Pílula, com até três linhas. Nos primeiros 64 de rolagem ele diminui até o estilo do título dos painéis, em uma linha, e o cabeçalho encolhe junto.
 - O lembrete aberto mostra os dados em duas colunas, sempre lado a lado, com o valor em cima e o nome embaixo. A ordem segue a importância: Horário e Data, tipo de alerta e aviso antes, anotação, local, Repetição e Categoria.
 - O texto de um dado ocupa uma única linha, sem quebra. Quando não cabe, desliza na horizontal, sempre para o mesmo lado, e recomeça sem salto. Com Reduzir movimento ligado, termina em reticências.
 - Datas nos dados são abreviadas: "Sáb, 26 dez". Quando o ano é diferente do atual, usam o formato "04/01/2027".

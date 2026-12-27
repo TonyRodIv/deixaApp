@@ -249,7 +249,7 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
     return AnimatedBuilder(
       animation: _sobe,
       builder: (context, _) {
-        final t = _sobe.value;
+        final t = _sobe.value.clamp(0.0, 1.0);
         final teclado = max(aberto, _teclado * (1 - t));
         // Aberto, a lista passa por trás do rodapé e vai até a beira.
         final fundo = solto ? 24.0 : max(teclado, base) + 16;
@@ -409,37 +409,49 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
                                           alignment: Alignment.topCenter,
                                           minHeight: cabe,
                                           maxHeight: cabe,
-                                          child: Opacity(
-                                            opacity: ((t - .2) / .6).clamp(
-                                              0,
-                                              1,
-                                            ),
-                                            child: ListView(
-                                              physics:
-                                                  const ClampingScrollPhysics(),
-                                              keyboardDismissBehavior:
-                                                  ScrollViewKeyboardDismissBehavior
-                                                      .onDrag,
-                                              padding: EdgeInsets.only(
-                                                top: 16,
-                                                bottom: 12 + coberto,
+                                          child: Transform.translate(
+                                            offset: Offset(0, 18 * (1 - t)),
+                                            child: Opacity(
+                                              opacity: ((t - .15) / .65).clamp(
+                                                0,
+                                                1,
                                               ),
-                                              children: [campos],
+                                              child: ListView(
+                                                physics:
+                                                    const ClampingScrollPhysics(),
+                                                keyboardDismissBehavior:
+                                                    ScrollViewKeyboardDismissBehavior
+                                                        .onDrag,
+                                                padding: EdgeInsets.only(
+                                                  top: 16,
+                                                  bottom: 12 + coberto,
+                                                ),
+                                                children: [campos],
+                                              ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                      rodape: _Abre(
-                                        t,
-                                        child: Padding(
-                                          padding: EdgeInsets.only(
-                                            top: 12,
-                                            bottom: fundo,
-                                          ),
-                                          child: RodapeLembrete(
-                                            r,
-                                            'Revisar lembrete',
-                                            aoTocar: _revisaDoAlto,
+                                      rodape: IgnorePointer(
+                                        ignoring: t < .5,
+                                        child: Transform.translate(
+                                          offset: Offset(0, 24 * (1 - t)),
+                                          child: Opacity(
+                                            opacity: ((t - .25) / .55).clamp(
+                                              0,
+                                              1,
+                                            ),
+                                            child: Padding(
+                                              padding: EdgeInsets.only(
+                                                top: 12,
+                                                bottom: fundo,
+                                              ),
+                                              child: RodapeLembrete(
+                                                r,
+                                                'Revisar lembrete',
+                                                aoTocar: _revisaDoAlto,
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -629,18 +641,21 @@ class _Abre extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => quanto <= 0
-      ? const SizedBox.shrink()
-      : ClipRect(
-          child: Align(
-            alignment: Alignment.topCenter,
-            heightFactor: quanto,
-            child: Opacity(
-              opacity: (quanto * 1.6 - .6).clamp(0, 1),
-              child: child,
-            ),
-          ),
-        );
+  Widget build(BuildContext context) {
+    final q = quanto.clamp(0.0, 1.0);
+    if (q <= 0) return const SizedBox.shrink();
+    final suave = Curves.easeOutCubic.transform(q);
+    return ClipRect(
+      child: Align(
+        alignment: Alignment.topCenter,
+        heightFactor: suave,
+        child: Opacity(
+          opacity: ((q - .25) / .65).clamp(0, 1),
+          child: child,
+        ),
+      ),
+    );
+  }
 }
 
 class _Atalho extends StatelessWidget {

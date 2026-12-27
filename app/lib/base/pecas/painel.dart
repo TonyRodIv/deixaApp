@@ -74,9 +74,11 @@ class PainelAlto extends StatelessWidget {
     this.rodape,
     this.fimDoTitulo,
     this.topo,
+    this.topoEncolhe = false,
   });
 
   final String? titulo;
+  final bool topoEncolhe;
 
   /// No lugar do cabeçalho padrão.
   final Widget? topo;
@@ -104,6 +106,7 @@ class PainelAlto extends StatelessWidget {
               shape: Cantos.painel,
             ),
             child: ListaComTopo(
+              topoEncolhe: topoEncolhe,
               topo: _PuxaPeloTopo(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 14, 24, 16),
@@ -161,6 +164,7 @@ class PainelAlto extends StatelessWidget {
     );
     final corpo = LayoutBuilder(
       builder: (_, l) => ListaComTopo(
+        topoEncolhe: topoEncolhe,
         topo: Padding(
           padding: EdgeInsets.fromLTRB(24, 24 + borda.top, 24, 16),
           child: meio(topo ?? CabecalhoPainel(titulo ?? '', fim: fimDoTitulo)),
