@@ -25,7 +25,8 @@ void main() {
     float topo = u_topo < 0.0 ? u_tela.y - faixa : u_topo;
     float t = clamp((p.y - topo) / faixa, 0.0, 1.0);
     if (u_cima > 0.5) t = 1.0 - t;
-    float raio = u_raio * pow(t, 1.5);
+    // A mesma curva do fade: os dois crescem juntos.
+    float raio = u_raio * t * t * (3.0 - 2.0 * t);
     vec4 nitido = texture(u_textura, uv);
     if (raio < 0.15) {
         cor = nitido;

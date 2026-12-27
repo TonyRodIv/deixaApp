@@ -117,7 +117,7 @@ class TelaInicioState extends ConsumerState<TelaInicio>
     )..addListener(() => setState(() {}));
     if (_alvoDoBotao != comBotao) {
       _alvoDoBotao = comBotao;
-      if (Movimento.parado(context)) {
+      if (Movimento.reduzido(context)) {
         // Fora do build, porque avisa a tela.
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) botao.value = _alvoDoBotao!;
@@ -266,6 +266,7 @@ class TelaInicioState extends ConsumerState<TelaInicio>
                     PinnedHeaderSliver(
                       child: SomeAtras(
                         cor: c.surfaceCard,
+                        sobra: FaixaSuave.subida,
                         child: AnimatedBuilder(
                           animation: _andou,
                           builder: (_, _) => _cabeca(e, _t, agora),
@@ -428,7 +429,7 @@ class _FaixaState extends State<_Faixa> with SingleTickerProviderStateMixin {
     super.didUpdateWidget(velha);
     if (velha.notas == widget.notas) return;
     final alvo = widget.notas ? 1.0 : 0.0;
-    if (Movimento.parado(context)) {
+    if (Movimento.reduzido(context)) {
       _a.value = alvo;
     } else {
       _a.animateTo(alvo);

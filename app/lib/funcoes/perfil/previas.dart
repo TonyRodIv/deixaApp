@@ -6,18 +6,17 @@ import '../../base/cantos/cantos.dart';
 import '../../base/icones/categorias_icone.dart';
 import '../../base/icones/icone_duotone.dart';
 import '../../base/pecas/botoes.dart';
-import '../../base/pecas/escolhas.dart';
 import '../../base/pecas/forma_viva.dart';
 import '../../base/pecas/linhas.dart';
 import '../../base/pecas/rolagem_suave.dart';
 import '../../base/pecas/toque.dart';
 import '../../base/pecas/transicoes.dart';
 import '../../base/pecas/noir.dart';
+import '../../base/pecas/pontos_de_pagina.dart';
 import '../../base/tema/tema.dart';
 import '../lembretes/campos.dart';
 import '../lembretes/texto_com_links.dart';
 import '../lembretes/tocando.dart';
-import '../notas/tema_nota.dart';
 
 void _nada() {}
 
@@ -86,25 +85,6 @@ class _Mapa extends StatelessWidget {
   }
 }
 
-class PreviaAvisoDoLocal extends StatelessWidget {
-  const PreviaAvisoDoLocal({super.key});
-
-  @override
-  Widget build(BuildContext context) => const _Palco(
-    child: _Cartao(
-      child: Column(
-        children: [
-          _Mapa(),
-          SizedBox(height: 10),
-          EscolheAvisoDoLocal('sair', aoEscolher: _escolhe),
-        ],
-      ),
-    ),
-  );
-
-  static void _escolhe(String _) {}
-}
-
 /// A tela de verdade, do tamanho de um celular, encolhida.
 class PreviaTocando extends StatelessWidget {
   const PreviaTocando({super.key});
@@ -141,145 +121,6 @@ class PreviaTocando extends StatelessWidget {
       ),
     ),
   );
-}
-
-class PreviaAvisoAntes extends StatelessWidget {
-  const PreviaAvisoAntes({super.key});
-
-  @override
-  Widget build(BuildContext context) => const _Palco(
-    child: _Cartao(child: EscolheAvisoAntes(30, aoEscolher: _escolhe)),
-  );
-
-  static void _escolhe(int _) {}
-}
-
-class PreviaHora extends StatelessWidget {
-  const PreviaHora({super.key});
-
-  @override
-  Widget build(BuildContext context) => const _Palco(
-    child: _Cartao(
-      child: EscolheHora(hora: 1117, aoMudar: _muda, atalhos: false),
-    ),
-  );
-
-  static void _muda(int _) {}
-}
-
-class PreviaNomeLongo extends StatelessWidget {
-  const PreviaNomeLongo({super.key});
-
-  @override
-  Widget build(BuildContext context) => const _Palco(
-    noir: true,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        LinhaFrase([
-          TextoFrase('Próximo em'),
-          PilulaNoir(
-            'Assistência técnica do centro',
-            icone: Duotone.local,
-            fundo: Paleta.teal200,
-            frente: Paleta.teal900,
-          ),
-        ]),
-        SizedBox(height: 6),
-        LinhaFrase([TextoFrase('É às'), PilulaHora('14:00')]),
-      ],
-    ),
-  );
-}
-
-class PreviaConfiguracoes extends StatelessWidget {
-  const PreviaConfiguracoes({super.key});
-
-  @override
-  Widget build(BuildContext context) => _Palco(
-    child: _Cartao(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Configurações',
-            style: Textos.tituloPainel.copyWith(
-              color: context.cores.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 14),
-          GrupoLinhas([
-            (f) => LinhaAjuste(
-              forma: f,
-              icone: LucideIcons.bell,
-              titulo: 'Avisos',
-              fim: const Interruptor(
-                ligado: true,
-                rotulo: 'Avisos',
-                aoMudar: _liga,
-              ),
-            ),
-            (f) => LinhaAjuste(
-              forma: f,
-              icone: LucideIcons.tag,
-              titulo: 'Categorias',
-              aoTocar: _nada,
-            ),
-          ]),
-        ],
-      ),
-    ),
-  );
-
-  static void _liga(bool _) {}
-}
-
-/// Texto e checklist na mesma folha, com a grade igual do começo ao fim.
-class PreviaPapel extends StatelessWidget {
-  const PreviaPapel({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.cores;
-    Widget linha(String t, {bool? feito}) => SizedBox(
-      height: passoDoPapel,
-      child: Row(
-        children: [
-          if (feito != null) ...[
-            CaixaCheck(feito: feito, aoTocar: null, solta: true),
-            const SizedBox(width: 12),
-          ],
-          Text(t, style: Textos.corpoNota.copyWith(color: c.textPrimary)),
-        ],
-      ),
-    );
-    return _Palco(
-      child: ClipPath(
-        clipper: ShapeBorderClipper(shape: Cantos.todos(Raios.xl)),
-        child: ColoredBox(
-          color: c.surfaceCard,
-          child: CustomPaint(
-            painter: PintaPapel(
-              FundoDaNota.quadriculado,
-              c.borderSubtle,
-              inicio: const Offset(16, passoDoPapel * 6 / 7),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, passoDoPapel / 2),
-              child: Column(
-                children: [
-                  linha('Mala da viagem'),
-                  linha('Carregador', feito: true),
-                  linha('Documentos', feito: false),
-                  linha('Sair às 8h'),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// O topo quase preto, com o painel logo embaixo.
@@ -553,6 +394,28 @@ class PreviaDrive extends StatelessWidget {
         apoio: 'Hoje às 09:00',
         grande: true,
       ),
+    ),
+  );
+}
+
+class PreviaAvisos extends StatelessWidget {
+  const PreviaAvisos({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _Palco(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 10,
+      children: [
+        _Cartao(
+          child: LinhaDado(
+            icone: Duotone.nota,
+            titulo: 'Feira tem duas versões',
+            apoio: 'Escolha qual fica',
+          ),
+        ),
+        PontosDePagina(total: 3, pagina: 0),
+      ],
     ),
   );
 }

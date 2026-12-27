@@ -235,7 +235,7 @@ class _TrocaListaState extends State<TrocaLista>
   void didUpdateWidget(TrocaLista velho) {
     super.didUpdateWidget(velho);
     if (velho.grupo == widget.grupo) return;
-    if (Movimento.parado(context)) {
+    if (Movimento.reduzido(context)) {
       _velha = null;
       _a.value = 1;
       return;

@@ -12,20 +12,17 @@ import 'desfoque.dart';
 /// Lista de painel, com as pontas que somem aos poucos em vez de cortar.
 ///
 /// Com cabeçalho, use [ListaComTopo]: ele fica dentro da lista e faz parte do
-/// fade. Sem ele, o de cima fecha em 100%. Embaixo, com [rodape] ou [ateABorda], ele vai até a beira do painel e
-/// para em 95%: a lista ainda se sente passando. Sem nenhum dos dois, ele
-/// encosta na folha e também fecha.
+/// fade. Nas duas pontas a cor chega a 98%.
 ///
 /// Por trás vai o mesmo desfoque progressivo da barra do Início. Na economia de
-/// bateria, e com o painel em movimento, fica só o fade.
+/// bateria fica só o fade.
 class RolagemSuave extends StatefulWidget {
   const RolagemSuave({
     super.key,
     required this.lista,
     this.rodape,
-    this.ateABorda = false,
     this.temTopo = false,
-    this.parada = true,
+    this.assentado = 1,
   });
 
   /// O topo já vem preso na lista, com o fade dele.
@@ -36,10 +33,9 @@ class RolagemSuave extends StatefulWidget {
 
   /// Fica por cima da lista, preso embaixo.
   final Widget? rodape;
-  final bool ateABorda;
 
-  /// Falso enquanto quem usa mexe a lista de lugar.
-  final bool parada;
+  /// De 0 a 1: quanto a lista já chegou no lugar. O desfoque cresce no fim.
+  final double assentado;
 
   /// Quanto o rodapé cobre do fim da lista. O campo em foco para acima dele.
   static double coberto(BuildContext c) =>
@@ -85,21 +81,18 @@ class _RolagemSuaveState extends State<RolagemSuave> {
     return false;
   }
 
-  Widget _ponta({required bool emCima, required double fim}) =>
-      ValueListenableBuilder(
-        valueListenable: _pontas,
-        builder: (context, p, _) => FaixaSuave(
-          emCima: emCima,
-          forca: emCima ? p.$1 : p.$2,
-          fim: fim,
-          parada: widget.parada,
-        ),
-      );
+  Widget _ponta({required bool emCima}) => ValueListenableBuilder(
+    valueListenable: _pontas,
+    builder: (context, p, _) => FaixaSuave(
+      emCima: emCima,
+      forca: emCima ? p.$1 : p.$2,
+      assentado: widget.assentado,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final rodape = widget.rodape;
-    final sobre = rodape != null || widget.ateABorda;
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: _mudou,
       child: NotificationListener<ScrollNotification>(
@@ -119,7 +112,7 @@ class _RolagemSuaveState extends State<RolagemSuave> {
                         left: 0,
                         right: 0,
                         height: _cima,
-                        child: _ponta(emCima: true, fim: 1),
+                        child: _ponta(emCima: true),
                       ),
                     Positioned(
                       bottom: 0,
@@ -128,7 +121,7 @@ class _RolagemSuaveState extends State<RolagemSuave> {
                       height: rodape == null
                           ? _baixo
                           : coberto + FaixaSuave.sobra,
-                      child: _ponta(emCima: false, fim: sobre ? .95 : 1),
+                      child: _ponta(emCima: false),
                     ),
                   ],
                 ),
@@ -146,12 +139,21 @@ class _RolagemSuaveState extends State<RolagemSuave> {
 /// pouco abaixo do título: o que rola passa por trás e some aos poucos, igual à
 /// barra de baixo do Início. No começo da lista, o esfumado não existe.
 class SomeAtras extends StatelessWidget {
-  const SomeAtras({super.key, this.cor, required this.child});
+  const SomeAtras({
+    super.key,
+    this.cor,
+    this.sobra = FaixaSuave.sobra,
+    required this.child,
+  });
   final Color? cor;
+
+  /// Quanto desce além do cabeçalho. Onde ele acaba rente, sem respiro embaixo,
+  /// a faixa inteira fica pra fora e já fecha na borda dele.
+  final double sobra;
   final Widget child;
 
-  /// Quanto desce além do cabeçalho, e quanto rolar até aparecer por inteiro.
-  static const _sobra = FaixaSuave.sobra, _curso = 14.0;
+  /// Quanto rolar até aparecer por inteiro.
+  static const _curso = 32.0;
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +163,7 @@ class SomeAtras extends StatelessWidget {
       children: [
         if (r != null)
           Positioned.fill(
-            bottom: -_sobra,
+            bottom: -sobra,
             child: AnimatedBuilder(
               animation: r,
               builder: (_, _) => FaixaSuave(
@@ -200,7 +202,6 @@ class ListaComTopo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RolagemSuave(
-    ateABorda: true,
     temTopo: true,
     rodape: rodape,
     lista: (_, coberto) => CustomScrollView(
@@ -317,22 +318,24 @@ class _RenderEmpilha extends RenderBox
   }
 }
 
-/// Uma ponta: o fade e, atrás dele, o desfoque. Os dois crescem juntos na mesma
-/// [subida], do mesmo tamanho em toda tela. Se a faixa for maior, dali em diante
-/// eles ficam iguais até a beira.
+/// Uma ponta: o fade e, atrás dele, o desfoque. Os dois seguem a mesma curva na
+/// mesma [subida], do mesmo tamanho em toda tela: começam e terminam devagar,
+/// sem degrau. A cor para em 98%.
 class FaixaSuave extends StatelessWidget {
   const FaixaSuave({
     super.key,
     required this.emCima,
     required this.forca,
-    this.fim = 1,
-    this.parada = true,
+    this.assentado = 1,
     this.cor,
   });
   final bool emCima;
 
   /// Do nada até a força toda, e quanto disso fica fora do cabeçalho ou rodapé.
-  static const subida = 44.0, sobra = 28.0;
+  static const subida = 72.0, sobra = 40.0;
+
+  /// Sem blur pra esconder o que passa, a cor chega ao cheio um pouco antes.
+  static const _adianta = 1.25;
 
   /// Sem ela, a do painel. A nota tem a própria.
   final Color? cor;
@@ -340,9 +343,7 @@ class FaixaSuave extends StatelessWidget {
   /// De 0 a 1.
   final double forca;
 
-  /// Quanto o fade cobre na beira.
-  final double fim;
-  final bool parada;
+  final double assentado;
 
   @override
   Widget build(BuildContext context) {
@@ -361,18 +362,15 @@ class FaixaSuave extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, l) {
           final sobe = min(1.0, subida / l.maxHeight);
-          // Faixa sem cabeçalho nem rodapé encosta na folha, então fecha.
-          final cheio = semBlur ? 1.0 : (sobe == 1 ? fim : .95);
           final fade = DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: emCima ? Alignment.bottomCenter : Alignment.topCenter,
-                end: emCima ? Alignment.topCenter : Alignment.bottomCenter,
-                colors: [
-                  for (final a in [0.0, semBlur ? .7 : .55, cheio, cheio])
-                    cor.withValues(alpha: a * forca),
-                ],
-                stops: [0, sobe * .5, sobe, 1],
+              gradient: Esfumado(
+                cor: cor,
+                forca: forca,
+                emCima: emCima,
+                // Sem o blur, a cor chega antes, na mesma curva suave.
+                subida: semBlur ? sobe / _adianta : sobe,
+                comBlur: !semBlur,
               ),
             ),
             child: const SizedBox.expand(),
@@ -380,7 +378,7 @@ class FaixaSuave extends StatelessWidget {
           return _Desfocado(
             emCima: emCima,
             forca: forca,
-            parada: parada,
+            assentado: assentado,
             child: fade,
           );
         },
@@ -389,17 +387,16 @@ class FaixaSuave extends StatelessWidget {
   }
 }
 
-/// O shader precisa saber onde a faixa está na tela. Com o painel andando isso
-/// muda a cada quadro, então o desfoque só entra depois que ele para.
+/// O desfoque da faixa, ligado ao caminho do painel e à economia de bateria.
 class _Desfocado extends StatefulWidget {
   const _Desfocado({
     required this.emCima,
     required this.forca,
-    required this.parada,
+    required this.assentado,
     required this.child,
   });
-  final bool emCima, parada;
-  final double forca;
+  final bool emCima;
+  final double forca, assentado;
   final Widget child;
 
   @override
@@ -428,23 +425,20 @@ class _DesfocadoState extends State<_Desfocado> {
       ]),
       child: widget.child,
       builder: (context, filho) {
-        final liga =
-            widget.parada &&
-            !Movimento.economia &&
-            (rota?.animation?.isCompleted ?? true) &&
-            (rota?.secondaryAnimation?.isDismissed ?? true);
-        return TweenAnimationBuilder<double>(
-          tween: Tween(end: liga ? 1 : 0),
-          // Pra sair é na hora: a faixa já está andando.
-          duration: liga ? Tempos.concluir : Duration.zero,
+        // Nos últimos 10% do caminho o blur cresce com o painel. Antes disso a
+        // tela anda depressa, e ele só pesaria.
+        double fim(double v) => ((v - .9) / .1).clamp(0.0, 1.0);
+        final quanto = Movimento.economia
+            ? 0.0
+            : fim(widget.assentado) *
+                  fim(rota?.animation?.value ?? 1) *
+                  fim(1 - (rota?.secondaryAnimation?.value ?? 0));
+        return _Blur(
+          shader: s,
+          raio: quanto * widget.forca * 20,
+          emCima: widget.emCima,
+          dpr: MediaQuery.devicePixelRatioOf(context),
           child: filho,
-          builder: (context, v, filho) => _Blur(
-            shader: s,
-            raio: (liga ? v : 0) * widget.forca * 20,
-            emCima: widget.emCima,
-            dpr: MediaQuery.devicePixelRatioOf(context),
-            child: filho,
-          ),
         );
       },
     );
@@ -492,21 +486,44 @@ class _RenderBlur extends RenderProxyBox {
   @override
   void paint(PaintingContext context, Offset offset) {
     if (!_liga) return super.paint(context, offset);
-    // 0 e 1 são o tamanho da tela, que o Flutter preenche.
+    context.pushClipRect(true, offset, Offset.zero & size, (c, o) {
+      c.pushLayer(_CamadaDoBlur(this), super.paint, o);
+    });
+  }
+
+  /// Onde a faixa está agora.
+  ui.ImageFilter _filtro() {
     final faixa = min(size.height, FaixaSuave.subida);
     final topo =
         localToGlobal(Offset.zero).dy + (emCima ? size.height - faixa : 0);
+    // 0 e 1 são o tamanho da tela, que o Flutter preenche.
     shader
       ..setFloat(2, raio * dpr)
       ..setFloat(3, faixa * dpr)
       ..setFloat(4, max(0, topo) * dpr)
       ..setFloat(5, emCima ? 1 : 0);
-    context.pushClipRect(true, offset, Offset.zero & size, (c, o) {
-      c.pushLayer(
-        BackdropFilterLayer(filter: ui.ImageFilter.shader(shader)),
-        super.paint,
-        o,
-      );
-    });
+    return ui.ImageFilter.shader(shader);
+  }
+}
+
+/// A lista guarda o desenho dela, e quem a move de lugar, como a troca de
+/// página, não a redesenha. O blur ficaria na altura antiga e sumiria. Por isso
+/// ele descobre onde está a cada quadro, sem redesenhar a lista.
+class _CamadaDoBlur extends ContainerLayer {
+  _CamadaDoBlur(this.dono);
+  final _RenderBlur dono;
+
+  @override
+  bool get alwaysNeedsAddToScene => true;
+
+  @override
+  void addToScene(ui.SceneBuilder builder) {
+    if (!dono.attached) return addChildrenToScene(builder);
+    engineLayer = builder.pushBackdropFilter(
+      dono._filtro(),
+      oldLayer: engineLayer as ui.BackdropFilterEngineLayer?,
+    );
+    addChildrenToScene(builder);
+    builder.pop();
   }
 }

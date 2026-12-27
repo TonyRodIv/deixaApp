@@ -57,6 +57,7 @@ class _PainelDoInicioState extends ConsumerState<PainelDoInicio> {
             PinnedHeaderSliver(
               child: SomeAtras(
                 cor: c.surfaceCard,
+                sobra: FaixaSuave.subida,
                 child: Column(
                   children: [
                     Padding(
@@ -180,7 +181,6 @@ class PainelDoPerfil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RolagemSuave(
-    ateABorda: true,
     lista: (_, _) => const CustomScrollView(
       slivers: [
         SliverPadding(

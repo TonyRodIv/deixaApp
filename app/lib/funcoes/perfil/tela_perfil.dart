@@ -3,6 +3,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../base/frase/datas.dart';
+import '../../base/pecas/painel.dart';
 import '../../base/pecas/aviso.dart';
 import '../../base/pecas/botoes.dart';
 import '../../base/pecas/imagem.dart';
@@ -102,10 +103,7 @@ class _BarraDoPerfil extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(24, 2, 24, 16),
       child: Semantics(
         header: true,
-        child: Text(
-          'Configurações',
-          style: Textos.tituloPainel.copyWith(color: context.cores.textPrimary),
-        ),
+        child: Text('Configurações', style: CabecalhoPainel.estilo(context)),
       ),
     ),
   );

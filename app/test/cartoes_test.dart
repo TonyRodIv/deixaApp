@@ -1,3 +1,4 @@
+import 'package:deixa_app/base/pecas/pontos_de_pagina.dart';
 import 'package:deixa_app/base/tema/tema.dart';
 import 'package:deixa_app/dados/banco.dart';
 import 'package:deixa_app/dados/repositorio.dart';
@@ -45,10 +46,13 @@ void main() {
     double x(Type c) => t.getTopLeft(find.byType(c)).dx;
     expect(x(CartaoAtualizar), 24);
     expect(x(CartaoNovidades), greaterThan(336));
+    PontosDePagina pontos() => t.widget(find.byType(PontosDePagina));
+    expect((pontos().total, pontos().pagina), (2, 0));
     await t.drag(find.byType(CartaoAtualizar), const Offset(-220, 0));
     await t.pump();
     await t.pump(const Duration(seconds: 1));
     expect(x(CartaoNovidades), moreOrLessEquals(24, epsilon: 1));
+    expect(pontos().pagina, moreOrLessEquals(1, epsilon: .01));
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(minutes: 1));
   });
@@ -56,6 +60,7 @@ void main() {
   testWidgets('um aviso só não rola', (t) async {
     await monta(t, dois: false);
     expect(find.byType(CartaoAtualizar), findsNothing);
+    expect(find.byType(PontosDePagina), findsNothing);
     await t.drag(find.byType(CartaoNovidades), const Offset(-220, 0));
     await t.pump(const Duration(seconds: 1));
     expect(t.getTopLeft(find.byType(CartaoNovidades)).dx, 24);

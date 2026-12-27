@@ -233,8 +233,10 @@ class CabecalhoFrase extends ConsumerWidget {
                 : 'Agora',
           ),
         ],
-        i.evento!.link.isEmpty ? 'Ver reunião' : 'Entrar agora',
-        LucideIcons.video,
+        _acaoDoLink(i.evento!.link) ?? 'Ver reunião',
+        i.evento!.link.isEmpty
+            ? LucideIcons.video
+            : _iconeDoLink(i.evento!.link),
         () => i.evento!.link.isEmpty
             ? abreItem(context, i)
             : Nativo.abreLink(i.evento!.link),
@@ -279,8 +281,10 @@ class CabecalhoFrase extends ConsumerWidget {
           TextoFrase('Termina ${crase(i.evento!.fim.hour)}'),
           hora(i.evento!.fim),
         ],
-        i.evento!.link.isEmpty ? 'Ver compromisso' : 'Entrar agora',
-        i.evento!.link.isEmpty ? LucideIcons.calendar : LucideIcons.video,
+        _acaoDoLink(i.evento!.link) ?? 'Ver compromisso',
+        i.evento!.link.isEmpty
+            ? LucideIcons.calendar
+            : _iconeDoLink(i.evento!.link),
         () => i.evento!.link.isEmpty
             ? abreItem(context, i)
             : Nativo.abreLink(i.evento!.link),
@@ -456,6 +460,15 @@ class CabecalhoFrase extends ConsumerWidget {
     );
     if (sim) await Nativo.abreRota(l.local, l.lat, l.lon);
   }
+
+  static String? _acaoDoLink(String link) =>
+      link.isEmpty ? null : tipoDoLink(link).acao;
+
+  static IconData _iconeDoLink(String link) => switch (tipoDoLink(link)) {
+    TipoDeLink.reuniao => LucideIcons.video,
+    TipoDeLink.formulario => LucideIcons.clipboard_list,
+    TipoDeLink.link => LucideIcons.external_link,
+  };
 
   static String _comQuem(ItemAgenda i) {
     final p = i.evento!.pessoas;

@@ -27,6 +27,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.view.MotionEvent
 import android.provider.CalendarContract
 import android.provider.OpenableColumns
 import android.provider.Settings
@@ -119,6 +120,13 @@ class MainActivity : FlutterActivity() {
         /** A pergunta do Android antes de instalar. Só abre com o app na tela. */
         fun mostra(i: Intent): Boolean =
             viva?.get()?.let { a -> runCatching { a.startActivity(i) }.isSuccess } ?: false
+    }
+
+    private val embalo by lazy { Embalo(this) }
+
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_UP) embalo.vai()
+        return super.dispatchTouchEvent(e)
     }
 
     override fun onConfigurationChanged(c: Configuration) {
@@ -394,6 +402,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onPause() {
+        embalo.para()
         naFrente = false
         super.onPause()
     }
@@ -440,7 +449,7 @@ class MainActivity : FlutterActivity() {
             while (c.moveToNext()) {
                 val inteiro = c.getInt(4) == 1
                 val local = c.getString(5).orEmpty()
-                val link = LINK.find(local)?.value ?: LINK.find(c.getString(6).orEmpty())?.value
+                val link = linkDe(local) ?: linkDe(c.getString(6).orEmpty())
                 ids += c.getLong(0)
                 l += mapOf(
                     "id" to c.getString(0),
@@ -685,3 +694,13 @@ private const val ESCOLHE = 43
 private const val SOM = 44
 private const val LADO_ICONE = 144
 private val LINK = Regex("""https?://[^\s"<>]+""")
+private val SALA = Regex("""^https?://([\w-]+\.)*(meet\.google|teams\.(microsoft|live)|zoom|webex)\.(com|us)/""")
+
+/** Sala de reunião vem antes. A pontuação da frase não faz parte do link. */
+private fun linkDe(t: String): String? {
+    val l = LINK.findAll(t).map {
+        val x = it.value.replace("&amp;", "&").trimEnd('.', ',', ';', ':', '!', '?', '*', '\'', ']', '}')
+        if ('(' in x) x else x.trimEnd(')', '.', ',', ';', ':', '!', '?')
+    }.toList()
+    return l.firstOrNull { SALA.containsMatchIn(it) } ?: l.firstOrNull()
+}

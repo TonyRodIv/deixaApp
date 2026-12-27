@@ -17,7 +17,10 @@ import '../../base/pecas/toque.dart';
 import '../../base/pecas/transicoes.dart';
 import '../../base/rota.dart';
 import '../../base/tema/tema.dart';
+import '../../dados/exemplo.dart';
+import '../../dados/nuvem.dart';
 import '../../dados/repositorio.dart';
+import '../../dados/sincroniza.dart';
 import '../lembretes/fotos_lembrete.dart';
 
 Future<void> abreEditarPerfil(BuildContext context) =>
@@ -41,6 +44,23 @@ class _EditarPerfilState extends ConsumerState<_EditarPerfil> {
     super.dispose();
   }
 
+  /// A conta entrou, mas a foto dela não chegou: tenta de novo.
+  @override
+  void initState() {
+    super.initState();
+    final a = _a, nuvem = ref.read(nuvemProvider);
+    if (a == null ||
+        a.contaFoto.isNotEmpty ||
+        !nuvem.conectada ||
+        ref.read(exemploProvider) != null) {
+      return;
+    }
+    final repo = ref.read(repoProvider);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => guardaDono(repo, nuvem, a),
+    );
+  }
+
   Future<void> _salva() async {
     await ref.read(repoProvider).ajusta({
       'nome': _nome.text.trim(),
@@ -52,27 +72,34 @@ class _EditarPerfilState extends ConsumerState<_EditarPerfil> {
   }
 
   @override
-  Widget build(BuildContext context) => PainelAlto(
-    titulo: 'Editar perfil',
-    rodape: BotaoLargo('Salvar', aoTocar: _salva),
-    filhos: [
-      const SizedBox(height: 8),
-      AvatarQueTroca(_foto, tamanho: 112),
-      const SizedBox(height: 20),
-      Secao(
-        'Foto',
-        child: EscolheFoto(
-          foto: _foto,
-          aoMudar: (f) => setState(() => _foto = f),
+  Widget build(BuildContext context) {
+    final google =
+        ref.watch(exemploProvider) == null && ref.watch(nuvemProvider).conectada
+        ? ref.watch(ajustesProvider).value?.contaFoto ?? ''
+        : '';
+    return PainelAlto(
+      titulo: 'Editar perfil',
+      rodape: BotaoLargo('Salvar', aoTocar: _salva),
+      filhos: [
+        const SizedBox(height: 8),
+        AvatarQueTroca(_foto.isEmpty ? google : _foto, tamanho: 112),
+        const SizedBox(height: 20),
+        Secao(
+          'Foto',
+          child: EscolheFoto(
+            foto: _foto,
+            daConta: google,
+            aoMudar: (f) => setState(() => _foto = f),
+          ),
         ),
-      ),
-      const SizedBox(height: 16),
-      Secao(
-        'Como o app te chama',
-        child: CampoNome(controle: _nome, aoEnviar: _salva),
-      ),
-    ],
-  );
+        const SizedBox(height: 16),
+        Secao(
+          'Como o app te chama',
+          child: CampoNome(controle: _nome, aoEnviar: _salva),
+        ),
+      ],
+    );
+  }
 }
 
 class AvatarQueTroca extends StatelessWidget {
@@ -138,11 +165,18 @@ class CampoNome extends StatelessWidget {
   }
 }
 
-/// Uma foto da galeria ou da câmera. A foto da conta do Google entra aqui
-/// quando der pra conectar.
+/// A foto da conta do Google, da galeria ou da câmera.
 class EscolheFoto extends StatelessWidget {
-  const EscolheFoto({super.key, required this.foto, required this.aoMudar});
+  const EscolheFoto({
+    super.key,
+    required this.foto,
+    required this.aoMudar,
+    this.daConta = '',
+  });
+
+  /// Vazia vale a [daConta], quando tem.
   final String foto;
+  final String daConta;
   final ValueChanged<String> aoMudar;
 
   @override
@@ -157,11 +191,55 @@ class EscolheFoto extends StatelessWidget {
       if (cortada != null) aoMudar(cortada);
     }
 
-    final tem = foto.isNotEmpty;
+    final conta = daConta.isNotEmpty;
+    // Com a conta, sair da própria foto é voltar pra dela.
+    final tem = foto.isNotEmpty && !conta;
+    final cima = conta ? Raios.sm : Raios.lg;
     final baixo = tem ? Raios.sm : Raios.lg;
     return Column(
       children: [
-        LinhaDupla(Quatro(Raios.lg, Raios.lg, baixo, baixo), [
+        if (conta)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Espacos.grupo),
+            child: Semantics(
+              selected: foto.isEmpty,
+              child: Toque(
+                aoTocar: () => aoMudar(''),
+                rotulo: 'Foto da conta do Google',
+                child: FormaViva(
+                  altura: 56,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  cor: foto.isEmpty ? c.accentPrimary : c.surfaceContainer,
+                  cantos: const Quatro(Raios.lg, Raios.lg, Raios.sm, Raios.sm),
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      Avatar(daConta, tamanho: 28),
+                      Expanded(
+                        child: Text(
+                          'Foto da conta do Google',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Textos.itemTitulo.copyWith(
+                            color: foto.isEmpty
+                                ? c.accentOnPrimary
+                                : c.textPrimary,
+                          ),
+                        ),
+                      ),
+                      if (foto.isEmpty)
+                        Icon(
+                          LucideIcons.check,
+                          size: 20,
+                          color: c.accentOnPrimary,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        LinhaDupla(Quatro(cima, cima, baixo, baixo), [
           (LucideIcons.image, 'Galeria', () => pega(true)),
           (LucideIcons.camera, 'Câmera', () => pega(false)),
         ]),

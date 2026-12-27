@@ -134,7 +134,7 @@ class FolhaDeMolaState extends State<FolhaDeMola>
     _subindo = alvo > (widget.min + widget.max) / 2;
     _mola.animateWith(
       SpringSimulation(
-        Molas.expandir,
+        Movimento.economia ? Molas.rapida : Molas.expandir,
         widget.painel.size,
         alvo,
         forca,

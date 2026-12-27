@@ -36,6 +36,9 @@ class CabecalhoPainel extends StatelessWidget {
   final String titulo;
   final Widget? fim;
 
+  static TextStyle estilo(BuildContext c) =>
+      Textos.itemTitulo.copyWith(color: c.cores.textPrimary, fontSize: 18);
+
   @override
   Widget build(BuildContext context) => Row(
     children: [
@@ -50,10 +53,7 @@ class CabecalhoPainel extends StatelessWidget {
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: Textos.itemTitulo.copyWith(
-            color: context.cores.textPrimary,
-            fontSize: 18,
-          ),
+          style: estilo(context),
         ),
       ),
       ConstrainedBox(
@@ -401,7 +401,7 @@ class _PainelBaixoState extends State<PainelBaixo> {
           ),
           child: SobraEmbaixo(
             child: PuxaPainel(
-              fator: 1.8,
+              doTamanho: true,
               child: AnimatedContainer(
                 duration: Movimento.tempo(context, Tempos.tela),
                 curve: Curves.easeOutCubic,
@@ -596,11 +596,12 @@ Future<bool> confirma(
 /// Só fecha, nunca cresce. Quem cresce é a folha que faz parte da tela: a do
 /// Início, das notas, do Perfil e do Calendário.
 class PuxaPainel extends StatefulWidget {
-  const PuxaPainel({super.key, required this.child, this.fator = 1});
+  const PuxaPainel({super.key, required this.child, this.doTamanho = false});
   final Widget child;
 
-  /// Painel baixo anda mais que o dedo na conta da rota.
-  final double fator;
+  /// A rota do painel baixo mede a altura dele, não a da tela. Assim ele segue
+  /// o dedo, pequeno ou grande.
+  final bool doTamanho;
 
   @override
   State<PuxaPainel> createState() => _PuxaPainelState();
@@ -609,8 +610,12 @@ class PuxaPainel extends StatefulWidget {
 class _PuxaPainelState extends State<PuxaPainel> {
   bool _puxando = false;
 
-  double _naRota(double v) =>
-      v * widget.fator / MediaQuery.sizeOf(context).height;
+  /// O gesto começou com a lista já no começo. Quem vinha rolando só para ali.
+  bool _noComeco = false;
+
+  double _naRota(double v) => widget.doTamanho
+      ? v / (context.size?.height ?? 600)
+      : v / MediaQuery.sizeOf(context).height;
 
   void _anda(double d) {
     final rota = RotaDeixa.de(context);
@@ -618,13 +623,21 @@ class _PuxaPainelState extends State<PuxaPainel> {
     rota.arrasta(_naRota(d));
   }
 
-  void _larga(double v) => RotaDeixa.de(context)?.solta(_naRota(v));
+  /// Dentro da lista, fechar pede mais: puxar pra baixo também é rolar.
+  void _larga(double v, {bool naLista = false}) => RotaDeixa.de(context)?.solta(
+    _naRota(v),
+    puxao: _naRota(naLista ? 1400 : 900),
+    minimo: _naRota(naLista ? 90 : 24),
+    passa: naLista ? .6 : .67,
+  );
 
   bool _rolou(ScrollNotification n) {
     if (n.metrics.axis != Axis.vertical) return false;
     switch (n) {
+      case ScrollStartNotification():
+        _noComeco = n.metrics.extentBefore < 1;
       case OverscrollNotification(dragDetails: final _?):
-        if (_puxando || n.overscroll < 0) {
+        if (_puxando || n.overscroll < 0 && _noComeco) {
           _puxando = true;
           _anda(-n.overscroll);
         }
@@ -632,7 +645,7 @@ class _PuxaPainelState extends State<PuxaPainel> {
         _anda(-(n.scrollDelta ?? 0));
       case ScrollEndNotification() when _puxando:
         _puxando = false;
-        _larga(n.dragDetails?.primaryVelocity ?? 0);
+        _larga(n.dragDetails?.primaryVelocity ?? 0, naLista: true);
       default:
     }
     return false;

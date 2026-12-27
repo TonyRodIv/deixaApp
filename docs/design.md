@@ -23,7 +23,7 @@ Texto tirado da página Documentação do Figma em 22/12/2026. Se o Figma mudar,
 | Notas | Encontrar uma nota | Tela cheia: filtros, busca e grade de 188 |
 | Nota aberta | Ler e escrever | Com ou sem capa. Sincronia no topo, formatação e Me lembrar no rodapé |
 | Busca | Encontrar nota ou lembrete | Campo ativo, resultados por tipo e teclado. Sem resultados, oferece a criação |
-| Evento do celular | Consultar um compromisso, feriado ou data | Painel alto, somente leitura. No rodapé, Entrar agora quando há link e as opções de criar lembrete ou nota |
+| Evento do celular | Consultar um compromisso, feriado ou data | Painel alto, somente leitura. No rodapé, quando há link, Entrar agora (reunião), Abrir formulário ou Abrir link e as opções de criar lembrete ou nota |
 | Escolher no mapa | Marcar um ponto exato | Painel alto. O mapa ocupa quase todo o painel, com o marcador fixo no centro, o endereço embaixo e o botão no rodapé |
 | Lembrete aberto | Consultar e agir | Dados em duas colunas. Somente leitura e ações. Se estiver atrasado, o dia dá lugar a um aviso e Adiar passa a ser Remarcar |
 | Editar lembrete | Mudar os campos | Campos fechados que expandem um por vez |
@@ -88,12 +88,12 @@ Tocar na contagem do cabeçalho expande a agenda já filtrada: Próxima hora, Pr
 - A área da barra não rola nem expande o painel. Somente os botões dela respondem ao toque.
 - As demais listas usam o mesmo tratamento, em `RolagemSuave`: o conteúdo some aos poucos nas duas pontas, com blur progressivo por trás. O efeito só aparece na ponta em que ainda há conteúdo. Vale para painéis altos, painéis com lista, escolha de ícone, modelos, busca, primeiro uso e a coluna do Perfil no tablet.
 - O cabeçalho faz parte do efeito, da alça ao título. O conteúdo passa por trás dele, e o título não tem fundo próprio. Isso vale para todos os painéis, por `ListaComTopo`, e para os cabeçalhos do Início, do Calendário, do Perfil e da nota aberta.
-- Fade e blur têm a mesma medida em todas as telas: crescem juntos em 44 (`FaixaSuave.subida`), dos quais 28 ficam fora do cabeçalho ou do rodapé. Em uma faixa maior, seguem iguais dali até a borda, com a cor em 95% e o blur em 20.
-- O fade nunca aparece sem blur, exceto na economia de bateria e em celulares sem suporte. Nesses casos, a cor chega a 100%.
+- Fade e blur têm a mesma medida e a mesma curva em todas as telas: crescem juntos em 72 (`FaixaSuave.subida`), dos quais 40 ficam fora do cabeçalho ou do rodapé. No Início e nas notas, que terminam na busca, os 72 ficam fora, e a cor já está em 98% na borda dela. A curva começa e termina devagar, sem degrau (`Esfumado.curva`, igual à do shader). O blur chega a 20. A cor chega a 98% nas duas pontas.
+- O fade nunca aparece sem blur, exceto na economia de bateria e em celulares sem suporte. Nesses casos, a cor chega a 100%, um pouco antes, na mesma curva suave.
 - Não usam o efeito: listas horizontais, menus suspensos, campos de texto e telas de foto.
-- Atrás da barra inferior há um único blur progressivo: forte na base e zero no topo. Começa 12 acima dos botões. O fundo acompanha, de 90% a 0.
-- Na economia de bateria não há blur, e o fundo vai de 100% a 0.
-- Na agenda, nas notas e no calendário, a lista passa por trás do cabeçalho e desaparece antes de chegar ao topo da busca. O esfumado desce 28 além do cabeçalho e só aparece depois que a pessoa rola.
+- Atrás da barra inferior há um único blur progressivo: forte na base e zero no topo. Começa 12 acima dos botões. O fundo acompanha na mesma curva, de 98% a 0.
+- Na economia de bateria não há blur, e o fundo chega a 100%, um pouco antes.
+- Na agenda, nas notas e no calendário, a lista passa por trás do cabeçalho e desaparece antes de chegar ao topo da busca. O esfumado desce 40 além do cabeçalho e só aparece depois que a pessoa rola.
 
 ## Lembrete em tela cheia
 
@@ -150,7 +150,7 @@ O topo de Início, Calendário, Perfil e das telas no mesmo estilo usa surface/n
 | --- | --- | --- |
 | radius/sm | 8 | Canto interno |
 | radius/md | 12 | Botão pequeno |
-| radius/lg | 18 | Canto externo |
+| radius/lg | 18 | Canto externo de lista e de todo bloco cinza: dados, texto, vínculo, espaço no Drive |
 | radius/xl | 24 | Bloco e mapa |
 | radius/2xl | 28 | Botão largo |
 | radius/max | 32 | Limite |
@@ -410,6 +410,7 @@ O de estrelas tem 468 de altura e desaparece aos poucos, até 430.
 ## Avisos do Perfil
 
 - Aparecem acima das opções, um por vez. Quando há mais de um, o próximo fica visível na borda, e a pessoa passa com o dedo. Não há troca automática.
+- Com mais de um, os pontos abaixo do cartão indicam a quantidade e a posição. O ponto atual tem 18 × 6 e os demais, 6 × 6, com 6 entre eles e 10 até o cartão. Eles acompanham o dedo.
 - A ordem é: nota com duas versões, atualização disponível e novidades da versão.
 
 ## Curiosidade do feriado
@@ -509,9 +510,9 @@ A vibração é leve e ocorre apenas quando há uma alteração: criar, concluir
 Há dois tipos de painel, com comportamentos distintos:
 
 - **Parte da tela:** Início, notas, Perfil e Calendário. Rolar ou arrastar para cima leva o painel ao topo, e o fundo preto assume a cor dele.
-- **Por cima da tela:** todo painel que abre e fecha, como Novidades, Lembrete e Categorias. Arrastar para baixo fecha o painel. O painel alto mantém o tamanho em que abriu. O painel com lista abre com 72% da altura e cresce até o topo quando a lista rola. Criar lembrete reúne a etapa rápida e a completa no mesmo painel.
+- **Por cima da tela:** todo painel que abre e fecha, como Novidades, Lembrete e Categorias. Arrastar para baixo fecha o painel. Na lista, só fecha o gesto que começa com ela no início e desce 40% do painel, ou um movimento rápido de pelo menos 90. O painel alto mantém o tamanho em que abriu. O painel com lista abre com 72% da altura e cresce até o topo quando a lista rola. Criar lembrete reúne a etapa rápida e a completa no mesmo painel.
 
-No Perfil, o painel sobe com a rolagem até o topo da tela, e o fundo preto assume a cor dele. Quando a foto e o nome saem da tela, o título Configurações aparece fixo no alto. Se o gesto terminar no meio, o painel vai para a posição mais próxima. Se todo o conteúdo couber na tela cheia, a lista não rola.
+No Perfil, o painel sobe com a rolagem até o topo da tela, e o fundo preto assume a cor dele. Quando a foto e o nome saem da tela, o título Configurações aparece fixo no alto, no mesmo estilo do título dos painéis. Se o gesto terminar no meio, o painel vai para a posição mais próxima. Se todo o conteúdo couber na tela cheia, a lista não rola.
 
 ### Direção do movimento
 
@@ -532,10 +533,11 @@ A direção indica a posição da tela na navegação. A tela sai sempre pelo me
 | Tema | Regra |
 | --- | --- |
 | Interromper | Toda animação pode ser interrompida por um toque. Nenhuma bloqueia a tela. |
-| O que animar | Apenas posição, escala e opacidade. Altura, sombra e desfoque não são animados quadro a quadro. Durante a troca de tela, o desfoque é desativado e a tela de trás é exibida como imagem. |
+| O que animar | Apenas posição, escala e opacidade. Altura, sombra e desfoque não são animados quadro a quadro. O desfoque das pontas só aparece nos últimos 10% do caminho do painel, crescendo com ele. A tela de trás é exibida como imagem. |
 | Painéis sem oscilação | Ultrapassar a posição final deixaria um espaço vazio na base da tela. |
 | Tela em repouso | Não há animação em repetição, exceto o texto que não cabe na linha. O padrão de fundo é uma imagem fixa. |
 | Reduzir movimento | Com o ajuste do celular ligado, os movimentos são substituídos por um fade de 0,2 s. |
+| Primeiro toque | Com a tela parada, o Android reduz o processador. No toque, o app pede desempenho ao sistema por 0,7 s (`Embalo.kt`), exceto na economia de bateria. |
 | Quadros atrasados | Quando um quadro demora mais de 34 ms, a animação avança só 17 ms, por até três quadros seguidos. Trabalho pesado em segundo plano espera a animação terminar. |
 | Abrir | Exibe imediatamente o conteúdo salvo no celular. A sincronização ocorre em seguida, sem tela de espera. |
 | Salvar | Grava no celular meio segundo após a última tecla. O envio ao Drive é feito em lote. |
@@ -554,8 +556,10 @@ O modo acompanha automaticamente a economia de bateria do celular, sem exibir av
 | --- | --- | --- |
 | Lembretes de hora e local | Tocam no horário | Sem alteração |
 | Salvar no celular | Meio segundo após a digitação | Sem alteração |
-| Painéis e telas | Mola | Mesma direção e mesma mola. A tela anterior escurece, sem reduzir. A nota entra pela direita |
-| Botão, check, lista e alternador | Animados | Animados, em 70% do tempo |
+| Painéis | Mola | Sobem em linha reta, em cerca de 0,25 s, e continuam seguindo o dedo. A tela anterior escurece, sem reduzir |
+| Telas e notas | Mola | Fade de 0,2 s |
+| Troca de lista, dia e cabeçalho | Animada | Imediata |
+| Botão, check, lista e alternador | Animados | Animados, em 50% do tempo |
 | Ícones animados | Com movimento | Estáticos |
 | Taxa da tela | Até 120 Hz | 60 Hz, limite do próprio celular |
 | Botões sobre foto | Vidro com desfoque de 40 | Preto a 80%, sem desfoque |

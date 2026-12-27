@@ -4,11 +4,39 @@ import 'package:flutter/widgets.dart';
 
 import '../movimento.dart';
 
+/// O fade de toda ponta de tela. Começa e termina devagar, sem degrau, e
+/// chega ao máximo em [subida]: 98% com blur e 100% sem ele.
+class Esfumado extends LinearGradient {
+  Esfumado({
+    required Color cor,
+    required double subida,
+    bool emCima = false,
+    double forca = 1,
+    bool comBlur = true,
+  }) : super(
+         begin: emCima ? Alignment.bottomCenter : Alignment.topCenter,
+         end: emCima ? Alignment.topCenter : Alignment.bottomCenter,
+         colors: [
+           for (var i = 0; i <= _partes; i++)
+             cor.withValues(
+               alpha: curva(i / _partes) * (comBlur ? .98 : 1) * forca,
+             ),
+           cor.withValues(alpha: (comBlur ? .98 : 1) * forca),
+         ],
+         stops: [for (var i = 0; i <= _partes; i++) i / _partes * subida, 1],
+       );
+
+  static const _partes = 8;
+
+  /// A do shader é igual: fade e blur crescem juntos.
+  static double curva(double t) => t * t * (3 - 2 * t);
+}
+
 /// O fim da tela desfoca e clareia (ou escurece) aos poucos, atrás da barra.
 /// É um blur só, forte embaixo e zero em cima, feito num shader.
 ///
-/// Com blur, o fundo para em 90%: dá pra sentir a lista passando. Na economia
-/// de bateria e onde o shader não roda, fica só o esfumado, e aí ele fecha.
+/// Na economia de bateria e onde o shader não roda, fica só o esfumado, e aí
+/// ele fecha um pouco antes.
 class Desfoque extends StatefulWidget {
   const Desfoque({super.key, required this.cor});
   final Color cor;
@@ -43,24 +71,20 @@ class _DesfoqueState extends State<Desfoque> {
     super.dispose();
   }
 
-  Widget _esfumado(List<double> alfas, List<double> onde) => DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [for (final a in alfas) widget.cor.withValues(alpha: a)],
-        stops: onde,
-      ),
-    ),
-    child: const SizedBox.expand(),
-  );
+  Widget _esfumado({required double subida, bool comBlur = true}) =>
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: Esfumado(cor: widget.cor, subida: subida, comBlur: comBlur),
+        ),
+        child: const SizedBox.expand(),
+      );
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: Movimento.poucaBateria,
     builder: (context, pouca, _) {
       final s = _shader;
-      if (pouca || s == null) return _esfumado(const [0, 1], const [0, .45]);
+      if (pouca || s == null) return _esfumado(subida: .6, comBlur: false);
       final dpr = MediaQuery.devicePixelRatioOf(context);
       return LayoutBuilder(
         builder: (_, l) {
@@ -73,7 +97,7 @@ class _DesfoqueState extends State<Desfoque> {
           return ClipRect(
             child: BackdropFilter(
               filter: ui.ImageFilter.shader(s),
-              child: _esfumado(const [0, .5, .8, .9], const [0, .35, .7, 1]),
+              child: _esfumado(subida: .85),
             ),
           );
         },

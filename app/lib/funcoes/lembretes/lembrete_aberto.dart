@@ -502,7 +502,8 @@ final _iconeDoApp = FutureProvider.family<Uint8List?, String>(
 /// O app por onde a reunião acontece, com o ícone dele se estiver no celular.
 /// Sem botão: a pessoa pode não ter o app.
 class _LinhaDoApp extends ConsumerWidget {
-  const _LinhaDoApp(this.app, this.apoio);
+  const _LinhaDoApp(this.app, this.apoio, {this.icone});
+  final Duotone? icone;
   final AppDaChamada app;
   final String apoio;
 
@@ -510,7 +511,7 @@ class _LinhaDoApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final b = ref.watch(_iconeDoApp(app.pacotes.join(' '))).value;
     return LinhaDado(
-      icone: iconeDoLocal(app),
+      icone: icone ?? iconeDoLocal(app),
       imagem: b == null ? null : MemoryImage(b),
       titulo: app.nome,
       apoio: apoio,
@@ -549,6 +550,7 @@ class EventoAberto extends ConsumerWidget {
         (criou.isNotEmpty || e.anfitriao.isNotEmpty) &&
         (!meu || e.pessoas.isNotEmpty);
     final app = appDaChamada(e.link, e.local);
+    final tipo = e.link.isEmpty ? null : tipoDoLink(e.link);
     final lugar = e.link.isEmpty && app != null
         ? ''
         : appEscrito(e.local) != null
@@ -570,7 +572,12 @@ class EventoAberto extends ConsumerWidget {
           titulo: e.calendario,
           apoio: 'Calendário',
         ),
-      if (app != null) _LinhaDoApp(app, 'Online'),
+      if (app != null)
+        _LinhaDoApp(
+          app,
+          tipo?.apoio ?? TipoDeLink.reuniao.apoio,
+          icone: tipo == TipoDeLink.formulario ? Duotone.documento : null,
+        ),
     ];
     return PainelAlto(
       topo: _Topo(
@@ -585,8 +592,8 @@ class EventoAberto extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (e.link.isNotEmpty) ...[
-            BotaoLargo('Entrar agora', aoTocar: () => Nativo.abreLink(e.link)),
+          if (tipo != null) ...[
+            BotaoLargo(tipo.acao, aoTocar: () => Nativo.abreLink(e.link)),
             const SizedBox(height: 8),
           ],
           LinhaDupla(const Quatro.todos(Raios.lg), [

@@ -87,7 +87,7 @@ class _TelaCasaState extends ConsumerState<TelaCasa>
           return mede(vezes - 1);
         }
         setState(() => _distancia = de == null || ate == null ? 0 : de - ate);
-        if (Movimento.parado(context)) {
+        if (Movimento.reduzido(context)) {
           _anima.value = 1;
         } else {
           _anima.forward(from: 0);

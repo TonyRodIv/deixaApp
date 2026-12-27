@@ -60,18 +60,55 @@ final _apps = <(RegExp, RegExp, AppDaChamada)>[
   ),
 ];
 
+/// O que o link de um compromisso abre. Só sala de reunião é "entrar".
+enum TipoDeLink {
+  reuniao('Entrar agora', 'Online'),
+  formulario('Abrir formulário', 'Formulário'),
+  link('Abrir link', 'Link');
+
+  const TipoDeLink(this.acao, this.apoio);
+  final String acao, apoio;
+}
+
+final _salas = RegExp(
+  r'(^|\.)(meet\.google\.com|teams\.(microsoft|live)\.com|zoom\.(us|com)'
+  r'|discord(app)?\.(com|gg)|webex\.com|slack\.com|call\.whatsapp\.com'
+  r'|meet\.jit\.si|whereby\.com)$',
+);
+final _formularios = RegExp(
+  r'^forms?\.|(^|\.)(typeform\.com|jotform\.com|tally\.so|surveymonkey\.com)$',
+);
+
+Uri? _endereco(String link) =>
+    Uri.tryParse(link.contains('://') ? link : 'https://$link');
+
+TipoDeLink tipoDoLink(String link) {
+  final u = _endereco(link);
+  final site = u?.host.toLowerCase() ?? '';
+  if (_salas.hasMatch(site)) return TipoDeLink.reuniao;
+  return _formularios.hasMatch(site) ||
+          site == 'docs.google.com' && u!.path.startsWith('/forms')
+      ? TipoDeLink.formulario
+      : TipoDeLink.link;
+}
+
 /// Pelo link primeiro. Sem link, pelo que a pessoa escreveu no local.
 AppDaChamada? appDaChamada(String link, String local) {
-  final site =
-      Uri.tryParse(
-        link.contains('://') ? link : 'https://$link',
-      )?.host.toLowerCase() ??
-      '';
+  final site = _endereco(link)?.host.toLowerCase() ?? '';
   if (site.isNotEmpty) {
     for (final (s, _, app) in _apps) {
       if (s.hasMatch(site)) return app;
     }
-    return (nome: site.replaceFirst('www.', ''), pacotes: const []);
+    final nome = switch (site) {
+      'forms.gle' || 'docs.google.com'
+          when tipoDoLink(link) == TipoDeLink.formulario =>
+        'Google Forms',
+      'forms.office.com' ||
+      'forms.microsoft.com' ||
+      'forms.cloud.microsoft' => 'Microsoft Forms',
+      _ => site.replaceFirst('www.', ''),
+    };
+    return (nome: nome, pacotes: const []);
   }
   return appEscrito(local);
 }

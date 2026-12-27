@@ -839,8 +839,8 @@ void main() {
           (await t.runAsync(() => b.select(b.notas).get()))!,
           hasLength(1),
         );
-        // Só o botão do Perfil tira.
-        await t.tap(find.bySemanticsLabel('Perfil').last);
+        // Só o botão do Perfil tira. A nota com duas versões acende o aviso.
+        await t.tap(find.bySemanticsLabel('Perfil, com novidade').last);
         await anda(t);
         for (var i = 0; i < 3; i++) {
           await t.drag(find.byType(TelaPerfil), const Offset(0, -500));

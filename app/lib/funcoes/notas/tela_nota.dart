@@ -1192,17 +1192,13 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
             child: TweenAnimationBuilder<double>(
               tween: Tween(end: cheia && rolou ? 1 : 0),
               duration: Movimento.tempo(context, Tempos.reconhecer),
-              builder: (_, v, _) => FaixaSuave(
-                emCima: true,
-                forca: v,
-                fim: .95,
-                cor: c.surfaceCard,
-              ),
+              builder: (_, v, _) =>
+                  FaixaSuave(emCima: true, forca: v, cor: c.surfaceCard),
             ),
           ),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(24, barra + 12, 24, 30),
+          padding: EdgeInsets.fromLTRB(24, barra + 12, 24, FaixaSuave.sobra),
           child: Row(
             children: [
               botao(
@@ -1491,20 +1487,16 @@ class _TelaNotaState extends ConsumerState<TelaNota> {
     );
   }
 
-  Widget _rodape(Cores c, double teclado, double base) => Column(
+  Widget _rodape(Cores c, double teclado, double base) => Stack(
     key: _chaveRodape,
-    mainAxisSize: MainAxisSize.min,
     children: [
-      // O fade fica todo acima da barra: atrás dela é liso.
-      IgnorePointer(
-        child: SizedBox(
-          height: 36,
-          child: FaixaSuave(emCima: false, forca: 1, cor: c.surfaceCard),
-        ),
+      // O mesmo fade de todo rodapé: começa acima da barra e segue atrás dela.
+      Positioned.fill(
+        child: FaixaSuave(emCima: false, forca: 1, cor: c.surfaceCard),
       ),
       Container(
         width: double.infinity,
-        color: c.surfaceCard,
+        margin: const EdgeInsets.only(top: FaixaSuave.sobra),
         padding: EdgeInsets.fromLTRB(
           24,
           4,

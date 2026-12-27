@@ -21,8 +21,8 @@ import '../../dados/sincroniza.dart';
 import '../inicio/estado.dart';
 import '../lembretes/criar_rapido.dart';
 import 'conta.dart';
+import 'editar_perfil.dart';
 import 'previas.dart';
-import 'toque.dart';
 
 /// Uma coisa nova. [previa] é obrigatória e usa as peças de verdade do app:
 /// assim ela nunca fica diferente do que a pessoa vai encontrar.
@@ -56,6 +56,26 @@ const Destaque? destaque = Destaque(
 /// As 3 últimas versões. A primeira é a atual. Um teste cobra os dois. Toda
 /// versão nova entra aqui, com atalho e prévia.
 final novidades = <(String, List<Novidade>)>[
+  (
+    '2.1.2',
+    [
+      Novidade(
+        'Melhorias visuais',
+        'O que passa atrás do título some aos poucos, e os avisos do Perfil '
+            'mostram quantos são. Dá pra usar a foto da conta do Google.',
+        previa: (_) => const PreviaAvisos(),
+        atalho: 'Editar perfil',
+        icone: LucideIcons.user,
+        ir: (c, _) => abreEditarPerfil(c),
+      ),
+      Novidade(
+        'Correção de bugs',
+        'O desfoque não some mais ao trocar de página, e o botão do '
+            'compromisso diz o que abre: reunião, formulário ou link.',
+        previa: (_) => const PreviaFimSuave(),
+      ),
+    ],
+  ),
   (
     '2.1.1',
     [
@@ -184,73 +204,6 @@ final novidades = <(String, List<Novidade>)>[
         'O topo do Início, do Calendário e do Perfil é quase preto também no '
             'tema claro.',
         previa: (_) => const PreviaTopo(claro: true),
-      ),
-    ],
-  ),
-  (
-    '2.0.5',
-    [
-      Novidade(
-        'Todo lembrete avisa na hora',
-        'Antes, quem deixava 10 minutos antes não recebia nada na hora. Agora '
-            'o aviso antes é um extra, e você escolhe quanto tempo.',
-        previa: (_) => const PreviaAvisoAntes(),
-        atalho: 'Criar lembrete',
-        icone: LucideIcons.bell,
-        ir: (c, _) => abreCriarRapido(c),
-      ),
-      Novidade(
-        'Aviso ao chegar ou ao sair',
-        'Com um endereço no lembrete, escolha se ele avisa quando você chega, '
-            'quando você sai ou se não avisa.',
-        previa: (_) => const PreviaAvisoDoLocal(),
-        atalho: 'Criar lembrete',
-        icone: LucideIcons.map_pin,
-        ir: (c, _) => abreCriarRapido(c),
-      ),
-      Novidade(
-        'Tela cheia com o celular bloqueado',
-        'O lembrete aparece por cima do bloqueio e toca mesmo no silencioso. '
-            'O sino e o relógio agora se mexem.',
-        previa: (_) => const PreviaTocando(),
-        atalho: 'Ver a tela cheia',
-        icone: LucideIcons.bell_ring,
-        ir: (c, casa) {
-          casa.vai(Aba.perfil);
-          abreToque(c);
-        },
-      ),
-      Novidade(
-        'Fundo da nota por igual',
-        'Linhas, grade e pontos têm o mesmo tamanho na folha toda, e ligar o '
-            'fundo não tira o texto do lugar.',
-        previa: (_) => const PreviaPapel(),
-      ),
-      Novidade(
-        'Tema escuro mais escuro',
-        'O topo do Início, do Calendário e do Perfil agora é quase preto e se '
-            'separa melhor do painel.',
-        previa: (_) => const PreviaTopo(),
-      ),
-      Novidade(
-        'Digite a hora',
-        'Toque na hora ou nos minutos do lembrete e escreva o número. As '
-            'setas continuam de 5 em 5.',
-        previa: (_) => const PreviaHora(),
-      ),
-      Novidade(
-        'Nomes longos sem letra miúda',
-        'No topo da tela, o nome comprido agora é cortado e a letra fica do '
-            'tamanho normal.',
-        previa: (_) => const PreviaNomeLongo(),
-      ),
-      Novidade(
-        'Configurações sempre à vista',
-        'Ao rolar o Perfil, o título fica preso no alto.',
-        previa: (_) => const PreviaConfiguracoes(),
-        atalho: 'Ver no Perfil',
-        icone: LucideIcons.user,
-        ir: (_, casa) => casa.vai(Aba.perfil),
       ),
     ],
   ),

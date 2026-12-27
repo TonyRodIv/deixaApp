@@ -449,7 +449,7 @@ class _QuadroState extends State<_Quadro> with SingleTickerProviderStateMixin {
     final mesma = _janela == null || _janela == janela;
     _janela = janela;
     // Girou ou redimensionou: acompanha a janela, sem animar atrás dela.
-    if (!mesma || Movimento.parado(context)) {
+    if (!mesma || Movimento.reduzido(context)) {
       _de = widget.lugar;
       _raioDe = widget.raio;
       _a.value = 1;

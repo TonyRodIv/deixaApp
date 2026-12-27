@@ -170,11 +170,15 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
       if (_comecou == 0) rota.solta(v / _altura);
       return;
     }
-    final cresce = v.abs() > 150
+    // O dedo desceu um pouco antes de subir: a rota voltou ao lugar, mas ainda
+    // conta como chegando, e o blur espera ela terminar.
+    rota.assenta();
+    // Recolher pede um gesto mais decidido: a lista também rola pra baixo.
+    final cresce = v.abs() > (_comecou < .5 ? 150 : 900)
         ? v < 0
         : _comecou < .5
         ? _sobe.value > .08
-        : _sobe.value > .85;
+        : _sobe.value > .75;
     _vai(cresce ? 1 : 0, v);
   }
 
@@ -399,8 +403,7 @@ class _CriarRapidoState extends ConsumerState<CriarRapido>
                                   child: NotificationListener<ScrollNotification>(
                                     onNotification: _rolou,
                                     child: RolagemSuave(
-                                      parada: t == 1,
-                                      ateABorda: true,
+                                      assentado: t,
                                       lista: (_, coberto) => ClipRect(
                                         child: OverflowBox(
                                           alignment: Alignment.topCenter,

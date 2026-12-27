@@ -106,6 +106,7 @@ final agoraProvider = StreamProvider<DateTime>((ref) async* {
 );
 
 final eventosProvider = FutureProvider<List<EventoCelular>>((ref) async {
+  final exemplo = ref.watch(exemploProvider) != null;
   final ligado = ref.watch(
     ajustesProvider.select((a) => a.value?.calendario ?? false),
   );
@@ -117,7 +118,9 @@ final eventosProvider = FutureProvider<List<EventoCelular>>((ref) async {
   return [
     if (feriados)
       for (var a = h.year - 1; a <= h.year + 5; a++) ...feriadosDoAno(a),
-    if (ligado && await Nativo.tem('calendario'))
+    if (exemplo)
+      ...eventosDoExemplo(ref.read(exemploProvider.notifier).desde)
+    else if (ligado && await Nativo.tem('calendario'))
       ...semRepetidos(await Nativo.eventos(j.de, j.ate), doApp: feriados),
   ];
 });
@@ -125,6 +128,7 @@ final eventosProvider = FutureProvider<List<EventoCelular>>((ref) async {
 /// Um mês fora da janela, lido só quando a pessoa chega nele.
 final eventosDoMesProvider = FutureProvider.autoDispose
     .family<List<EventoCelular>, DateTime>((ref, mes) async {
+      if (ref.watch(exemploProvider) != null) return const [];
       final (ligado, feriados) = ref.watch(
         ajustesProvider.select(
           (a) => (a.value?.calendario ?? false, a.value?.feriados ?? false),

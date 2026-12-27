@@ -638,7 +638,7 @@ class _Espaco extends ConsumerWidget {
     return FormaViva(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       cor: c.surfaceContainer,
-      cantos: const Quatro.todos(Raios.xl),
+      cantos: const Quatro.todos(Raios.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

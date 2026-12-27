@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../base/cantos/cantos.dart';
 import '../../base/icones/icone_vivo.dart';
 import '../../base/icones/icone_duotone.dart';
+import '../../base/movimento.dart';
 import '../../base/tema/tema.dart';
 import '../../dados/curiosidades.dart';
 import '../../dados/repositorio.dart';
@@ -80,11 +81,14 @@ class _CardCuriosidadeState extends ConsumerState<CardCuriosidade> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                IconeVivo(widget.icone, tamanho: 72, entra: false),
+                // Espera o painel chegar, senão o gesto passa sem ninguém ver.
+                IconeVivo(widget.icone, tamanho: 72, espera: Tempos.tela),
                 const SizedBox(height: 20),
                 Text(
                   'Você sabia?',
-                  style: Textos.apoioTexto.copyWith(color: c.textSecondary),
+                  style: Textos.apoioTexto.copyWith(
+                    color: c.textPrimary.withValues(alpha: .75),
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(

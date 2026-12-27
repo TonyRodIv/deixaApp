@@ -1,6 +1,7 @@
 import '../../base/frase/datas.dart';
 import '../../base/icones/icone_duotone.dart';
 import '../../dados/chamada.dart';
+import '../../nativo/nativo.dart';
 import '../../dados/repositorio.dart';
 
 enum TipoCaso {
@@ -48,6 +49,11 @@ class CasoInicio {
       !(tipo == TipoCaso.local && appDoLembrete(item!.lembrete!) != null);
 }
 
+/// Tem mais alguém ou uma sala pra entrar. Link de formulário não é reunião.
+bool _reuniao(EventoCelular e) =>
+    e.pessoas.isNotEmpty ||
+    e.link.isNotEmpty && tipoDoLink(e.link) == TipoDeLink.reuniao;
+
 CasoInicio casoDoInicio({
   required DateTime agora,
   required List<ItemAgenda> hoje,
@@ -65,10 +71,7 @@ CasoInicio casoDoInicio({
   // 1. Reunião começando em até 15 min
   for (final i in comHora) {
     final falta = i.quando.difference(agora).inSeconds / 60;
-    if (i.evento != null &&
-        (i.evento!.pessoas.isNotEmpty || i.evento!.link.isNotEmpty) &&
-        falta <= 15 &&
-        falta > 0) {
+    if (i.evento != null && _reuniao(i.evento!) && falta <= 15 && falta > 0) {
       return CasoInicio(TipoCaso.reuniao, item: i);
     }
   }
@@ -81,7 +84,7 @@ CasoInicio casoDoInicio({
         e.fim.difference(e.inicio).inHours <= 4;
   }).toList();
   for (final i in correndo) {
-    if (i.evento!.pessoas.isNotEmpty || i.evento!.link.isNotEmpty) {
+    if (_reuniao(i.evento!)) {
       return acontecendo(i);
     }
   }

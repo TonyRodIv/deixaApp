@@ -53,8 +53,15 @@ class RotaDeixa<T> extends PageRoute<T> {
   bool _balanca = false;
   final _retrato = GlobalKey();
 
-  /// Com pouca bateria a tela vem do mesmo lado, mas a de trás não encolhe.
+  /// Com pouca bateria o painel sobe reto e rápido, a tela de trás não encolhe,
+  /// e as outras telas só aparecem num fade.
   bool get _simples => Movimento.economia;
+  bool get _soFade =>
+      _simples &&
+      (chegada == Chegada.lado ||
+          chegada == Chegada.cresce ||
+          chegada == Chegada.folha ||
+          chegada == Chegada.aoLado);
 
   static RotaDeixa<dynamic>? de(BuildContext c) {
     final r = ModalRoute.of(c);
@@ -75,7 +82,7 @@ class RotaDeixa<T> extends PageRoute<T> {
   @override
   String? get barrierLabel => null;
   @override
-  Duration get transitionDuration => _reduzido
+  Duration get transitionDuration => _reduzido || _soFade
       ? Tempos.concluir
       : chegada == Chegada.folha
       ? Tempos.chegada
@@ -84,18 +91,25 @@ class RotaDeixa<T> extends PageRoute<T> {
       : Tempos.tela;
   @override
   Duration get reverseTransitionDuration =>
-      _reduzido || chegada == Chegada.aoLado ? Tempos.concluir : Tempos.passo;
+      _reduzido || _soFade || chegada == Chegada.aoLado
+      ? Tempos.concluir
+      : Tempos.passo;
 
   @override
   Simulation? createSimulation({required bool forward}) {
     if (_reduzido ||
+        _soFade ||
         chegada == Chegada.fade ||
         chegada == Chegada.folha ||
         chegada == Chegada.aoLado) {
       return null;
     }
     return SpringSimulation(
-      _balanca ? Molas.painel : Molas.lado,
+      _simples
+          ? Molas.rapida
+          : _balanca
+          ? Molas.painel
+          : Molas.lado,
       controller?.value ?? (forward ? 0 : 1),
       forward ? 1 : 0,
       0,
@@ -110,6 +124,7 @@ class RotaDeixa<T> extends PageRoute<T> {
       _reduzido = Movimento.parado(c);
       _balanca =
           !_reduzido &&
+          !_simples &&
           !ehTablet(c) &&
           (chegada == Chegada.painelAlto ||
               chegada == Chegada.painelBaixo ||
@@ -142,11 +157,24 @@ class RotaDeixa<T> extends PageRoute<T> {
     controller!.value = (controller!.value - fracao).clamp(0, 1);
   }
 
-  /// Fecha se passou de um terço ou se o puxão foi rápido.
-  void solta(double velocidade) {
+  /// O dedo desceu e devolveu: o painel está no lugar, mas ainda conta como
+  /// chegando.
+  void assenta() {
+    if (aberta && !controller!.isCompleted) solta(0);
+  }
+
+  /// Fecha se desceu até [passa], ou com um puxão mais rápido que [puxao] que
+  /// tenha descido pelo menos [minimo].
+  void solta(
+    double velocidade, {
+    double puxao = 1.2,
+    double minimo = 0,
+    double passa = .67,
+  }) {
     final v = controller!.value;
     if (controller!.isCompleted && velocidade <= 0) return;
-    if (velocidade > 1.2 || (v < .67 && velocidade > -.6)) {
+    if ((velocidade > puxao && v <= 1 - minimo) ||
+        (v < passa && velocidade > -.6)) {
       navigator!.pop();
       if (!_reduzido && controller!.isAnimating) {
         controller!.animateBackWith(
@@ -178,7 +206,9 @@ class RotaDeixa<T> extends PageRoute<T> {
     Widget child,
   ) {
     final tela = _atras(context, b, child);
-    if (_reduzido || chegada == Chegada.fade) {
+    if (_reduzido ||
+        chegada == Chegada.fade ||
+        _soFade && chegada != Chegada.folha) {
       return FadeTransition(opacity: a, child: tela);
     }
     return switch (chegada) {
@@ -291,6 +321,8 @@ class RotaDeixa<T> extends PageRoute<T> {
               builder: (context, s, child) =>
                   _encolhe(context, s * t, topo, child!),
             );
+          case Chegada.lado when _simples:
+            return child!;
           case Chegada.lado:
             return FractionalTranslation(
               translation: Offset(-.25 * t, 0),

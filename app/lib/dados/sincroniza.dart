@@ -720,9 +720,15 @@ class Sincronizando extends Notifier<EstadoSinc> {
   }
 }
 
-/// Nome e foto da conta, uma vez só. Sem eles, a tela mostra o e-mail.
+/// Já tentou nesta abertura. Tem conta sem foto, e não dá pra pedir sempre.
+bool _pediuDono = false;
+
+/// Nome e foto da conta, uma vez só. Se um deles faltou, tenta de novo na
+/// próxima abertura. Sem eles, a tela mostra o e-mail.
 Future<void> guardaDono(Repositorio repo, Nuvem nuvem, Escolhas a) async {
-  if (nuvem is! DriveNuvem || a.contaNome.isNotEmpty) return;
+  if (nuvem is! DriveNuvem) return;
+  if (a.contaNome.isNotEmpty && (a.contaFoto.isNotEmpty || _pediuDono)) return;
+  _pediuDono = true;
   try {
     final (:nome, :foto) = await nuvem.quem();
     if (nome.isEmpty) return;

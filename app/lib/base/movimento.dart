@@ -10,6 +10,9 @@ abstract final class Molas {
 
   /// Painel e card que cresce: passam menos de 1% e voltam.
   static const painel = SpringDescription(mass: 1, stiffness: 300, damping: 29);
+
+  /// Na economia de bateria: reta, sem passar do ponto, em um quarto de segundo.
+  static const rapida = SpringDescription(mass: 1, stiffness: 900, damping: 60);
   static const expandir = SpringDescription(
     mass: 1,
     stiffness: 300,
@@ -88,8 +91,8 @@ abstract final class Curvas {
   static const salta = Curves.easeOutBack;
 }
 
-/// Dois casos diferentes. Na economia de bateria tudo continua vindo de onde
-/// vinha, só que mais curto e sem enfeite. No "reduzir movimento" do celular,
+/// Dois casos diferentes. Na economia de bateria, painel ainda sobe e segue o
+/// dedo, telas entram num fade, e o resto leva metade do tempo ou troca na hora. No "reduzir movimento" do celular,
 /// nada anda: tudo vira fade curto.
 abstract final class Movimento {
   /// Muda na hora em que a pessoa liga ou desliga no celular.
@@ -100,7 +103,8 @@ abstract final class Movimento {
   /// A pessoa pediu pro celular não mexer nada.
   static bool parado(BuildContext c) => MediaQuery.disableAnimationsOf(c);
 
-  /// Vale pro que é só enfeite: ícone vivo, chegada do dia, repetição.
+  /// Vale pro que é só enfeite: ícone vivo, chegada do dia, repetição, lista e
+  /// cabeçalho que trocam.
   static bool reduzido(BuildContext c) => economia || parado(c);
 
   /// No quadro em que o tema troca, nada anima sozinho: a tela inteira muda
@@ -110,7 +114,7 @@ abstract final class Movimento {
   static Duration tempo(BuildContext c, Duration d) => parado(c) || trocandoTema
       ? Duration.zero
       : economia
-      ? d * .7
+      ? d * .5
       : d;
 }
 

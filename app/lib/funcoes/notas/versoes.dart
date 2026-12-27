@@ -186,7 +186,7 @@ class _Versao extends StatelessWidget {
           decoration: ShapeDecoration(
             color: c.surfaceContainer,
             shape: Cantos.todos(
-              Raios.xl,
+              Raios.lg,
               borda: BorderSide(
                 width: 2,
                 color: escolhida ? c.textPrimary : c.surfaceContainer,

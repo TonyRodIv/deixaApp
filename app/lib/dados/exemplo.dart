@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -8,8 +9,10 @@ import 'package:path_provider/path_provider.dart';
 
 import '../base/frase/datas.dart';
 import '../base/frase/repeticao.dart';
+import '../nativo/nativo.dart';
 import 'banco.dart';
 import 'bloco.dart';
+import 'nuvem.dart';
 
 /// O app cheio de coisas inventadas, só na memória. O banco de verdade não é
 /// aberto pra escrita, os avisos e os widgets continuam com ele. Pra ligar e
@@ -18,10 +21,15 @@ class Exemplo extends Notifier<Banco?> {
   @override
   Banco? build() => null;
 
+  /// Quando ligou. A reunião do exemplo começa logo depois.
+  DateTime desde = DateTime.now();
+
   Future<void> liga(Map<String, String> ajustes) async {
     if (state != null) return;
     final b = Banco(NativeDatabase.memory());
-    await enche(b, DateTime.now(), ajustes: ajustes, foto: await _foto());
+    desde = DateTime.now();
+    await enche(b, desde, ajustes: ajustes, foto: await _foto());
+    await duasVersoes(b, desde);
     state = b;
   }
 
@@ -48,6 +56,103 @@ class Exemplo extends Notifier<Banco?> {
 }
 
 final exemploProvider = NotifierProvider<Exemplo, Banco?>(Exemplo.new);
+
+/// Uma nota que mudou em dois aparelhos, pra ver o aviso e a escolha.
+Future<void> duasVersoes(Banco b, DateTime agora) async {
+  Nota nota(String titulo, List<Bloco> corpo, int horas) => Nota(
+    id: 'exemploFeira',
+    titulo: titulo,
+    corpo: Bloco.escreve(corpo),
+    categoria: 'pessoal',
+    fixada: false,
+    capa: '',
+    icone: 'compras',
+    tema: 'laranja/pontos',
+    criadaEm: agora.subtract(const Duration(days: 2)),
+    mudouEm: agora.subtract(Duration(hours: horas)),
+  );
+  final daqui = nota('Feira', [_c('Pastel'), _c('Couve'), _c('Laranja')], 5);
+  final dela = nota('Feira de sábado', [
+    _c('Pastel'),
+    _c('Couve'),
+    _c('Caldo de cana'),
+    _t('Chegar antes das 9h.'),
+  ], 2);
+  await b.into(b.notas).insertOnConflictUpdate(daqui);
+  await b
+      .into(b.sincronias)
+      .insertOnConflictUpdate(
+        Sincronia(
+          nome: Pacote.daNota(daqui.id),
+          daqui: '',
+          dela: '',
+          conflito: utf8.decode(Pacote.nota(dela)),
+        ),
+      );
+}
+
+/// O calendário do celular da demonstração. O de verdade não aparece nela.
+List<EventoCelular> eventosDoExemplo(DateTime agora) {
+  final hoje = soDia(agora);
+  EventoCelular e(
+    String titulo,
+    DateTime inicio,
+    int minutos, {
+    String link = '',
+    String local = '',
+    String descricao = '',
+    String regra = '',
+    List<String> pessoas = const [],
+  }) => EventoCelular({
+    'id': 'exemplo$titulo',
+    'titulo': titulo,
+    'inicio': inicio.millisecondsSinceEpoch,
+    'fim': inicio.add(Duration(minutes: minutos)).millisecondsSinceEpoch,
+    'diaInteiro': false,
+    'link': link,
+    'local': local,
+    'descricao': descricao,
+    'regra': regra,
+    'pessoas': pessoas,
+    'calendario': 'Trabalho',
+    'dono': 'voce@exemplo.com',
+    if (pessoas.isNotEmpty) ...{
+      'organizador': 'ana@exemplo.com',
+      'anfitriao': 'Ana Souza',
+      'alertas': [10],
+    },
+  });
+  DateTime em(int dia, int hora) =>
+      maisDias(hoje, dia).add(Duration(hours: hora));
+  return [
+    e(
+      'Alinhamento com a equipe',
+      agora.add(const Duration(minutes: 12)),
+      30,
+      link: 'https://meet.google.com/abc-defg-hij',
+      pessoas: ['Bruno Lima', 'Carla Dias'],
+      descricao: 'Rever o prazo do app da padaria.',
+    ),
+    e(
+      'Enviar o comprovante',
+      em(1, 10),
+      30,
+      link: 'https://forms.gle/exemplo',
+      regra: 'FREQ=MONTHLY',
+      descricao:
+          'O envio é todo mês, pelo mesmo formulário: https://forms.gle/exemplo',
+    ),
+    e(
+      'Exposição de fotografia',
+      em(2, 19),
+      120,
+      link: 'https://www.exemplo.com/ingresso',
+      descricao: 'O ingresso está em https://www.exemplo.com/ingresso',
+    ),
+    e('Almoço do time', em(3, 12), 90, local: 'Restaurante da praça'),
+    e('Aula de inglês', em(4, 18), 60, link: 'https://zoom.us/j/123456789'),
+  ];
+}
 
 Bloco _t(String x) => _rico(TipoBloco.texto, x);
 Bloco _h(String x) => Bloco(TipoBloco.titulo, texto: x);

@@ -342,32 +342,37 @@ class LinhaDado extends StatelessWidget {
     Widget texto(String t, TextStyle e) => coluna
         ? TextoQueRola(t, estilo: e)
         : Text(t, maxLines: 2, overflow: TextOverflow.ellipsis, style: e);
-    final linha = Row(
-      children: [
-        QuadroIcone(icone, imagem: imagem),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              texto(
-                titulo,
-                Textos.itemTitulo.copyWith(
-                  color: c.textPrimary,
-                  fontSize: grande ? 18 : null,
-                  height: 1.25,
+    final linha = RolamJuntos(
+      child: Row(
+        children: [
+          QuadroIcone(icone, imagem: imagem),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                texto(
+                  titulo,
+                  Textos.itemTitulo.copyWith(
+                    color: c.textPrimary,
+                    fontSize: grande ? 18 : null,
+                    height: 1.25,
+                  ),
                 ),
-              ),
-              texto(
-                apoio,
-                Textos.apoioTexto.copyWith(color: c.textSecondary, height: 1.3),
-              ),
-            ],
+                texto(
+                  apoio,
+                  Textos.apoioTexto.copyWith(
+                    color: c.textSecondary,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        if (fim != null) ...[const SizedBox(width: 8), fim!],
-      ],
+          if (fim != null) ...[const SizedBox(width: 8), fim!],
+        ],
+      ),
     );
     return aoTocar == null
         ? linha
@@ -417,7 +422,7 @@ class QuadroDeTexto extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
     decoration: ShapeDecoration(
       color: context.cores.surfaceContainer,
-      shape: Cantos.todos(Raios.xl),
+      shape: Cantos.todos(Raios.lg),
     ),
     child: Secao(titulo, vao: 6, child: child),
   );
@@ -605,7 +610,7 @@ class Bloquinho extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
       decoration: ShapeDecoration(
         color: fundo ?? c.surfaceContainer,
-        shape: Cantos.todos(Raios.xl),
+        shape: Cantos.todos(Raios.lg),
       ),
       child: Row(
         children: [
